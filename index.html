@@ -6,6 +6,10 @@
 <title>MyNbaPrediction</title>
 <meta name="description" content="Analisi delle player props NBA: hit rate, filtri, proiezioni, matchup, trend e linee.">
 <meta name="theme-color" content="#0b0f17">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -15,9 +19,14 @@
     --text:#e8edf7; --muted:#8b97b3; --accent:#ff7a1a;
     --over:#22c55e; --under:#ef4444; --mid:#eab308; --blue:#60a5fa;
     --radius:14px;
+    --num:"Barlow Condensed",system-ui,sans-serif; /* cifre da tabellone per linee, quote, percentuali */
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:dark}
+  button,a,input,select,label{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,122,26,.18)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  option{background:var(--card);color:var(--text)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   html,body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom));overflow-x:hidden}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -40,7 +49,7 @@
   .tag.book{background:rgba(96,165,250,.15);color:#93c5fd}
   .tag.man{background:rgba(255,122,26,.16);color:#ffb067}
 
-  h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:18px 0 10px;font-weight:700}
+  h2{font-family:var(--num);font-size:22px;letter-spacing:.1px;color:var(--text);margin:22px 0 8px;font-weight:700;line-height:1.1;text-wrap:balance}
   .secHint{color:var(--muted);font-size:12.5px;margin:-4px 0 10px;line-height:1.4}
 
   .games{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
@@ -58,7 +67,8 @@
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .search{flex:1;min-width:140px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);outline:none}
   .search:focus{border-color:var(--accent)}
-  select{padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--line);outline:none;max-width:100%}
+  select{padding:10px;border-radius:10px;background:var(--card);color:var(--text);border:1px solid var(--line);max-width:100%}
+  select:focus-visible,.search:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
   .seg button{padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted)}
   .seg button.on.o{background:var(--over);color:#03130a}
@@ -77,7 +87,7 @@
   .panel p.hint{color:var(--muted);font-size:12.5px;line-height:1.45;margin-bottom:10px}
   .fsec{padding:10px 0;border-top:1px solid var(--line)}
   .fsec:first-child{border-top:0;padding-top:0}
-  .fsec h4{font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+  .fsec h4{font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:700}
   .stepper{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
   .stepper button{width:30px;height:30px;border-radius:8px;background:var(--card2);font-weight:800}
   .stepper b{min-width:28px;text-align:center}
@@ -107,6 +117,7 @@
   @media(min-width:1040px){.list{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .prop{display:block;width:100%;min-width:0;overflow:hidden;text-align:left;padding:13px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);transition:border-color .15s}
   .prop:hover{border-color:#3a4566}
+  table,.aiOdds,.aiChk,.count,.stepper b{font-variant-numeric:tabular-nums}
   .ph{display:flex;align-items:center;gap:10px}
   .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 auto;color:#fff}
   .pn{min-width:0;flex:1}
@@ -182,7 +193,7 @@
   /* scheda giocatore */
   .sheetBg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
   .sheetBg.open{display:flex}
-  .sheet{width:100%;max-width:880px;max-height:94vh;overflow-y:auto;overflow-x:hidden;background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+  .sheet{width:100%;max-width:880px;max-height:94vh;overflow-y:auto;overflow-x:hidden;background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease-out;overscroll-behavior:contain}
   .sheet *{min-width:0}
   @media(min-width:720px){.sheetBg{align-items:center}.sheet{border-radius:20px;border-bottom:1px solid var(--line);padding:20px 22px 24px}}
   @keyframes up{from{transform:translateY(40px)}to{transform:none}}
@@ -194,10 +205,10 @@
   .summary{display:flex;gap:0;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
   .summary > div{flex:0 0 auto;padding:10px 14px;text-align:center;border-left:1px solid var(--line)}
   .summary > div:first-child{border-left:0;text-align:left;min-width:150px}
-  .summary small{display:block;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
-  .summary b{display:block;font-size:17px;margin-top:3px}
+  .summary small{display:block;color:var(--muted);font-size:11.5px;font-weight:600}
+  .summary b{display:block;font-family:var(--num);font-size:21px;margin-top:2px;font-variant-numeric:tabular-nums}
   .summary i{font-style:normal;font-size:11.5px;font-weight:700}
-  .summary .big{font-size:21px}
+  .summary .big{font-size:25px}
   .summary .imp{color:var(--muted);font-size:11px;margin-top:2px}
   .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
@@ -254,17 +265,19 @@
   /* consigli AI */
   .aiList{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   @media(min-width:900px){.aiList{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .aiCard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+  .aiCard{position:relative;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:16px;padding:14px 14px 14px 16px;min-width:0}
   .aiTop{display:flex;align-items:center;gap:10px}
-  .aiN{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#1a0d02;font-weight:800;display:grid;place-items:center;font-size:13px;flex:0 0 auto}
+  .aiN{font-family:var(--num);font-size:30px;font-weight:800;color:var(--accent);line-height:1;min-width:20px;flex:0 0 auto}
   .aiName{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .aiMeta{color:var(--muted);font-size:12px;margin-top:2px}
-  .aiProb{font-weight:800;font-size:22px;text-align:center;line-height:1}
-  .aiProb small{display:block;font-size:9.5px;color:var(--muted);letter-spacing:.4px;margin-top:3px}
-  .aiPick{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);color:#86efac;font-weight:800;font-size:20px}
-  .aiPick span{font-size:13px;color:#cfd7ea;font-weight:700;margin-left:4px}
-  .aiOdds{margin-top:6px;font-size:12.5px;color:var(--muted)}
-  .aiOdds b{color:var(--text)}
+  .aiProb{font-family:var(--num);font-weight:800;font-size:30px;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+  .aiProb small{display:block;font-family:system-ui,sans-serif;font-size:11px;font-weight:600;color:var(--muted);margin-top:3px}
+  .aiPick{margin-top:12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;color:#86efac;font-weight:700;font-size:15px}
+  .aiPick b{font-family:var(--num);font-size:44px;font-weight:800;line-height:.95;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .aiPick span{font-size:15px;color:var(--text);font-weight:700}
+  .aiPick .tag{align-self:center}
+  .aiOdds{margin:12px -14px 0 -16px;padding:10px 14px 0 16px;border-top:2px dashed var(--line);font-size:13px;color:var(--muted)}
+  .aiOdds b{color:var(--text);font-family:var(--num);font-size:18px}
   .aiWhy{margin:10px 0 0 18px;font-size:13.5px;line-height:1.5;color:#cfd7ea}
   .aiWhy li+li{margin-top:4px}
   .aiRisk{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(234,179,8,.1);color:#facc15;font-size:12.5px;line-height:1.45}
@@ -293,7 +306,7 @@
 
   <!-- CONSIGLI AI -->
   <section id="tab-ai">
-    <h2>🤖 Le 10 giocate di oggi · solo OVER</h2>
+    <h2>🤖 Le giocate di oggi, solo Over</h2>
     <p class="secHint">L'assistente analizza tutte le props di stasera e sceglie per ogni giocatore la soglia di Over più alta che resta molto probabile. Scrivi la linea e la quota del tuo bookmaker per verificare se conviene.</p>
     <div id="aiList" class="aiList"></div>
     <div id="aiMulti" style="margin-top:12px"></div>
@@ -1020,8 +1033,8 @@ function aiCard(x, i){
     <div class="aiTop"><div class="aiN">${i+1}</div>
       <div class="av" style="background:${tc}33;border:2px solid ${tc}">${initials(p.name)}</div>
       <div style="min-width:0;flex:1"><div class="aiName">${esc(p.name)}</div><div class="aiMeta">${p.team} ${p.home?'vs':'@'} ${p.opp} · ore ${p.time}</div></div>
-      <div class="aiProb" style="color:${col(prob)}">${prob}%<small>PROB.</small></div></div>
-    <div class="aiPick">OVER ${fmt(X)} <span>${STATS[s].label.toUpperCase()}</span>${x.real?` <span class="tag ${isMan(p,s)?'man':'book'}">${isMan(p,s)?'MIA LINEA':'LINEA '+(p.odds[s].books||'')+' BOOKMAKER'}</span>`:''}</div>
+      <div class="aiProb" style="color:${col(prob)}">${prob}%<small>probabilità</small></div></div>
+    <div class="aiPick">Over <b>${fmt(X)}</b> <span>${STATS[s].label.toLowerCase()}</span>${x.real?` <span class="tag ${isMan(p,s)?'man':'book'}">${isMan(p,s)?'La mia linea':'Linea di '+(p.odds[s].books||'')+' bookmaker'}</span>`:''}</div>
     <div class="aiOdds">${x.real && x.odd ? `Quota <b>${fmt(x.odd,2)}</b> · minima ${fmt(fair,2)} → <b style="color:${x.ev>=1.03?'var(--over)':'var(--mid)'}">${x.ev>=1.03?`valore +${Math.round((x.ev-1)*100)}%`:'quota giusta, poco margine'}</b>` : `Soglia scelta dal modello · conviene se la quota è almeno <b>${fmt(fair,2)}</b>`}</div>
     <ul class="aiWhy">${r.map(t=>`<li>${t}</li>`).join('')}</ul>
     ${risks.length?`<div class="aiRisk">⚠️ Attenzione: ${risks.join('; ')}.</div>`:''}
