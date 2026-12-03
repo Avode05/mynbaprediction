@@ -2,10 +2,11 @@ name: Aggiorna dati NBA
 
 on:
   schedule:
-    # Controllo ogni ora (pochi secondi). L'aggiornamento vero parte solo:
+    # Controllo ogni 20 minuti (pochi secondi): GitHub salta spesso i cron, così almeno uno parte.
+    # L'aggiornamento vero parte solo:
     # - 3 ore dopo la fine dell'ultima partita della giornata
     # - alle 10 e alle 19 italiane per le linee dei bookmaker
-    - cron: "0 * * * *"
+    - cron: "7,27,47 * * * *"
   workflow_dispatch: # "Run workflow": aggiorna subito, linee comprese
     inputs:
       budget:
