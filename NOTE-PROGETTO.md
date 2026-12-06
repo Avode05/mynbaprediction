@@ -76,3 +76,4 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - Linee stimate solo per chi tira almeno 2 liberi a partita (ultime 20). Classifica difese: `fta` = tiri liberi tentati concessi.
 - Credito: i mercati dei tiri liberi si scaricano DOPO quelli principali (punti, rimbalzi, assist, combo), quindi solo se avanzano crediti.
 - Consigli AI: possono includerli. Esperimento soldi finti: NO (`REGOLE.statistiche` = mercati del 6/12), quindi nemmeno il bot Telegram li manda.
+- Tiri dal campo tentati `fga` (dal 6/12/2026): log indice 17, box score indice 13 (CACHE_V 5), classifica difese `fga` = tiri dal campo concessi. La Odds API NON ha un mercato FGA (solo `player_field_goals`, senza made/attempted): linea solo STIMATA, niente quote, quindi niente Consigli AI né esperimento sui FGA. Il bookmaker italiano va confrontato a mano (o con le linee manuali dell'app).
