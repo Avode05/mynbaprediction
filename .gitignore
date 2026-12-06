@@ -1,3 +1,4 @@
 # la chiave della Odds API non deve mai finire online
 .env
 .claude/
+node_modules/

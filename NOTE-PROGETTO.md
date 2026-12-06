@@ -46,3 +46,17 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - Se `git pull --rebase` dà "Filename too long": `git config core.longpaths true`, poi `git fetch` + `git rebase origin/main`.
 - La rete a volte non raggiunge github.com: riprovare il push più tardi.
 - Commit con firma: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Non usare l'email personale dell'utente.
+
+## Esperimento "soldi finti" (dal 6/12/2026)
+- `scripts/esperimento.mjs` gira nella Action dopo "Scarica i dati" (step con `continue-on-error`): segna gli esiti dai box score di `defense-cache.json` e, prima della prima partita della giornata, registra le giocate in `esperimento.json` usando la logica vera di `index.html` (`aiCandidate`) in Chromium headless (Playwright 1.63.0, installato al volo nell'Action).
+- **Regole fisse, NON modificarle** (decise il 6/12/2026): probabilità ≥ 57%, quota ≥ 1,70, puntata 7 € (quota 1,70–1,82) o 6 € (≥ 1,83), vincita netta ≥ puntata − 1,5 €. Per provare regole diverse creare un nuovo esperimento separato.
+- Giocate di una giornata bloccate all'inizio della prima partita; giocatore che non gioca = annullata (rimborso).
+- Scheda "Test" nell'app (sola lettura). Obiettivo 300 giocate prima di trarre conclusioni.
+- Simulazione 14/11–5/12 con le stesse regole: 46 giocate, 52,2% vinte (pareggio 53,8%), −10,25 € su 290 € (dati già usati per scegliere le regole: solo riferimento).
+- Backup del 6/12/2026 prima di queste modifiche: branch `backup-2026-12-06`.
+
+## Bankroll personale (dal 6/12/2026)
+- Scheda "Bankroll" (`tab-exp`) con due viste: "Il mio bankroll" e "Esperimento". Pulsante «➕ Aggiungi al bankroll» nelle card dei Consigli AI e nelle giocate dell'esperimento in attesa.
+- Dati solo nel browser: `localStorage` chiave `mnp-bankroll` = `{start, unit (% per giocata), maxDay (default 3), bets:[{id, day (data USA), name, team, opp, s, X, odd, stake, status, value?, auto?}]}`. Backup/ripristino con file JSON.
+- Puntata consigliata = `unit`% del bankroll attuale, arrotondata a 0,50 €. Limite giocate al giorno = `maxDay`.
+- Esiti automatici da `defense-cache.json` (stessa logica dell'esperimento), correggibili a mano.
