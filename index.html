@@ -311,7 +311,14 @@
     <div id="aiList" class="aiList"></div>
     <div id="aiMulti" style="margin-top:12px"></div>
     <p class="secHint" id="aiInfo" style="margin-top:12px"></p>
-    <p class="secHint">Come sceglie: proiezione (produzione per minuto × minuti attesi × difesa avversaria), hit rate su 10 e 20 partite, matchup per ruolo, stabilità dei minuti e serie aperte. Esclude i giocatori in dubbio e quelli con meno di 20 minuti. È un modello statistico: nessuna giocata è sicura. 18+ · gioca responsabilmente.</p>
+    <p class="secHint">Come sceglie: proiezione (produzione per minuto × minuti attesi × difesa avversaria), hit rate su 10 e 20 partite, matchup per ruolo, stabilità dei minuti e serie aperte. Esclude i giocatori in dubbio e quelli con minuti instabili (media sotto 24, oscillazioni forti o crolli recenti). È un modello statistico: nessuna giocata è sicura. 18+ · gioca responsabilmente.</p>
+  </section>
+
+  <!-- MATCHUP -->
+  <section id="tab-mu" class="hidden">
+    <h2>🎯 Matchup favorevoli di stasera</h2>
+    <p class="secHint">Giocatori con minuti stabili e alta fiducia contro una difesa che concede tanto al loro ruolo (voto matchup almeno B). Una riga per giocatore, con la statistica migliore.</p>
+    <div id="muList" class="hlist"></div>
   </section>
 
   <!-- HOME -->
@@ -401,6 +408,7 @@
 <nav class="tabs">
   <div class="wrap">
     <button class="on" data-tab="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>AI</button>
+    <button data-tab="mu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Matchup</button>
     <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button data-tab="props"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Props</button>
     <button data-tab="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Preferiti</button>
@@ -959,13 +967,20 @@ function probAt(pj, X, logs, s){
   return 0.6*model + 0.4*freq;
 }
 function tonightRest(p){ const last = p.logs[0]; if(!last) return 3; const today = new Date(); today.setHours(12,0,0,0); return Math.round((today - last.date)/864e5) - 1; }
+// minuti stabili: ultime 10 con media ≥ 24, oscillazione bassa e nessun crollo
+function stableMin(p){
+  const mins = p.logs.slice(0,10).map(g=>g.min||0);
+  if(mins.length < 8) return {ok:false, mAvg:0, mSd:99};
+  const mAvg = mean(mins), mSd = Math.sqrt(mean(mins.map(v=>(v-mAvg)**2)));
+  return {ok: mAvg >= 24 && mSd <= 4.5 && Math.min(...mins) >= mAvg - 9, mAvg, mSd};
+}
 function aiCandidate(p, s){
   const logs = p.logs; // per i consigli usa sempre tutte le partite, non i filtri
   if(logs.length < 8 || p.doubt) return null;
   const pj = project(p, s, logs); if(!pj || pj.proj < 1) return null;
   const l10 = logs.slice(0,10), l20 = logs.slice(0,20);
   const mins = l10.map(g=>g.min||30), mAvg = mean(mins), mSd = Math.sqrt(mean(mins.map(v=>(v-mAvg)**2)));
-  if(mAvg < 20) return null;
+  if(!stableMin(p).ok) return null; // solo giocatori con minuti stabili
   // linea vera (bookmaker o inserita da te): si valuta solo quella, con la quota Over
   if(!isEst(p,s)){
     const imp = implied(p, s); // probabilità del mercato (senza margine), in %
@@ -1044,6 +1059,30 @@ function aiCard(x, i){
     ${check}
     <button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-p="${esc(p.name)}" data-st="${s}" data-sd="over">Apri l'analisi completa</button>
   </div>`;
+}
+/* ---------------- 🎯 Matchup: fiducia alta + difesa debole sul ruolo (voto ≥ B) ---------------- */
+function renderMU(){
+  const best = {};
+  for(const p of DATA){
+    if(p.doubt || p.logs.length < 8) continue;
+    const sm = stableMin(p); if(!sm.ok) continue;
+    for(const s of AI_STATS){
+      if(p.lines[s]===undefined) continue;
+      const m = matchup(p, s, 'over'); if(!m || m.score < 62) continue; // B o meglio
+      const pj = project(p, s, p.logs); if(!pj || pj.bin) continue;
+      const X = p.lines[s], pr = probAt(pj, X, p.logs, s), h10 = p.logs.slice(0,10).filter(g=>g[s]>X).length;
+      if(pr < 0.55 || h10 < 6) continue;
+      const conf = Math.round(100*(0.6*pr + 0.4*h10/10));
+      if(!best[p.name] || conf > best[p.name].conf) best[p.name] = {p, s, X, m, pj, h10, conf, sm};
+    }
+  }
+  const rows = Object.values(best).sort((a,b)=>b.conf-a.conf || b.m.score-a.m.score).slice(0,15);
+  $('muList').innerHTML = rows.length ? rows.map(r=>{ const c = col(r.conf);
+    return hrow(r.p, r.s, 'over',
+      `${fmt(r.X)} ${STATS[r.s].low} ${lineTag(r.p,r.s)} · matchup ${gradeHTML(r.m.score)}`,
+      `${r.p.opp} è la ${r.m.rankMost}ª difesa che concede di più ${POS_TO[r.p.pos]} · ${r.h10}/10 · proiezione ${fmt(r.pj.proj)} · ${fmt(r.sm.mAvg)} minuti stabili`,
+      `<div class="badge" style="background:${c}22;color:${c}">${r.conf}%<small>fiducia</small></div>`);
+  }).join('') : '<div class="empty">Stasera nessun giocatore con minuti stabili ha un matchup da B in su con fiducia alta.</div>';
 }
 function renderAI(){
   const {picks, pool} = aiPicks();
@@ -1287,14 +1326,15 @@ function cycleMate(name){
 function goTab(tab){
   state.tab=tab;
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  ['ai','home','props','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
+  ['ai','mu','home','props','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
   if(tab==='fav') renderFavs();
   if(tab==='home') renderHome();
   if(tab==='ai') renderAI();
+  if(tab==='mu') renderMU();
   window.scrollTo(0,0);
 }
 function rerenderAll(){
-  renderList(); if(state.tab==='home') renderHome(); if(state.tab==='fav') renderFavs(); if(state.tab==='ai') renderAI();
+  renderList(); if(state.tab==='home') renderHome(); if(state.tab==='fav') renderFavs(); if(state.tab==='ai') renderAI(); if(state.tab==='mu') renderMU();
   if(sheetCtx){ const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; }
 }
 function setFilter(k, v){

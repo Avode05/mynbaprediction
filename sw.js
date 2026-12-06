@@ -1,5 +1,5 @@
 // Service worker: permette di installare l'app e aprirla anche offline
-const CACHE = 'mnp-v2';
+const CACHE = 'mnp-v3';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', e => {
