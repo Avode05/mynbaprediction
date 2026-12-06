@@ -12,6 +12,9 @@ on:
       budget:
         description: "Crediti massimi per le quote (vuoto = automatico)"
         required: false
+      auto:
+        description: "1 = avvio esterno (cron-job.org): segue gli orari automatici, non forza le quote"
+        required: false
 
 permissions:
   contents: write
@@ -32,13 +35,13 @@ jobs:
       - name: Serve aggiornare?
         id: check
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else node scripts/should-update.mjs; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.auto }}" != "1" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else node scripts/should-update.mjs; fi
       - name: Scarica i dati
         if: steps.check.outputs.run == 'true'
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_MARKETS: ${{ vars.ODDS_MARKETS }}
-          ODDS_FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+          ODDS_FORCE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.auto != '1' && '1' || '' }}
           ODDS_BUDGET: ${{ github.event.inputs.budget }}
         run: node scripts/update-data.mjs
       - name: Salva
