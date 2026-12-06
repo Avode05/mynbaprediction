@@ -55,8 +55,8 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - Simulazione 14/11–5/12 con le stesse regole: 46 giocate, 52,2% vinte (pareggio 53,8%), −10,25 € su 290 € (dati già usati per scegliere le regole: solo riferimento).
 - Backup del 6/12/2026 prima di queste modifiche: branch `backup-2026-12-06`.
 
-## Bankroll personale (dal 6/12/2026)
-- Scheda "Bankroll" (`tab-exp`) con due viste: "Il mio bankroll" e "Esperimento". Pulsante «➕ Aggiungi al bankroll» nelle card dei Consigli AI e nelle giocate dell'esperimento in attesa.
-- Dati solo nel browser: `localStorage` chiave `mnp-bankroll` = `{start, unit (% per giocata), maxDay (default 3), bets:[{id, day (data USA), name, team, opp, s, X, odd, stake, status, value?, auto?}]}`. Backup/ripristino con file JSON.
-- Puntata consigliata = `unit`% del bankroll attuale, arrotondata a 0,50 €. Limite giocate al giorno = `maxDay`.
-- Esiti automatici da `defense-cache.json` (stessa logica dell'esperimento), correggibili a mano.
+## Bankroll (dal 6/12/2026: collegato a QuotaLab)
+- La scheda «Il mio bankroll» è stata tolta: il bankroll ora è quello di QuotaLab (https://avode05.github.io/betanalytics-app/, repo `Avode05/betanalytics-app`). Stesso sito → stesso `localStorage`, chiave `ql-v1`.
+- Nelle card dei Consigli AI e dell'esperimento: sezione «💰 Puntata X% di Y €» (percentuale e base del bankroll attivo in QuotaLab) + pulsante «➕ Aggiungi a QuotaLab» (`bkButton`, `bkAdd`).
+- Esiti automatici dai box score di `defense-cache.json` (`bkSettle`, anche QuotaLab lo fa). Il vecchio `mnp-bankroll` viene spostato una volta in QuotaLab (`qlMigrate`).
+- La scheda in basso ora si chiama «Test» e mostra solo l'esperimento.
