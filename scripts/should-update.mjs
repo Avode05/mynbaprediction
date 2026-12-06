@@ -27,17 +27,18 @@ for (const d of [usDate(-1), usDate(0)]) {
     state.done = [...state.done, d].slice(-10);
   }
 }
-// linee dei bookmaker: una volta al giorno dalle 9 UTC (10 italiane), se non ancora scaricate
+// linee dei bookmaker: tre passate al giorno, 10, 16 e 21 italiane (9, 15, 20 UTC);
+// se la prima partita inizia prima, il pomeriggio è 3 ore prima di essa e la sera 1 ora prima
 const h = new Date().getUTCHours();
 if (!run && h >= 9) {
   const sb = await (await fetch(`${ESPN}/scoreboard?dates=${usDate(0)}`)).json();
   const pre = (sb.events || []).filter(e => e.status?.type?.state === 'pre');
-  // seconda passata: alle 19 italiane; se la prima partita è alle 19 o prima, 3 ore prima di essa
   const n0 = new Date(), first = Math.min(...(sb.events || []).map(e => Date.parse(e.date)));
-  const at19 = Date.UTC(n0.getUTCFullYear(), n0.getUTCMonth(), n0.getUTCDate(), 18);
-  const eve = Date.now() >= (first <= at19 ? first - 3 * 3600e3 : at19);
-  const need = !oc || oc.day !== usDate(0) || (!oc.eve && eve);
-  if (need && pre.length) { run = true; why = 'linee dei bookmaker di stasera'; }
+  const utc = x => Date.UTC(n0.getUTCFullYear(), n0.getUTCMonth(), n0.getUTCDate(), x);
+  const passAt = [utc(9), Math.min(utc(15), first - 3 * 3600e3), Math.min(utc(20), first - 3600e3)];
+  const passNow = passAt.reduce((k, t, i) => Date.now() >= t ? i : k, -1);
+  const fatta = oc && oc.day === usDate(0) ? (oc.pass ?? (oc.eve ? 2 : 0)) : -1;
+  if (passNow > fatta && pre.length) { run = true; why = `linee dei bookmaker (${['mattina', 'pomeriggio', 'sera'][passNow]})`; }
 }
 await writeFile(STATE, JSON.stringify(state));
 console.log(`Aggiornare: ${run ? 'SÌ' : 'no'} (${why})`);

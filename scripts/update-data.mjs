@@ -284,16 +284,16 @@ async function defense(teamAbbrs) {
 
 // ---------- 5. Linee dei bookmaker ----------
 // plan: [{ g: partita, markets: ['player_points', ...] }] solo per i candidati dei consigli AI
-async function getOdds(plan, used = null) {
+async function getOdds(plan, used = null, quota = 0.4) {
   const lines = {}, info = { markets: [], remaining: null, credits: 0 };
   const { json: events, headers } = await getJSON(`${ODDS}/events?apiKey=${ODDS_KEY}`); // 0 crediti
   let remaining = parseInt(headers.get('x-requests-remaining'), 10);
   const now = new Date();
   const daysLeft = new Date(now.getUTCFullYear(), now.getUTCMonth() + 1, 0).getDate() - now.getUTCDate() + 1;
   const daily = Number.isFinite(remaining) ? Math.floor(remaining / daysLeft) : 30;
-  // mattina: 60% della quota giornaliera; sera (used = crediti del mattino): il resto
-  // risparmio: mattina 70% della quota giornaliera, sera il resto; i mercati sono divisi in parti uguali tra le partite
-  let budget = process.env.ODDS_BUDGET ? +process.env.ODDS_BUDGET : used === null ? Math.floor(daily * 0.7) : Math.max(0, daily - used);
+  // tre passate al giorno: mattina fino al 40% della quota giornaliera, pomeriggio fino al 70%, sera il resto
+  // (used = crediti già usati oggi); i mercati sono divisi in parti uguali tra le partite
+  let budget = process.env.ODDS_BUDGET ? +process.env.ODDS_BUDGET : Math.max(0, Math.floor(daily * quota) - (used || 0));
   const perGame = Math.max(1, Math.floor(budget / Math.max(1, plan.length)));
   console.log(`Crediti rimasti: ${Number.isFinite(remaining) ? remaining : '?'}, giorni a fine mese: ${daysLeft} → budget di oggi ${budget}`);
   const matched = plan.map(x => [x.g, events.find(e => norm(e.home_team) === norm(x.g.home.name) && norm(e.away_team) === norm(x.g.away.name)), x.markets]).filter(x => x[1]);
@@ -412,22 +412,24 @@ const ODDS_CACHE = new URL('../odds-cache.json', import.meta.url);
 let oc = null; try { oc = JSON.parse(await readFile(ODDS_CACHE, 'utf8')); } catch {}
 const day = games.length ? usDate(0) : '';
 let book = {}, oddsInfo = { markets: [], remaining: null };
-// seconda passata alle 19 italiane (18 UTC): aggiorna le quote col resto del budget giornaliero
-// la passata serale è alle 19 italiane; se la prima partita inizia alle 19 o prima, 3 ore prima di essa
+// tre passate: 10, 16 e 21 italiane (9, 15, 20 UTC). Se la prima partita inizia prima,
+// il pomeriggio si anticipa a 3 ore prima di essa e la sera a 1 ora prima.
 const firstStart = Math.min(...games.map(g => Date.parse(g.time)));
-const n0 = new Date(), at19 = Date.UTC(n0.getUTCFullYear(), n0.getUTCMonth(), n0.getUTCDate(), 18), eveAt = firstStart <= at19 ? firstStart - 3 * 3600e3 : at19;
-const isEve = Date.now() >= eveAt;
-const retry = oc && oc.day === day && !oc.eve && isEve;
+const n0 = new Date(), utc = h => Date.UTC(n0.getUTCFullYear(), n0.getUTCMonth(), n0.getUTCDate(), h);
+const passAt = [utc(9), Math.min(utc(15), firstStart - 3 * 3600e3), Math.min(utc(20), firstStart - 3600e3)];
+const passNow = passAt.reduce((k, t, i) => Date.now() >= t ? i : k, -1);
+const ocPass = oc && oc.day === day ? (oc.pass ?? (oc.eve ? 2 : 0)) : -1;
+const retry = ocPass >= 0 && passNow > ocPass;
 // niente crediti per le partite già iniziate (quote live)
 const planOpen = plan.filter(x => Date.parse(x.g.time) > Date.now());
 if (oc && oc.day === day && Object.keys(oc.lines || {}).length && process.env.ODDS_FORCE !== '1' && !retry) {
   book = oc.lines; oddsInfo = oc.info; console.log(`Linee dalla cache di oggi (${Object.keys(book).length}).`);
-} else if (ODDS_KEY && planOpen.length && (new Date().getUTCHours() >= 9 || process.env.ODDS_FORCE === '1')) {
-  ({ lines: book, info: oddsInfo } = await getOdds(planOpen, retry ? (oc.info?.credits || 0) : null));
+} else if (ODDS_KEY && planOpen.length && (passNow >= 0 || process.env.ODDS_FORCE === '1')) {
+  ({ lines: book, info: oddsInfo } = await getOdds(planOpen, retry ? (oc.info?.credits || 0) : null, [0.4, 0.7, 1][Math.max(0, passNow)]));
   console.log(`Crediti usati ora: ${oddsInfo.credits}`);
-  if (retry) { book = { ...oc.lines, ...book }; oddsInfo.credits += oc.info?.credits || 0; } // le linee del mattino restano dove la sera non ci sono
-  const eve = isEve;
-  if (Object.keys(book).length || eve) await writeFile(ODDS_CACHE, JSON.stringify({ day, lines: book, info: oddsInfo, at: new Date().toISOString(), eve }));
+  if (retry) { book = { ...oc.lines, ...book }; oddsInfo.credits += oc.info?.credits || 0; } // le linee precedenti restano dove le nuove non ci sono
+  const pass = Math.max(0, passNow);
+  if (Object.keys(book).length || pass > 0) await writeFile(ODDS_CACHE, JSON.stringify({ day, lines: book, info: oddsInfo, at: new Date().toISOString(), pass, eve: pass === 2 }));
 } else if (ODDS_KEY) console.log('Linee: troppo presto (prima delle 9 UTC), uso le stimate.');
 else console.log('ODDS_API_KEY non impostata: uso linee stimate.');
 

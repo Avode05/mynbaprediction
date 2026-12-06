@@ -30,6 +30,7 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - `serve.js` — server locale porta 8080 (`.claude/launch.json`, nome "app").
 
 ## Orari automatici (ora italiana)
+- **Dal 6/12/2026: tre passate di quote** alle 10, 16 e 21 italiane (pomeriggio 3 h e sera 1 h prima della prima partita se questa è prima). Budget giornaliero invariato: mattina fino al 40%, pomeriggio fino al 70%, sera il resto (`getOdds(plan, used, quota)`, `odds-cache.json.pass`). Le righe sotto su 10:00/19:00 sono la versione precedente.
 - **10:00** quote del mattino (dalle 9 UTC).
 - **19:00** seconda passata delle quote; se la prima partita inizia alle 19 o prima → **3 ore prima** della prima partita.
 - **Statistiche**: 3 ore dopo la fine stimata dell'ultima partita (inizio + 2,5 h + 3 h).
@@ -64,7 +65,7 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 ## Agente Telegram (dal 6/12/2026)
 - `scripts/agente.mjs`, step "Agente Telegram" a ogni avvio dell'Action (anche quando non si aggiornano i dati). Senza secret `TELEGRAM_BOT_TOKEN` esce subito.
 - Bot API con `getUpdates` (niente webhook): risposte con ritardo ~20 min. Prima chat che scrive /start = chat registrata (`agente-stato.json`), le altre ignorate. Facoltativo secret `TELEGRAM_CHAT_ID`.
-- Giocate: le prime `maxDay` dell'esperimento del giorno ordinate per prob × quota, inviate tra 2,5 h prima e l'inizio della prima partita. I pulsanti puntano alle chiavi salvate in `agente-stato.json.chiavi`.
+- Giocate: le prime `maxDay` dell'esperimento del giorno (prob × quota), solo partite non iniziate, inviate dopo ogni passata delle quote (`odds-cache.json.pass` 0/1/2) quando l'esperimento ha registrato dopo `odds-cache.at`. I pulsanti (`p|giorno|passata|i`) puntano a una copia della giocata in `agente-stato.json.chiavi`, quindi valgono anche se la giocata sparisce dopo. Marcatori 🆕 / 🔄 / ➖ rispetto al messaggio precedente (`ultimi`).
 - Il bot ha un suo bankroll in `bankroll.json` (repo PUBBLICA, scelta dell'utente), SEPARATO da QuotaLab (che vive nel localStorage del browser): l'app non lo mostra. Un'eventuale importazione in QuotaLab andrebbe fatta nella repo `Avode05/betanalytics-app`.
 - Nessun modello AI: solo comandi. Prove locali: `TG_MOCK=mock.json AG_NOW=... node scripts/agente.mjs`.
 - Backup prima dell'agente: branch `backup-2026-12-06-agente`.

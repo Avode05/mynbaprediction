@@ -103,7 +103,7 @@ L'agente gira nella GitHub Action ogni ~20 minuti, gratis. **Non punta al posto 
 4. Scrivi **/bankroll 300** (il tuo importo) e, se vuoi, **/unita 1** (puntata = 1% del bankroll).
 
 ### Cosa fa
-- **2,5 ore prima della prima partita**: fino a 3 giocate (regole dell'esperimento) con i pulsanti **✅ Ho puntato** / **⏭ Salto**.
+- **Tre volte al giorno, subito dopo le quote nuove (circa 10:00, 16:00 e 21:00)**: fino a 3 giocate (regole dell'esperimento) con i pulsanti **✅ Ho puntato** / **⏭ Salto**. Negli aggiornamenti: 🆕 giocata nuova, 🔄 quota cambiata, ➖ non più consigliata. Se la prima partita è prima, pomeriggio 3 ore prima e sera 1 ora prima di essa.
 - **La mattina**: esiti, saldo della giornata e bankroll.
 - **Comandi**: `/oggi`, `/perche 1`, `/saldo`, `/storico`, `/esperimento`, `/modifica 4 1,85 3`, `/esito 4 vinta`, `/elimina 4`, `/aiuto`.
 - Il bankroll del bot sta in `bankroll.json` (**repo pubblica: visibile a tutti**). È separato da QuotaLab: le giocate confermate su Telegram non compaiono lì da sole.

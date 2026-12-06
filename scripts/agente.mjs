@@ -51,12 +51,13 @@ const val = (row, s, I) => I[s] !== undefined ? row[I[s]] : COMBO[s].reduce((a, 
 
 // ---------- dati ----------
 const st = await rj('agente-stato.json', { offset: 0, chatId: null, inviati: {}, report: {}, chiavi: {}, creato: null });
-st.chiavi ||= {};
+st.chiavi ||= {}; st.ultimi ||= {};
 st.creato ||= usDay(NOW);
 const BK = await rj('bankroll.json', { start: 0, unit: 1, maxDay: 3, seq: 0, bets: [] });
 const exp = await rj('esperimento.json', { giocate: [], giornate: {} });
 const data = await rj('data.json', { players: [], games: [] });
 const cache = (await rj('defense-cache.json', {})).games || {};
+const oc = await rj('odds-cache.json', null);
 if (process.env.TELEGRAM_CHAT_ID) st.chatId = Number(process.env.TELEGRAM_CHAT_ID);
 
 const pl = b => b.status === 'vinta' ? b.stake * (b.odd - 1) : b.status === 'persa' ? -b.stake : 0;
@@ -85,6 +86,10 @@ function giocateDi(day) {
     .sort((a, b) => b.prob * b.quota - a.prob * a.quota || b.prob - a.prob)
     .slice(0, BK.maxDay || 3);
 }
+function inizio(x) {
+  const g = (data.games || []).find(g => g.home === x.squadra || g.away === x.squadra);
+  return g ? Date.parse(g.time) : null;
+}
 function oraPartita(x) {
   const g = (data.games || []).find(g => g.home === x.squadra || g.away === x.squadra);
   return g ? itTime(g.time) : null;
@@ -104,20 +109,26 @@ function testoGiocata(x, i) {
     `Probabilità app ${fmt(x.prob)}% · mercato ${x.mercato != null ? fmt(x.mercato) + '%' : '—'} · pareggio ${fmt(100 / x.quota)}%` +
     (f ? `\nUltime ${f.n}: sopra ${f.sopra}/${f.n} · media ${fmt(f.media)} · ${fmt(f.min, 0)} minuti` : '');
 }
-async function mandaGiocate(day, forza = false) {
-  const lista = giocateDi(day), stake = stakeNow();
-  if (!lista.length) { await send(`🏀 <b>${itDay(day)}</b>: nessuna giocata rispetta le regole stasera. Meglio non forzare.`); return; }
-  await send(`🏀 <b>Giocate di stasera (${itDay(day)})</b>\n` +
+const PASSATE = ['☀️ Giocate del mattino', '🌇 Aggiornamento del pomeriggio', '🌙 Ultimo aggiornamento'];
+async function mandaGiocate(day, forza = false, pass = 'x') {
+  const lista = giocateDi(day).filter(x => !inizio(x) || inizio(x) > NOW), stake = stakeNow();
+  const prima = st.ultimi[day] || {}, titolo = PASSATE[pass] || '🏀 Giocate di stasera';
+  if (!forza) { st.inviati[day] ||= {}; st.inviati[day][pass] = new Date(NOW).toISOString(); }
+  if (!lista.length) { await send(`${titolo} <b>(${itDay(day)})</b>: nessuna giocata rispetta le regole. Meglio non forzare.`); return; }
+  const via = Object.keys(prima).filter(k => !lista.some(x => key(day, x) === k));
+  await send(`${titolo} <b>(${itDay(day)})</b>\n` +
     (stake ? `Bankroll ${fmt(bankNow(), 2)} € · puntata consigliata <b>${fmt(stake, 2)} €</b> (${fmt(BK.unit)}%)` : '⚠️ Imposta il bankroll con /bankroll 300 (il tuo importo) per avere la puntata consigliata.') +
+    (via.length ? `\n➖ Non più consigliate: ${via.map(k => h(k.split('|')[1])).join(', ')}` : '') +
     `\nPremi ✅ solo DOPO aver puntato davvero sul tuo bookmaker. Nessuna giocata è sicura · 18+`);
-  st.chiavi[day] = lista.map(x => key(day, x)); // i pulsanti puntano a queste giocate, anche se la lista cambia dopo
+  (st.chiavi[day] ||= {})[pass] = lista.map(x => ({ k: key(day, x), x })); // copia delle giocate di questo messaggio: i pulsanti valgono anche se dopo la lista cambia
   for (const [i, x] of lista.entries()) {
-    const gia = BK.bets.find(b => bkKey(b) === key(day, x));
-    await send(testoGiocata(x, i) + (gia ? `\n✔ Già nel bankroll (#${gia.n})` : ''), gia ? {} : {
-      reply_markup: { inline_keyboard: [[{ text: `✅ Ho puntato${stake ? ' ' + fmt(stake, 2) + ' €' : ''}`, callback_data: `p|${day}|${i}` }, { text: '⏭ Salto', callback_data: `s|${day}|${i}` }]] },
+    const gia = BK.bets.find(b => bkKey(b) === key(day, x)), k = key(day, x);
+    const novita = !Object.keys(prima).length ? '' : !(k in prima) ? '🆕 ' : prima[k] !== x.quota ? `🔄 quota era ${fmt(prima[k], 2)} · ` : '';
+    await send((novita ? novita + '\n' : '') + testoGiocata(x, i) + (gia ? `\n✔ Già nel bankroll (#${gia.n})` : ''), gia ? {} : {
+      reply_markup: { inline_keyboard: [[{ text: `✅ Ho puntato${stake ? ' ' + fmt(stake, 2) + ' €' : ''}`, callback_data: `p|${day}|${pass}|${i}` }, { text: '⏭ Salto', callback_data: `s|${day}|${pass}|${i}` }]] },
     });
   }
-  if (!forza) st.inviati[day] = { at: new Date(NOW).toISOString(), n: lista.length };
+  st.ultimi[day] = Object.fromEntries(lista.map(x => [key(day, x), x.quota]));
 }
 function riepilogo() {
   const dec = BK.bets.filter(b => b.status === 'vinta' || b.status === 'persa');
@@ -159,7 +170,7 @@ for (const u of updates) {
   }
   if (chat !== st.chatId) continue; // bot privato: ignora le altre chat
   if (u.callback_query) {
-    const q = u.callback_query, [azione, day, i] = q.data.split('|'), k = st.chiavi[day]?.[+i], x = exp.giocate.find(y => y.giornata === day && key(day, y) === k);
+    const q = u.callback_query, [azione, day, pass, i] = q.data.split('|'), e = st.chiavi[day]?.[pass]?.[+i], x = e && (exp.giocate.find(y => y.giornata === day && key(day, y) === e.k) || e.x);
     let risposta = 'Giocata non trovata';
     if (x && azione === 'p') {
       const gia = BK.bets.find(b => bkKey(b) === key(day, x));
@@ -220,11 +231,13 @@ for (const u of updates) {
   else await send('Non ho capito. Scrivi /aiuto per i comandi. (Non uso un modello AI: rispondo solo ai comandi.)');
 }
 
-// ---------- 3) giocate del giorno, 2,5 ore prima della prima partita ----------
+// ---------- 3) giocate dopo ogni passata delle quote (10, 16 e 21 italiane) ----------
+// si mandano quando l'esperimento ha registrato le giocate DOPO la passata delle quote di oggi
 const gg = exp.giornate?.[oggi];
-if (st.chatId && gg?.registrata && !st.inviati[oggi]) {
-  const t0 = Date.parse(gg.primaPartita);
-  if (NOW >= t0 - 2.5 * 3600e3 && NOW < t0) { await mandaGiocate(oggi); cambiato = true; }
+if (st.chatId && gg?.registrata && oc?.day === oggi) {
+  const pass = oc.pass ?? (oc.eve ? 2 : 0);
+  if (typeof st.inviati[oggi] !== 'object' || st.inviati[oggi].at) st.inviati[oggi] = {}; // vecchio formato
+  if (!st.inviati[oggi][pass] && Date.parse(gg.registrata) >= Date.parse(oc.at)) { await mandaGiocate(oggi, false, pass); cambiato = true; }
 }
 
 // ---------- 4) esiti e saldo della giornata precedente ----------
@@ -243,7 +256,7 @@ if (st.chatId) {
 }
 
 // pulizia: tieni solo gli ultimi 30 giorni di promemoria
-for (const k of ['inviati', 'report', 'chiavi']) for (const d of Object.keys(st[k])) if (d < usDay(NOW - 30 * 864e5)) delete st[k][d];
+for (const k of ['inviati', 'report', 'chiavi', 'ultimi']) for (const d of Object.keys(st[k])) if (d < usDay(NOW - 30 * 864e5)) delete st[k][d];
 await wj('agente-stato.json', st);
 await wj('bankroll.json', BK);
 if (mock) await writeFile(MOCK, JSON.stringify(mock, null, 1));
