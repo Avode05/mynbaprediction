@@ -1,0 +1,87 @@
+{
+ "giocate": [
+  {
+   "giornata": "2026-12-06",
+   "giocatore": "Ajay Mitchell",
+   "squadra": "OKC",
+   "avversario": "LAL",
+   "stat": "ast",
+   "linea": 3.5,
+   "quota": 1.8,
+   "prob": 60.2,
+   "mercato": 52,
+   "bookmaker": 5,
+   "puntata": 7,
+   "registrata": "2026-12-06T10:35:38.978Z",
+   "dati": "2026-12-06T10:26:22.716Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-06",
+   "giocatore": "Karl-Anthony Towns",
+   "squadra": "NY",
+   "avversario": "WSH",
+   "stat": "pra",
+   "linea": 38.5,
+   "quota": 1.89,
+   "prob": 57.6,
+   "mercato": 49.5,
+   "bookmaker": 5,
+   "puntata": 6,
+   "registrata": "2026-12-06T10:35:38.978Z",
+   "dati": "2026-12-06T10:26:22.716Z",
+   "esito": "attesa"
+  }
+ ],
+ "giornate": {
+  "2026-12-06": {
+   "primaPartita": "2026-12-06T20:30:00.000Z",
+   "registrata": "2026-12-06T10:35:38.978Z",
+   "giocate": 2
+  }
+ },
+ "regole": {
+  "nome": "Esperimento 57%",
+  "fissate": "2026-12-06",
+  "inizio": "2026-12-06",
+  "probMin": 0.57,
+  "quotaMin": 1.7,
+  "margine": 1.5,
+  "obiettivo": 300,
+  "descrizione": [
+   "Solo OVER che passano i filtri dei Consigli AI (linea di almeno 3 bookmaker, minuti stabili, giocatore non in dubbio)",
+   "Probabilità dell'app almeno 57%",
+   "Quota almeno 1,70",
+   "Puntata 7 € con quota da 1,70 a 1,82, 6 € con quota da 1,83 in su",
+   "Vincita netta almeno uguale alla puntata meno 1,5 € (con 7 € servono almeno 5,50 € di guadagno, cioè quota ≥ 1,79)",
+   "Le giocate di una giornata si bloccano all'inizio della prima partita e non si cambiano più"
+  ]
+ },
+ "riepilogo": {
+  "aggiornato": "2026-12-06T10:35:38.978Z",
+  "decise": 0,
+  "vinte": 0,
+  "annullate": 0,
+  "inAttesa": 2,
+  "percVinte": null,
+  "intervallo": null,
+  "pareggio": null,
+  "puntati": 0,
+  "saldo": 0,
+  "roi": null,
+  "peggiorCalo": 0,
+  "andamento": []
+ },
+ "simulazionePassata": {
+  "periodo": "14/11 – 5/12/2026",
+  "nota": "Stesse regole applicate alle giornate già usate per sceglierle: è solo un riferimento, non una prova.",
+  "decise": 46,
+  "vinte": 24,
+  "percVinte": 52.17,
+  "pareggio": 53.79,
+  "puntati": 290,
+  "saldo": -10.25,
+  "roi": -3.53,
+  "peggiorCalo": -54.28
+ }
+}

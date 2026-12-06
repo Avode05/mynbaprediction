@@ -44,6 +44,15 @@ jobs:
           ODDS_FORCE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.auto != '1' && '1' || '' }}
           ODDS_BUDGET: ${{ github.event.inputs.budget }}
         run: node scripts/update-data.mjs
+      # Esperimento "soldi finti": registra le giocate (regole fisse) e segna gli esiti.
+      # Se qualcosa va storto non blocca il salvataggio dei dati.
+      - name: Esperimento soldi finti
+        if: steps.check.outputs.run == 'true'
+        continue-on-error: true
+        run: |
+          npm i --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps --only-shell chromium
+          node scripts/esperimento.mjs
       - name: Salva
         if: steps.check.outputs.run == 'true'
         run: |
@@ -52,5 +61,6 @@ jobs:
           git add data.json defense-cache.json
           [ -f odds-cache.json ] && git add odds-cache.json || true
           [ -f update-state.json ] && git add update-state.json || true
+          [ -f esperimento.json ] && git add esperimento.json || true
           git diff --cached --quiet || git commit -m "Aggiorna dati $(date -u +%Y-%m-%d\ %H:%M)"
           git push

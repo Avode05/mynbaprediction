@@ -287,6 +287,19 @@
   .aiChk{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg2);font-size:12.5px;line-height:1.5;color:#cfd7ea}
   .info{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:12px;line-height:1.55;font-size:14px;color:#cfd7ea}
   .info h3{color:var(--text);font-size:15px;margin-bottom:6px}
+  /* Esperimento soldi finti */
+  .expGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  @media(min-width:720px){.expGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .expStat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .expStat b{display:block;font-family:var(--num);font-size:20px;line-height:1.2}
+  .expStat span{color:var(--muted);font-size:12px}
+  .expWarn{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;background:#eab30818;border:1px solid #eab30855;color:#f5d97a}
+  .expChart{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .expChart svg{width:100%;height:150px;display:block}
+  .expRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .expRow:last-child{border-bottom:0}
+  .expRow .sub{color:var(--muted);font-size:12px}
+  .expRow .res{text-align:right;white-space:nowrap;font-weight:700}
 </style>
 </head>
 <body>
@@ -383,6 +396,13 @@
     <div id="list"></div>
   </section>
 
+  <!-- ESPERIMENTO SOLDI FINTI -->
+  <section id="tab-exp" class="hidden">
+    <h2>🧪 Esperimento soldi finti</h2>
+    <p class="secHint">Ogni giorno vengono registrate in automatico, prima della prima partita, le giocate che rispettano regole fisse. Il giorno dopo si segna l'esito con i box score. Nessuna scommessa vera: serve a capire se il modello guadagna.</p>
+    <div id="expBox"><div class="empty">Caricamento…</div></div>
+  </section>
+
   <!-- PREFERITI -->
   <section id="tab-fav" class="hidden">
     <h2>I tuoi preferiti</h2>
@@ -411,6 +431,7 @@
     <button data-tab="mu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Matchup</button>
     <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button data-tab="props"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Props</button>
+    <button data-tab="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>Test</button>
     <button data-tab="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Preferiti</button>
     <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
   </div>
@@ -1318,6 +1339,57 @@ function renderSheet(){
     <p style="color:var(--muted);font-size:11.5px;margin-top:14px">Analisi statistica, non un consiglio di scommessa. 18+</p>`;
 }
 
+/* ---------------- 🧪 Esperimento soldi finti (sola lettura, dati da esperimento.json) ---------------- */
+const STAT_IT = {pts:'punti', reb:'rimbalzi', ast:'assist', fg3:'triple', pra:'punti+rimb.+assist', pr:'punti+rimbalzi', pa:'punti+assist', ra:'rimbalzi+assist'};
+const euro = v => (v>0?'+':v<0?'−':'')+fmt(Math.abs(v),2)+' €';
+async function renderExp(){
+  const box = $('expBox');
+  let e;
+  try{ const r = await fetch('esperimento.json', {cache:'no-store'}); if(!r.ok) throw 0; e = await r.json(); }
+  catch(err){ box.innerHTML = '<div class="empty">Esperimento non ancora disponibile: il file viene creato dal primo aggiornamento automatico.</div>'; return; }
+  const R = e.riepilogo || {}, G = e.regole || {}, P = e.simulazionePassata;
+  const col = v => v>0 ? 'var(--over)' : v<0 ? 'var(--under)' : 'var(--text)';
+  const stat = (v,l,c) => `<div class="expStat"><b style="color:${c||'var(--text)'}">${v}</b><span>${l}</span></div>`;
+  const n = R.decise||0, obj = G.obiettivo||300;
+  // grafico del saldo
+  let chart = '';
+  const A = R.andamento||[];
+  if(A.length >= 2){
+    const W=600, H=150, pad=8, vals=[0,...A.map(a=>a[1])], mn=Math.min(...vals), mx=Math.max(...vals), rg=(mx-mn)||1;
+    const x = i => pad + i*(W-2*pad)/(vals.length-1), y = v => H-pad-(v-mn)*(H-2*pad)/rg;
+    const pts = vals.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    chart = `<div class="expChart"><span class="sub" style="color:var(--muted);font-size:12px">Saldo nel tempo (dal ${A[0][0].split('-').reverse().join('/')})</span>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="4 4"/>
+      <polyline points="${pts}" fill="none" stroke="${col(A[A.length-1][1])}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div>`;
+  }
+  const lista = (e.giocate||[]).slice(0,40).map(x=>{
+    const res = x.esito==='attesa' ? '<span style="color:var(--muted)">in attesa</span>'
+      : x.esito==='annullata' ? '<span style="color:var(--muted)">annullata (non ha giocato)</span>'
+      : `<span style="color:${col(x.risultato)}">${x.esito==='vinta'?'✔ vinta':'✘ persa'} ${euro(x.risultato)}</span>`;
+    return `<div class="expRow"><div><b>${esc(x.giocatore)}</b> · Over ${fmt(x.linea)} ${STAT_IT[x.stat]||x.stat}
+      <div class="sub">${x.giornata.split('-').reverse().join('/')} · ${x.squadra} vs ${x.avversario} · quota ${fmt(x.quota,2)} · ${fmt(x.puntata,0)} € · prob. ${fmt(x.prob)}%${x.valore!==undefined?` · fatto: ${x.valore}`:''}</div></div>
+      <div class="res">${res}</div></div>`;
+  }).join('');
+  box.innerHTML = `
+    <div class="expGrid">
+      ${stat(euro(R.saldo||0), 'saldo virtuale', col(R.saldo||0))}
+      ${stat(n ? fmt(R.percVinte)+'%' : '—', n ? `vinte (${R.vinte} su ${n})` : 'vinte')}
+      ${stat(n ? fmt(R.pareggio)+'%' : '—', 'serve per andare in pari')}
+      ${stat(R.roi!==null && R.roi!==undefined ? (R.roi>0?'+':'')+fmt(R.roi)+'%' : '—', 'rendimento (ROI)', col(R.roi||0))}
+      ${stat(fmt(R.puntati||0,2)+' €', 'puntati in totale')}
+      ${stat(euro(R.peggiorCalo||0), 'peggior calo', (R.peggiorCalo||0)<0?'var(--under)':'var(--text)')}
+      ${stat(String(R.inAttesa||0), 'giocate in attesa')}
+      ${stat(String(R.annullate||0), 'annullate (rimborsate)')}
+    </div>
+    ${n < obj ? `<div class="expWarn">⚠️ <b>${n} giocate su ${obj}</b> necessarie. Con così poche giocate il risultato dipende soprattutto dalla fortuna${n?`: la percentuale vera di vincite può stare tra il ${fmt(R.intervallo[0])}% e il ${fmt(R.intervallo[1])}%`:''}. Non trarre conclusioni prima.</div>` : ''}
+    ${chart}
+    <div class="info"><h3>Regole (fissate il ${String(G.fissate||'').split('-').reverse().join('/')}, non si cambiano)</h3><ul style="margin:6px 0 0 18px">${(G.descrizione||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+    ${P ? `<div class="info"><h3>Simulazione passata (${esc(P.periodo)})</h3><p>${P.decise} giocate, ${fmt(P.percVinte)}% vinte (pareggio ${fmt(P.pareggio)}%), saldo <b style="color:${col(P.saldo)}">${euro(P.saldo)}</b> su ${fmt(P.puntati,0)} € puntati, peggior calo ${euro(P.peggiorCalo)}. ${esc(P.nota)}</p></div>` : ''}
+    <h2 style="font-size:18px">Giocate registrate</h2>
+    <div class="box" style="padding:4px 12px">${lista || '<div class="empty" style="border:0">Nessuna giocata ancora.</div>'}</div>
+    <p class="secHint" style="margin-top:12px">Aggiornato: ${R.aggiornato ? new Date(R.aggiornato).toLocaleString('it-IT',{timeZone:'Europe/Rome'}) : '—'}. Analisi statistica, non un consiglio di scommessa. 18+ · gioca responsabilmente.</p>`;
+}
+
 /* ---------------- Eventi ---------------- */
 function cycleMate(name){
   const cur = state.onoff[name];
@@ -1326,7 +1398,8 @@ function cycleMate(name){
 function goTab(tab){
   state.tab=tab;
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  ['ai','mu','home','props','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
+  ['ai','mu','home','props','exp','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
+  if(tab==='exp') renderExp();
   if(tab==='fav') renderFavs();
   if(tab==='home') renderHome();
   if(tab==='ai') renderAI();
