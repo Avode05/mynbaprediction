@@ -292,6 +292,7 @@
   .segBk button{flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:700;font-size:13.5px}
   .segBk button.on{color:var(--accent);border-color:var(--accent)}
   .bkAdd{width:100%;justify-content:center;margin-top:8px;border-color:var(--over)!important;color:var(--over)!important}
+  .bkF{display:flex;gap:6px;margin-bottom:6px}.bkF label{flex:1;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.bkF input{width:100%;min-width:0;font-weight:700;padding:8px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);outline:none}
   .bkBox{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px}.bkBox .sub{font-size:12.5px;color:var(--muted)}.bkRow{display:flex;justify-content:space-between;gap:8px;font-size:14px}
   a.bkAdd{display:flex;text-decoration:none}
   .bkAdd.done{border-color:var(--line)!important;color:var(--muted)!important}
@@ -1366,7 +1367,7 @@ const qlFind = (S, k) => S.bets.find(b=>b.legs?.[0]?.mnp && (b.legs[0].mnp.day+'
 function qlMigrate(){
   let old = null; try{ old = JSON.parse(localStorage.getItem('mnp-bankroll')||'null'); }catch(e){}
   if(!old || old.migrated || !(old.start>0 || old.bets?.length)) return;
-  let S = qlLoad(); if(!S) S = qlNew(old.start||100, old.unit||3);
+  let S = qlLoad(); if(!S) S = qlNew(old.start||0, old.unit||3);
   const bk = S.bks[0], res = {vinta:'w', persa:'l', annullata:'v', attesa:'p'};
   for(const b of old.bets||[]){
     const k = b.day+'|'+b.name+'|'+b.s+'|'+b.X; if(qlFind(S,k)) continue;
@@ -1380,22 +1381,35 @@ function qlBet(bkId, x, stake, res='p', auto=false){
       mnp:{day:x.day, name:x.name, team:x.team, opp:x.opp, s:x.s, X:x.X}}],
     stake, book:'', tag:'Consigli AI', close:null, prob:null, comm:0, st:'', co:null, note:'da MyNbaPrediction'};
 }
-// sezione nelle card: puntata in base al bankroll di QuotaLab
+// sezione nelle card: budget (bankroll) e puntata modificabili, salvati in QuotaLab
 function bkButton(x){
-  const S = qlLoad(), day = x.day || usDayOf(x.iso), k = day+'|'+x.name+'|'+x.s+'|'+x.X;
-  if(!S) return `<div class="bkBox"><div class="sub">💰 Bankroll non ancora impostato</div><a class="btn bkAdd" href="${QL_URL}">Imposta il bankroll in QuotaLab</a></div>`;
-  const bk = qlBk(S), q = qlStake(S, bk), odd = x.odd || 1.8, ex = qlFind(S, k);
+  const S = qlLoad(), day = x.day || usDayOf(x.iso), k = day+'|'+x.name+'|'+x.s+'|'+x.X, odd = x.odd || 1.8;
+  const bk = S ? qlBk(S) : null, ex = S && qlFind(S, k);
   if(ex) return `<div class="bkBox"><div class="sub">💰 In QuotaLab: ${fmt(ex.stake,2)} € a quota ${fmt(ex.legs[0].odd,2)}</div><a class="btn bkAdd done" href="${QL_URL}">✔ Aggiunta · apri QuotaLab</a></div>`;
-  return `<div class="bkBox"><div class="bkRow"><span>💰 Puntata <b>${fmt(q.pct,1)}%</b> di ${fmt(q.base,2)} €</span><b>${fmt(q.stake,2)} €</b></div>
-    <div class="sub">Se vince incassi ${fmt(q.stake*odd,2)} € (+${fmt(q.stake*(odd-1),2)} €) · bankroll «${esc(bk.name)}»</div>
-    <button class="btn bkAdd" data-bkadd="${esc(JSON.stringify({...x, day}))}">➕ Aggiungi a QuotaLab · ${fmt(q.stake,2)} €</button></div>`;
+  const q = bk ? qlStake(S, bk) : {pct:3, base:0, stake:0}, has = q.base > 0;
+  const st = state.qlSt?.[k] ?? (has ? q.stake : '');
+  return `<div class="bkBox">
+    <div class="bkF"><label>💼 Budget (bankroll) €<input inputmode="decimal" data-qlf="start" value="${bk && +bk.start ? fmt(+bk.start,2) : ''}" placeholder="es. 200"></label>
+      <label>Puntata %<input inputmode="decimal" data-qlf="pct" value="${fmt(q.pct,1)}"></label>
+      <label>Puntata €<input inputmode="decimal" data-qlst="${esc(k)}" value="${st!==''?fmt(+st,2):''}" placeholder="—"></label></div>
+    ${has ? `<div class="sub">${fmt(q.pct,1)}% di ${fmt(q.base,2)} € = ${fmt(q.stake,2)} €${st!=='' ? ` · se vince incassi ${fmt(st*odd,2)} € (+${fmt(st*(odd-1),2)} €)` : ''}</div>` : '<div class="sub">Scrivi il tuo budget: la puntata si calcola da sola, e puoi cambiarla.</div>'}
+    <button class="btn bkAdd" data-bkadd="${esc(JSON.stringify({...x, day}))}">➕ Aggiungi a QuotaLab${st!=='' ? ' · '+fmt(+st,2)+' €' : ''}</button></div>`;
 }
 function bkAdd(x){
   qlMigrate();
-  const S = qlLoad() || qlNew(100, 3), bk = qlBk(S), k = x.day+'|'+x.name+'|'+x.s+'|'+x.X;
+  const S = qlLoad() || qlNew(0, 3), bk = qlBk(S), k = x.day+'|'+x.name+'|'+x.s+'|'+x.X;
   if(qlFind(S, k)) return;
-  S.bets.push(qlBet(bk.id, x, qlStake(S, bk).stake)); qlSave(S);
+  const stake = +(state.qlSt?.[k] ?? qlStake(S, bk).stake);
+  if(!(stake > 0)){ alert('Scrivi prima il budget o la puntata.'); return; }
+  S.bets.push(qlBet(bk.id, x, stake)); qlSave(S);
 }
+document.addEventListener('change', e=>{
+  const t = e.target, d = t.dataset || {}, v = parseFloat(String(t.value).replace(',','.'));
+  if(d.qlf){ if(!(v>=0)) return; const S = qlLoad() || qlNew(0, 3), bk = qlBk(S); bk[d.qlf] = Math.round(v*100)/100; qlSave(S); state.qlSt = {}; }
+  else if(d.qlst){ (state.qlSt ||= {})[d.qlst] = v>0 ? Math.round(v*100)/100 : ''; }
+  else return;
+  if(state.tab==='ai') renderAI(); else renderExp();
+});
 // esiti automatici dai box score (defense-cache.json) per le giocate arrivate da qui
 let BK_CACHE = null;
 async function bkSettle(){
