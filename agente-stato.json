@@ -1,8 +1,57 @@
 {
- "offset": 450553686,
+ "offset": 450553690,
  "chatId": 790477259,
  "inviati": {},
  "report": {},
- "chiavi": {},
- "creato": "2026-12-06"
+ "chiavi": {
+  "2026-12-06": {
+   "x": [
+    {
+     "k": "2026-12-06|Anthony Davis|pra|33.5",
+     "x": {
+      "giornata": "2026-12-06",
+      "giocatore": "Anthony Davis",
+      "squadra": "WSH",
+      "avversario": "NY",
+      "stat": "pra",
+      "linea": 33.5,
+      "quota": 1.83,
+      "prob": 59.9,
+      "mercato": 50.9,
+      "bookmaker": 6,
+      "puntata": 6,
+      "registrata": "2026-12-06T19:10:38.398Z",
+      "dati": "2026-12-06T19:10:21.927Z",
+      "esito": "attesa"
+     }
+    },
+    {
+     "k": "2026-12-06|Karl-Anthony Towns|pra|38.5",
+     "x": {
+      "giornata": "2026-12-06",
+      "giocatore": "Karl-Anthony Towns",
+      "squadra": "NY",
+      "avversario": "WSH",
+      "stat": "pra",
+      "linea": 38.5,
+      "quota": 1.89,
+      "prob": 57.6,
+      "mercato": 49.5,
+      "bookmaker": 5,
+      "puntata": 6,
+      "registrata": "2026-12-06T19:10:38.398Z",
+      "dati": "2026-12-06T19:10:21.927Z",
+      "esito": "attesa"
+     }
+    }
+   ]
+  }
+ },
+ "creato": "2026-12-06",
+ "ultimi": {
+  "2026-12-06": {
+   "2026-12-06|Anthony Davis|pra|33.5": 1.83,
+   "2026-12-06|Karl-Anthony Towns|pra|38.5": 1.89
+  }
+ }
 }

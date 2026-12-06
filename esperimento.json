@@ -2,18 +2,18 @@
  "giocate": [
   {
    "giornata": "2026-12-06",
-   "giocatore": "Ajay Mitchell",
-   "squadra": "OKC",
-   "avversario": "LAL",
-   "stat": "ast",
-   "linea": 3.5,
-   "quota": 1.8,
-   "prob": 60.2,
-   "mercato": 52,
-   "bookmaker": 5,
-   "puntata": 7,
-   "registrata": "2026-12-06T10:35:38.978Z",
-   "dati": "2026-12-06T10:26:22.716Z",
+   "giocatore": "Anthony Davis",
+   "squadra": "WSH",
+   "avversario": "NY",
+   "stat": "pra",
+   "linea": 33.5,
+   "quota": 1.83,
+   "prob": 59.9,
+   "mercato": 50.9,
+   "bookmaker": 6,
+   "puntata": 6,
+   "registrata": "2026-12-06T19:10:38.398Z",
+   "dati": "2026-12-06T19:10:21.927Z",
    "esito": "attesa"
   },
   {
@@ -28,15 +28,15 @@
    "mercato": 49.5,
    "bookmaker": 5,
    "puntata": 6,
-   "registrata": "2026-12-06T10:35:38.978Z",
-   "dati": "2026-12-06T10:26:22.716Z",
+   "registrata": "2026-12-06T19:10:38.398Z",
+   "dati": "2026-12-06T19:10:21.927Z",
    "esito": "attesa"
   }
  ],
  "giornate": {
   "2026-12-06": {
    "primaPartita": "2026-12-06T20:30:00.000Z",
-   "registrata": "2026-12-06T10:35:38.978Z",
+   "registrata": "2026-12-06T19:10:38.398Z",
    "giocate": 2
   }
  },
@@ -48,6 +48,16 @@
   "quotaMin": 1.7,
   "margine": 1.5,
   "obiettivo": 300,
+  "statistiche": [
+   "pts",
+   "reb",
+   "ast",
+   "fg3",
+   "pra",
+   "pr",
+   "pa",
+   "ra"
+  ],
   "descrizione": [
    "Solo OVER che passano i filtri dei Consigli AI (linea di almeno 3 bookmaker, minuti stabili, giocatore non in dubbio)",
    "Probabilità dell'app almeno 57%",
@@ -58,7 +68,7 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-06T10:35:38.978Z",
+  "aggiornato": "2026-12-06T19:10:38.398Z",
   "decise": 0,
   "vinte": 0,
   "annullate": 0,
