@@ -27,25 +27,25 @@ const MAX_LOGS = 82;         // partite tenute per giocatore (stagione attuale +
 const DEF_DAYS = 45;         // giorni di partite per valutare le difese
 const OUT = new URL('../data.json', import.meta.url);
 const CACHE = new URL('../defense-cache.json', import.meta.url);
-const CACHE_V = 3;
+const CACHE_V = 4; // 4: box score con tiri liberi segnati e tentati
 
 // mercati in ordine di priorità (se i crediti sono pochi si prendono i primi)
 const MARKETS = [
   ['player_points', 'pts'], ['player_points_rebounds_assists', 'pra'],
   ['player_rebounds', 'reb'], ['player_assists', 'ast'],
   ['player_points_rebounds', 'pr'], ['player_points_assists', 'pa'], ['player_rebounds_assists', 'ra'],
-  ['player_threes', 'fg3'], ['player_steals', 'stl'], ['player_blocks', 'blk'],
+  ['player_threes', 'fg3'], ['player_frees_made', 'ftm'], ['player_frees_attempts', 'fta'], ['player_steals', 'stl'], ['player_blocks', 'blk'],
   ['player_blocks_steals', 'stocks'], ['player_turnovers', 'tov'],
   ['player_double_double', 'dd'], ['player_triple_double', 'td']
 ];
 const MARKET_TO_STAT = Object.fromEntries(MARKETS);
 // statistiche base (dal box score) e derivate
-const BASE = ['pts', 'reb', 'ast', 'fg3', 'stl', 'blk', 'tov'];
+const BASE = ['pts', 'reb', 'ast', 'fg3', 'stl', 'blk', 'tov', 'ftm', 'fta'];
 const derive = o => Object.assign(o, {
   pra: o.pts + o.reb + o.ast, pa: o.pts + o.ast, pr: o.pts + o.reb, ra: o.reb + o.ast,
   stocks: o.stl + o.blk, fant: o.pts + 1.2 * o.reb + 1.5 * o.ast + 3 * o.stl + 3 * o.blk - o.tov
 });
-const DEF_STATS = ['pts', 'reb', 'ast', 'fg3', 'stl', 'blk', 'tov', 'pra', 'pa', 'pr', 'ra', 'stocks', 'fant'];
+const DEF_STATS = ['pts', 'reb', 'ast', 'fg3', 'stl', 'blk', 'tov', 'ftm', 'fta', 'pra', 'pa', 'pr', 'ra', 'stocks', 'fant'];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hide = s => String(s).replace(/apiKey=[^&]+/g, 'apiKey=***');
@@ -117,6 +117,7 @@ function parseLog(json) {
         date: meta.gameDate.slice(0, 10), opp: meta.opponent?.abbreviation, home: !away, min,
         pts: +s[idx('PTS')] || 0, reb: +s[idx('REB')] || 0, ast: +s[idx('AST')] || 0, fg3: made(s[idx('3PT')]),
         stl: +s[idx('STL')] || 0, blk: +s[idx('BLK')] || 0, tov: +s[idx('TO')] || 0,
+        ftm: made(s[idx('FT')]), fta: att(s[idx('FT')]),
         win: meta.gameResult === 'W' ? 1 : 0, margin: Number.isFinite(my - op) ? my - op : 0
       });
     }
@@ -181,9 +182,10 @@ async function defense(teamAbbrs) {
           if (a.didNotPlay || !min) continue;
           const v = [+a.stats[ix('points')] || 0, +a.stats[ix('rebounds')] || 0, +a.stats[ix('assists')] || 0,
             made(a.stats[ix('threePointFieldGoalsMade-threePointFieldGoalsAttempted')]),
-            +a.stats[ix('steals')] || 0, +a.stats[ix('blocks')] || 0, +a.stats[ix('turnovers')] || 0];
+            +a.stats[ix('steals')] || 0, +a.stats[ix('blocks')] || 0, +a.stats[ix('turnovers')] || 0,
+            made(a.stats[ix('freeThrowsMade-freeThrowsAttempted')]), att(a.stats[ix('freeThrowsMade-freeThrowsAttempted')])];
           pts += v[0];
-          // singolo giocatore: [nome, squadra, ruolo, minuti, pts, reb, ast, triple, rec, stop, pp]
+          // singolo giocatore: [nome, squadra, ruolo, minuti, pts, reb, ast, triple, rec, stop, pp, tl segnati, tl tentati]
           pl.push([a.athlete?.displayName, box.team.abbreviation, posGroup(a.athlete?.position?.abbreviation), min, ...v]);
         }
         tm[box.team.abbreviation] = { pts };
@@ -215,7 +217,7 @@ async function defense(teamAbbrs) {
     for (const [me, opp] of [[a, b], [b, a]]) {
       n[me] = (n[me] || 0) + 1;
       allowed[me] ||= { G: zero(), F: zero(), C: zero() };
-      for (const [, team, pos, , ...v] of g.p) if (team === opp) BASE.forEach((s, i) => allowed[me][pos][s] += v[i]);
+      for (const [, team, pos, , ...v] of g.p) if (team === opp) BASE.forEach((s, i) => allowed[me][pos][s] += v[i] || 0);
     }
   }
   const teams = Object.keys(allowed).filter(k => n[k] >= 3);
@@ -239,16 +241,16 @@ async function defense(teamAbbrs) {
     const poss = x => x.fga + 0.44 * x.fta - x.oreb + x.tov;
     const P = (poss(g.tm[a]) + poss(g.tm[b])) / 2;
     for (const [me, op] of [[a, b], [b, a]]) {
-      const t = T[me] ||= { n: 0, poss: 0, ptsA: 0, rebA: 0, astA: 0, fg3aA: 0, orebA: 0, drebA: 0, paintA: 0, fbA: 0, tovF: 0 };
+      const t = T[me] ||= { n: 0, poss: 0, ptsA: 0, rebA: 0, astA: 0, fg3aA: 0, ftaA: 0, orebA: 0, drebA: 0, paintA: 0, fbA: 0, tovF: 0 };
       const o = g.tm[op];
-      t.n++; t.poss += P; t.ptsA += o.pts; t.rebA += o.reb; t.astA += o.ast; t.fg3aA += o.fg3a;
+      t.n++; t.poss += P; t.ptsA += o.pts; t.rebA += o.reb; t.astA += o.ast; t.fg3aA += o.fg3a; t.ftaA += o.fta || 0;
       t.orebA += o.oreb; t.drebA += o.dreb; t.paintA += o.paint; t.fbA += o.fb; t.tovF += o.tov;
     }
   }
   const metrics = {
     pace: t => t.poss / t.n, drtg: t => 100 * t.ptsA / t.poss, pts: t => t.ptsA / t.n, reb: t => t.rebA / t.n,
     ast: t => t.astA / t.n, fg3a: t => t.fg3aA / t.n, oreb: t => t.orebA / t.n, dreb: t => t.drebA / t.n,
-    paint: t => t.paintA / t.n, fb: t => t.fbA / t.n, tov: t => t.tovF / t.n
+    paint: t => t.paintA / t.n, fb: t => t.fbA / t.n, tov: t => t.tovF / t.n, fta: t => t.ftaA / t.n
   };
   const ranks = {};
   const tl = Object.keys(T).filter(k => T[k].n >= 3);
@@ -274,7 +276,7 @@ async function defense(teamAbbrs) {
   for (const g of Object.values(cache.games)) for (const [name, , , min, ...v] of g.p) {
     if (!used.has(name)) continue;
     const b = base[name] ||= [0, 0, ...BASE.map(() => 0)];
-    b[0]++; b[1] += min; v.forEach((x, i) => b[2 + i] += x);
+    b[0]++; b[1] += min; v.forEach((x, i) => b[2 + i] += x || 0);
   }
   for (const k of Object.keys(base)) { const b = base[k]; base[k] = [b[0], ...b.slice(1).map(x => r1(x / b[0]))]; }
 
@@ -347,8 +349,8 @@ for (const [gi, g] of games.entries()) {
     for (const p of td.top) {
       players.push({ name: p.name, team: team.abbr, pos: p.pos, opp: opp.abbr, home: side === 'home', gameId: gi, time: g.time,
         doubt: p.doubt, rawLogs: p.logs,
-        // log compatto: [id, data, avv, casa, min, pts, reb, ast, triple, idSquadra, rec, stop, pp, vittoria, scarto]
-        logs: p.logs.map(x => [x.id, x.date, x.opp, x.home ? 1 : 0, x.min, x.pts, x.reb, x.ast, x.fg3, x.tid, x.stl, x.blk, x.tov, x.win, x.margin]) });
+        // log compatto: [id, data, avv, casa, min, pts, reb, ast, triple, idSquadra, rec, stop, pp, vittoria, scarto, tl segnati, tl tentati]
+        logs: p.logs.map(x => [x.id, x.date, x.opp, x.home ? 1 : 0, x.min, x.pts, x.reb, x.ast, x.fg3, x.tid, x.stl, x.blk, x.tov, x.win, x.margin, x.ftm, x.fta]) });
     }
     console.log(`  ${team.abbr}: ${td.top.length} giocatori con props, ${Object.keys(td.mates).length} in rosa, assenti: ${td.out.join(', ') || 'nessuno'}`);
   }
@@ -358,8 +360,8 @@ let def = { teams: {}, n: 0, games: 0 };
 try { def = await defense(Object.keys(teams)); } catch (e) { console.warn('Difese non disponibili:', e.message); }
 
 // 1) linee stimate per tutti
-const STATS = ['pts', 'reb', 'ast', 'fg3', 'pra', 'pa', 'pr', 'ra', 'stl', 'blk', 'stocks', 'tov', 'fant', 'dd', 'td'];
-const AI_STATS = ['pts', 'reb', 'ast', 'fg3', 'pra', 'pr', 'pa', 'ra'];
+const STATS = ['pts', 'reb', 'ast', 'fg3', 'ftm', 'fta', 'pra', 'pa', 'pr', 'ra', 'stl', 'blk', 'stocks', 'tov', 'fant', 'dd', 'td'];
+const AI_STATS = ['pts', 'reb', 'ast', 'fg3', 'ftm', 'fta', 'pra', 'pr', 'pa', 'ra'];
 const STAT_TO_MARKET = Object.fromEntries(MARKETS.map(([m, s]) => [s, m]));
 const cands = [];
 for (const p of players) {
@@ -378,6 +380,7 @@ for (const p of players) {
     if (s === 'dd') { if (avg(recent, 'dd') >= 0.15) { p.lines.dd = 0.5; p.est.dd = true; } continue; }
     if (s === 'td') { if (avg(recent, 'td') >= 0.05) { p.lines.td = 0.5; p.est.td = true; } continue; }
     if (s === 'fg3' && est < 0.8) continue;   // non è un tiratore da 3
+    if ((s === 'ftm' || s === 'fta') && avg(recent, 'fta') < 2) continue; // tira pochi liberi
     if (s === 'stl' && est < 0.6) continue;
     if (s === 'blk' && est < 0.6) continue;
     p.lines[s] = s === 'fant' ? Math.round(est) + 0.5 : half(est); p.est[s] = true;
@@ -400,10 +403,11 @@ const per = {}, chosen = cands.filter(c => (per[c.p.name] = (per[c.p.name] || 0)
 // ogni mercato restituisce le linee di TUTTI i giocatori della partita: chiediamo tutti i mercati AI, prima quelli dei candidati migliori
 // mercati ammessi: punti, rimbalzi, assist e combo, senza ordine fisso:
 // per ogni partita prima i mercati dei candidati migliori (punteggio più alto), poi gli altri
-const ODDS_STATS = ['pts', 'reb', 'ast', 'pra', 'pr', 'pa', 'ra'];
+const ODDS_STATS = ['pts', 'reb', 'ast', 'pra', 'pr', 'pa', 'ra', 'ftm', 'fta']; // tiri liberi in fondo: si scaricano se avanzano crediti
 const plan = games.map((g, gi) => {
   const best = cands.filter(c => c.p.gameId === gi && ODDS_STATS.includes(c.s)).map(c => c.s);
-  return { g, markets: [...new Set([...best, ...ODDS_STATS])].map(s => STAT_TO_MARKET[s]).filter(Boolean) };
+  // i tiri liberi vengono sempre dopo i mercati principali, anche se hanno candidati migliori
+  return { g, markets: [...new Set([...best.filter(s => s !== 'ftm' && s !== 'fta'), ...ODDS_STATS])].map(s => STAT_TO_MARKET[s]).filter(Boolean) };
 });
 console.log(`Candidati AI: ${chosen.length}, partite da interrogare: ${plan.length}, mercati: ${plan.reduce((t, x) => t + x.markets.length, 0)}`);
 

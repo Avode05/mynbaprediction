@@ -69,3 +69,10 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - Il bot ha un suo bankroll in `bankroll.json` (repo PUBBLICA, scelta dell'utente), SEPARATO da QuotaLab (che vive nel localStorage del browser): l'app non lo mostra. Un'eventuale importazione in QuotaLab andrebbe fatta nella repo `Avode05/betanalytics-app`.
 - Nessun modello AI: solo comandi. Prove locali: `TG_MOCK=mock.json AG_NOW=... node scripts/agente.mjs`.
 - Backup prima dell'agente: branch `backup-2026-12-06-agente`.
+
+## Tiri liberi (dal 6/12/2026)
+- Nuovi mercati `ftm` (tiri liberi segnati) e `fta` (tentati). Odds API: `player_frees_made`, `player_frees_attempts`.
+- Log giocatore (`data.json`): tiri liberi in fondo, indici 15 (segnati) e 16 (tentati). Box score `defense-cache.json`: indici 11 e 12 (CACHE_V 4: alla prima esecuzione la cache dei 45 giorni si riscarica).
+- Linee stimate solo per chi tira almeno 2 liberi a partita (ultime 20). Classifica difese: `fta` = tiri liberi tentati concessi.
+- Credito: i mercati dei tiri liberi si scaricano DOPO quelli principali (punti, rimbalzi, assist, combo), quindi solo se avanzano crediti.
+- Consigli AI: possono includerli. Esperimento soldi finti: NO (`REGOLE.statistiche` = mercati del 6/12), quindi nemmeno il bot Telegram li manda.
