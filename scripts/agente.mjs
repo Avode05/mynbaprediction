@@ -43,10 +43,10 @@ const usDay = t => new Date(t - 5 * 3600e3).toISOString().slice(0, 10);       //
 const itDay = d => d.split('-').reverse().slice(0, 2).join('/');
 const itTime = iso => new Date(iso).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
 const ymd = (day, add) => { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + add); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
-const STAT_IT = { pts: 'punti', reb: 'rimbalzi', ast: 'assist', fg3: 'triple', ftm: 'tiri liberi segnati', fta: 'tiri liberi tentati', pra: 'punti+rimb.+assist', pr: 'punti+rimbalzi', pa: 'punti+assist', ra: 'rimbalzi+assist' };
+const STAT_IT = { pts: 'punti', reb: 'rimbalzi', ast: 'assist', fg3: 'triple', ftm: 'tiri liberi segnati', fta: 'tiri liberi tentati', fga: 'tiri dal campo tentati', pra: 'punti+rimb.+assist', pr: 'punti+rimbalzi', pa: 'punti+assist', ra: 'rimbalzi+assist' };
 const COMBO = { pra: ['pts', 'reb', 'ast'], pr: ['pts', 'reb'], pa: ['pts', 'ast'], ra: ['reb', 'ast'] };
-const BOX = { pts: 4, reb: 5, ast: 6, fg3: 7, ftm: 11, fta: 12 };   // defense-cache: [nome, squadra, ruolo, min, pts, reb, ast, triple, ...]
-const LOG = { pts: 5, reb: 6, ast: 7, fg3: 8, ftm: 15, fta: 16 };   // data.json logs: [id, data, avv, casa, min, pts, reb, ast, triple, ...]
+const BOX = { pts: 4, reb: 5, ast: 6, fg3: 7, ftm: 11, fta: 12, fga: 13 };   // defense-cache: [nome, squadra, ruolo, min, pts, reb, ast, triple, ...]
+const LOG = { pts: 5, reb: 6, ast: 7, fg3: 8, ftm: 15, fta: 16, fga: 17 };   // data.json logs: [id, data, avv, casa, min, pts, reb, ast, triple, ...]
 const val = (row, s, I) => I[s] !== undefined ? row[I[s]] : COMBO[s].reduce((a, k) => a + row[I[k]], 0);
 
 // ---------- dati ----------

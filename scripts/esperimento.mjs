@@ -44,7 +44,7 @@ const passaRegole = x => {
 const r2 = x => Math.round(x * 100) / 100;
 const usDay = iso => new Date(Date.parse(iso) - 5 * 3600e3).toISOString().slice(0, 10); // data USA (ET)
 const ymd = (day, add) => { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + add); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
-const IDX = { pts: 4, reb: 5, ast: 6, fg3: 7, ftm: 11, fta: 12 };
+const IDX = { pts: 4, reb: 5, ast: 6, fg3: 7, ftm: 11, fta: 12, fga: 13 };
 const COMBO = { pra: ['pts', 'reb', 'ast'], pr: ['pts', 'reb'], pa: ['pts', 'ast'], ra: ['reb', 'ast'] };
 const valore = (row, s) => IDX[s] !== undefined ? row[IDX[s]] : COMBO[s].reduce((a, k) => a + row[IDX[k]], 0);
 
