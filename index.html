@@ -448,6 +448,8 @@ const STATS = {
   reb:{label:'Rimbalzi', short:'REB', low:'rimbalzi'},
   ast:{label:'Assist', short:'AST', low:'assist'},
   fg3:{label:'Triple', short:'3PM', low:'triple'},
+  ftm:{label:'Tiri liberi segnati', short:'FTM', low:'tiri liberi segnati'},
+  fta:{label:'Tiri liberi tentati', short:'FTA', low:'tiri liberi tentati'},
   pra:{label:'Punti+Rimb+Ass', short:'PRA', low:'punti+rimbalzi+assist'},
   pa:{label:'Punti+Assist', short:'P+A', low:'punti+assist'},
   pr:{label:'Punti+Rimbalzi', short:'P+R', low:'punti+rimbalzi'},
@@ -474,6 +476,7 @@ const RANKS = {
   dreb:{label:'Rimb. dif. concessi', long:'Rimbalzi difensivi degli avversari'},
   ast:{label:'Assist concessi', long:'Assist concessi agli avversari'},
   fg3a:{label:'Triple tentate concesse', long:'Tiri da 3 tentati concessi'},
+  fta:{label:'Tiri liberi concessi', long:'Tiri liberi tentati concessi agli avversari'},
   paint:{label:'Punti in area concessi', long:'Punti in area concessi'},
   fb:{label:'Contropiede concesso', long:'Punti in contropiede concessi'},
   tov:{label:'Palle perse forzate', long:'Palle perse forzate agli avversari'}
@@ -481,7 +484,7 @@ const RANKS = {
 // filtri suggeriti per ogni statistica
 const SUGGEST = {
   pts:['pace','drtg','pts','paint','fb'], reb:['pace','reb','oreb','dreb'], ast:['pace','ast','drtg'],
-  fg3:['pace','fg3a','drtg'], pra:['pace','drtg','pts','reb','ast'], pa:['pace','drtg','pts','ast'],
+  fg3:['pace','fg3a','drtg'], ftm:['pace','fta','drtg'], fta:['pace','fta','drtg'], pra:['pace','drtg','pts','reb','ast'], pa:['pace','drtg','pts','ast'],
   pr:['pace','drtg','pts','reb'], ra:['pace','reb','ast'], stl:['pace','tov'], blk:['pace','paint'],
   stocks:['pace','tov','paint'], tov:['pace','tov'], fant:['pace','drtg','pts','reb','ast'], dd:['pace','reb','ast'], td:['pace','reb','ast']
 };
@@ -528,6 +531,7 @@ function buildDemo(){
       const v = avg.map((a,k)=>Math.max(0,Math.round(a + gauss(r)*sd[k])));
       logs.push(derive({id:String(i), date:d, opp:ALL_OPP[Math.floor(r()*30)], home:r()>.5, min:Math.round(30+gauss(r)*4),
         pts:v[0], reb:v[1], ast:v[2], fg3:avg[3]===0?0:v[3], stl:Math.round(r()*2), blk:Math.round(r()*1.5), tov:Math.round(1+r()*3),
+        ...(fa => ({fta:fa, ftm:Math.round(fa*(0.7+r()*0.2))}))(Math.max(0,Math.round(avg[0]*0.2 + gauss(r)*2))),
         win:r()>.5, margin:Math.round(gauss(r)*12)}));
     }
     finishLogs(logs);
@@ -536,6 +540,7 @@ function buildDemo(){
     for(const s in STATS){
       if(STATS[s].bin){ if(mean(s)>=.15){ lines[s]=0.5; } continue; }
       if(s==='fg3' && avg[3]<0.5) continue;
+      if((s==='ftm'||s==='fta') && mean('fta')<2) continue;
       lines[s] = half(mean(s));
       const o = +(1.72 + r()*.33).toFixed(2);
       odds[s] = {over:o, under:+(1/(1.06 - 1/o)).toFixed(2)};
@@ -562,7 +567,7 @@ async function loadData(){
     DEF = d.defense && d.defense.n ? d.defense : null;
     DATA = d.players.map(p=>({...p, iso:p.time, day:String(p.time).slice(0,10), time:itTime(p.time),
       logs: finishLogs(p.logs.map(a=>derive({id:a[0], date:new Date(a[1]+'T12:00:00'), opp:a[2], home:!!a[3], min:a[4],
-        pts:a[5], reb:a[6], ast:a[7], fg3:a[8], tid:a[9], stl:a[10]||0, blk:a[11]||0, tov:a[12]||0, win:!!a[13], margin:a[14]||0}))) }));
+        pts:a[5], reb:a[6], ast:a[7], fg3:a[8], tid:a[9], stl:a[10]||0, blk:a[11]||0, tov:a[12]||0, win:!!a[13], margin:a[14]||0, ftm:a[15]||0, fta:a[16]||0}))) }));
     META = d;
     return true;
   }catch(e){
@@ -678,7 +683,7 @@ function project(p, stat, logsIn){
   if(d && lg) defAdj = Math.min(1.12, Math.max(0.88, 1 + (d[0]/lg - 1)*0.5));
   const proj = base*defAdj;
   const vals = logs.map(g=>g[stat]), m = mean(vals);
-  const sd = Math.max(Math.sqrt(mean(vals.map(v=>(v-m)**2))), ['fg3','stl','blk','tov','stocks'].includes(stat) ? 0.9 : 1.5);
+  const sd = Math.max(Math.sqrt(mean(vals.map(v=>(v-m)**2))), ['fg3','ftm','fta','stl','blk','tov','stocks'].includes(stat) ? 0.9 : 1.5);
   const pOver = 1 - Phi((L - proj)/sd);
   return {proj, base, expMin, defAdj, sd, line:L, diff:proj-L, pOver:Math.round(pOver*100), pUnder:Math.round((1-pOver)*100), n:logs.length};
 }
@@ -976,7 +981,7 @@ function renderHome(){
    (i bookmaker italiani propongono più soglie di Over), poi sceglie le migliori. */
 const AI_N = 5;
 const AI_MIN_ODD = 1.70;
-const AI_STATS = ['pts','reb','ast','fg3','pra','pr','pa','ra'];
+const AI_STATS = ['pts','reb','ast','fg3','ftm','fta','pra','pr','pa','ra'];
 // probabilità di Over X: 60% modello (proiezione) + 40% frequenza reale nelle ultime 20 partite
 function probAt(pj, X, logs, s){
   if(!pj || pj.bin) return null;
@@ -1233,8 +1238,8 @@ function similarBox(p, stat, side){
   if(!raw || !raw.length || STATS[stat].bin) return '';
   const B = DEF.base || {};
   const rows = raw.map(a=>{
-    const g = derive({pts:a[4], reb:a[5], ast:a[6], fg3:a[7], stl:a[8]||0, blk:a[9]||0, tov:a[10]||0});
-    const b = B[a[1]]; const bm = b ? derive({pts:b[2], reb:b[3], ast:b[4], fg3:b[5], stl:b[6]||0, blk:b[7]||0, tov:b[8]||0}) : null;
+    const g = derive({pts:a[4], reb:a[5], ast:a[6], fg3:a[7], stl:a[8]||0, blk:a[9]||0, tov:a[10]||0, ftm:a[11]||0, fta:a[12]||0});
+    const b = B[a[1]]; const bm = b ? derive({pts:b[2], reb:b[3], ast:b[4], fg3:b[5], stl:b[6]||0, blk:b[7]||0, tov:b[8]||0, ftm:b[9]||0, fta:b[10]||0}) : null;
     return {d:a[0], name:a[1], team:a[2], min:a[3], v:g[stat], ref: bm ? bm[stat] : null, games: b ? b[0] : 0};
   }).filter(r=>r.ref!==null && r.games>=3);
   if(!rows.length) return '';
@@ -1418,7 +1423,7 @@ async function bkSettle(){
   if(!pend.length) return false;
   if(!BK_CACHE){ try{ const r = await fetch('defense-cache.json', {cache:'no-store'}); BK_CACHE = (await r.json()).games || {}; }catch(e){ return false; } }
   const ymd = (day, add) => { const d = new Date(day+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+add); return d.toISOString().slice(0,10).replace(/-/g,''); };
-  const I = {pts:4, reb:5, ast:6, fg3:7}, C = {pra:['pts','reb','ast'], pr:['pts','reb'], pa:['pts','ast'], ra:['reb','ast']};
+  const I = {pts:4, reb:5, ast:6, fg3:7, ftm:11, fta:12}, C = {pra:['pts','reb','ast'], pr:['pts','reb'], pa:['pts','ast'], ra:['reb','ast']};
   const val = (r,s) => I[s]!==undefined ? r[I[s]] : C[s].reduce((a,k)=>a+r[I[k]],0);
   let ch = false;
   for(const b of pend){
@@ -1440,7 +1445,7 @@ function bkHandle(d){
 setTimeout(()=>{ qlMigrate(); bkSettle(); }, 0);
 
 /* ---------------- 🧪 Esperimento soldi finti (sola lettura, dati da esperimento.json) ---------------- */
-const STAT_IT = {pts:'punti', reb:'rimbalzi', ast:'assist', fg3:'triple', pra:'punti+rimb.+assist', pr:'punti+rimbalzi', pa:'punti+assist', ra:'rimbalzi+assist'};
+const STAT_IT = {pts:'punti', reb:'rimbalzi', ast:'assist', fg3:'triple', ftm:'tiri liberi segnati', fta:'tiri liberi tentati', pra:'punti+rimb.+assist', pr:'punti+rimbalzi', pa:'punti+assist', ra:'rimbalzi+assist'};
 const euro = v => (v>0?'+':v<0?'−':'')+fmt(Math.abs(v),2)+' €';
 async function renderExp(){
   const box = $('expBox');

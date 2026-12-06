@@ -23,6 +23,8 @@ const REGOLE = {
   puntata: q => q >= 1.83 ? 6 : 7, // 7 € con quota 1,70-1,82, 6 € con quota 1,83 o più
   margine: 1.5,                  // la vincita netta deve essere almeno (puntata - 1,5 €)
   obiettivo: 300,                // giocate necessarie prima di trarre conclusioni
+  // mercati validi per l'esperimento: quelli del 6/12/2026 (i tiri liberi, aggiunti dopo, restano fuori)
+  statistiche: ['pts', 'reb', 'ast', 'fg3', 'pra', 'pr', 'pa', 'ra'],
 };
 const descrizione = [
   'Solo OVER che passano i filtri dei Consigli AI (linea di almeno 3 bookmaker, minuti stabili, giocatore non in dubbio)',
@@ -34,7 +36,7 @@ const descrizione = [
 ];
 
 const passaRegole = x => {
-  if (!x.odd || x.pr < REGOLE.probMin || x.odd < REGOLE.quotaMin) return false;
+  if (!x.odd || !REGOLE.statistiche.includes(x.s) || x.pr < REGOLE.probMin || x.odd < REGOLE.quotaMin) return false;
   const s = REGOLE.puntata(x.odd);
   return s * (x.odd - 1) >= s - REGOLE.margine - 1e-9;
 };
@@ -42,7 +44,7 @@ const passaRegole = x => {
 const r2 = x => Math.round(x * 100) / 100;
 const usDay = iso => new Date(Date.parse(iso) - 5 * 3600e3).toISOString().slice(0, 10); // data USA (ET)
 const ymd = (day, add) => { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + add); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
-const IDX = { pts: 4, reb: 5, ast: 6, fg3: 7 };
+const IDX = { pts: 4, reb: 5, ast: 6, fg3: 7, ftm: 11, fta: 12 };
 const COMBO = { pra: ['pts', 'reb', 'ast'], pr: ['pts', 'reb'], pa: ['pts', 'ast'], ra: ['reb', 'ast'] };
 const valore = (row, s) => IDX[s] !== undefined ? row[IDX[s]] : COMBO[s].reduce((a, k) => a + row[IDX[k]], 0);
 
