@@ -350,28 +350,6 @@
     <div id="muList" class="hlist"></div>
   </section>
 
-  <!-- HOME -->
-  <section id="tab-home" class="hidden">
-    <h2>🔥 Trend del giorno</h2>
-    <p class="secHint">Le serie più forti sulle linee di stasera. Tocca per aprire la scheda.</p>
-    <div class="hlist" id="trends"></div>
-    <button class="more hidden" id="moreTrends" data-more="trends">Mostra altri trend</button>
-
-    <h2>🎯 Matchup favorevoli</h2>
-    <p class="secHint">Difesa avversaria debole per il ruolo del giocatore e hit rate buono.</p>
-    <div class="hlist" id="goodMatch"></div>
-    <button class="more hidden" id="moreMatch" data-more="match">Mostra altri matchup</button>
-
-    <h2>📈 Migliori proiezioni</h2>
-    <p class="secHint">Dove la proiezione si stacca di più dalla linea: la probabilità più alta tra OVER e UNDER.</p>
-    <div class="hlist" id="bestProj"></div>
-    <button class="more hidden" id="moreProj" data-more="proj">Mostra altre proiezioni</button>
-
-    <h2>🛡️ Difese più deboli per ruolo</h2>
-    <p class="secHint">Chi concede più punti a guardie, ali e centri tra le squadre di stasera. Tocca per vedere le props di quella partita.</p>
-    <div class="weak" id="weakDef"></div>
-  </section>
-
   <!-- PROPS -->
   <section id="tab-props" class="hidden">
     <h2>Partite di oggi</h2>
@@ -453,7 +431,6 @@
   <div class="wrap">
     <button class="on" data-tab="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>AI</button>
     <button data-tab="mu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Matchup</button>
-    <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button data-tab="props"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Props</button>
     <button data-tab="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/><path d="M6 6l9-3 1.5 3"/></svg>Bankroll</button>
     <button data-tab="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Preferiti</button>
@@ -1557,16 +1534,15 @@ function cycleMate(name){
 function goTab(tab){
   state.tab=tab;
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  ['ai','mu','home','props','exp','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
+  ['ai','mu','props','exp','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
   if(tab==='exp') renderBkTab();
   if(tab==='fav') renderFavs();
-  if(tab==='home') renderHome();
   if(tab==='ai') renderAI();
   if(tab==='mu') renderMU();
   window.scrollTo(0,0);
 }
 function rerenderAll(){
-  renderList(); if(state.tab==='home') renderHome(); if(state.tab==='fav') renderFavs(); if(state.tab==='ai') renderAI(); if(state.tab==='mu') renderMU();
+  renderList(); if(state.tab==='fav') renderFavs(); if(state.tab==='ai') renderAI(); if(state.tab==='mu') renderMU();
   if(sheetCtx){ const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; }
 }
 function setFilter(k, v){
@@ -1680,7 +1656,7 @@ loadData().then(real=>{
              : `✏️ Le linee sono stimate: tocca un giocatore per inserire quella del tuo bookmaker.`);
   }
   applyOverOnly();
-  renderGames(); renderChips(); renderList(); renderHome(); renderAI();
+  renderGames(); renderChips(); renderList(); renderAI();
 });
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
