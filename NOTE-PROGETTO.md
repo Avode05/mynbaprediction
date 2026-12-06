@@ -60,3 +60,11 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - Dati solo nel browser: `localStorage` chiave `mnp-bankroll` = `{start, unit (% per giocata), maxDay (default 3), bets:[{id, day (data USA), name, team, opp, s, X, odd, stake, status, value?, auto?}]}`. Backup/ripristino con file JSON.
 - Puntata consigliata = `unit`% del bankroll attuale, arrotondata a 0,50 €. Limite giocate al giorno = `maxDay`.
 - Esiti automatici da `defense-cache.json` (stessa logica dell'esperimento), correggibili a mano.
+
+## Agente Telegram (dal 6/12/2026)
+- `scripts/agente.mjs`, step "Agente Telegram" a ogni avvio dell'Action (anche quando non si aggiornano i dati). Senza secret `TELEGRAM_BOT_TOKEN` esce subito.
+- Bot API con `getUpdates` (niente webhook): risposte con ritardo ~20 min. Prima chat che scrive /start = chat registrata (`agente-stato.json`), le altre ignorate. Facoltativo secret `TELEGRAM_CHAT_ID`.
+- Giocate: le prime `maxDay` dell'esperimento del giorno ordinate per prob × quota, inviate tra 2,5 h prima e l'inizio della prima partita. I pulsanti puntano alle chiavi salvate in `agente-stato.json.chiavi`.
+- Bankroll condiviso in `bankroll.json` (repo PUBBLICA, scelta dell'utente). L'app lo mostra in sola lettura se `start > 0`; altrimenti usa il bankroll locale (localStorage).
+- Nessun modello AI: solo comandi. Prove locali: `TG_MOCK=mock.json AG_NOW=... node scripts/agente.mjs`.
+- Backup prima dell'agente: branch `backup-2026-12-06-agente`.

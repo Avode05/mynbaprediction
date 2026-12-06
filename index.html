@@ -395,7 +395,7 @@
     <div class="segBk" id="bkSeg"><button class="on" data-bkview="bk">💰 Il mio bankroll</button><button data-bkview="exp">🧪 Esperimento</button></div>
     <div id="bkView">
       <h2>💰 Il mio bankroll</h2>
-      <p class="secHint">Le giocate che aggiungi con il pulsante «Aggiungi al bankroll» nei Consigli AI. Gli esiti si segnano da soli quando arrivano i box score; puoi correggerli a mano. I dati restano su questo dispositivo.</p>
+      <p class="secHint">Le giocate che confermi (dal bot Telegram o con il pulsante «Aggiungi al bankroll»). Gli esiti si segnano da soli quando arrivano i box score.</p>
       <div id="bkBox"></div>
     </div>
     <div id="expView" class="hidden">
@@ -1346,6 +1346,11 @@ const BK_KEY = 'mnp-bankroll';
 let BK = {start:0, unit:1, maxDay:3, bets:[]};
 try{ const sv = JSON.parse(localStorage.getItem(BK_KEY)||'null'); if(sv) BK = {...BK, ...sv}; }catch(e){}
 const bkSave = () => { try{ localStorage.setItem(BK_KEY, JSON.stringify(BK)); }catch(e){} };
+// se il bot Telegram è attivo, il bankroll vero è bankroll.json nella repo (sola lettura nell'app)
+let BK_REMOTE = null;
+fetch('bankroll.json', {cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+  if(j && j.start > 0 && Array.isArray(j.bets)){ BK_REMOTE = j; if(META && state.tab==='ai') renderAI(); if(state.tab==='exp') renderBkTab(); }
+}).catch(()=>{});
 const usDayOf = iso => new Date(Date.parse(iso) - 5*3600e3).toISOString().slice(0,10);   // data USA (ET)
 const todayUS = () => usDayOf(new Date().toISOString());
 const bkKey = b => b.day+'|'+b.name+'|'+b.s+'|'+b.X;
@@ -1355,6 +1360,8 @@ const bkNow = () => BK.start + BK.bets.reduce((a,b)=>a+bkPL(b), 0);
 const bkStake = () => Math.max(0.5, Math.round(bkNow()*BK.unit/100*2)/2);
 function bkButton(x){
   const day = x.day || usDayOf(x.iso), k = day+'|'+x.name+'|'+x.s+'|'+x.X;
+  if(BK_REMOTE) return BK_REMOTE.bets.some(b=>bkKey(b)===k) ? `<button class="btn bkAdd done" data-bktab="1">✔ Nel bankroll (registrata dal bot)</button>`
+    : `<button class="btn bkAdd done" data-bktab="1">📲 Si aggiunge dal bot Telegram</button>`;
   if(BK.bets.some(b=>bkKey(b)===k)) return `<button class="btn bkAdd done" data-bktab="1">✔ Nel bankroll · vai al bankroll</button>`;
   if(!BK.start) return `<button class="btn bkAdd" data-bktab="1">💰 Imposta il bankroll per aggiungere</button>`;
   const nDay = BK.bets.filter(b=>b.day===day).length;
@@ -1397,6 +1404,10 @@ function renderBkTab(){
   if(v==='exp') renderExp(); else { renderBk(); bkSettle().then(ch=>{ if(ch) renderBk(); }); }
 }
 function renderBk(){
+  if(!BK_REMOTE) return renderBkInner(false);
+  const mine = BK; BK = BK_REMOTE; try{ renderBkInner(true); } finally { BK = mine; }
+}
+function renderBkInner(ro){
   const box = $('bkBox');
   const set = `<div class="info" style="margin-top:8px"><h3>Impostazioni</h3>
     <div class="bkSet">
@@ -1428,8 +1439,8 @@ function renderBk(){
       : `<b style="color:${col(bkPL(b))}">${b.status==='vinta'?'✔':'✘'} ${euro(bkPL(b))}</b>`;
     return `<div class="bkBet"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(b.name)}</b> · Over ${fmt(b.X)} ${STAT_IT[b.s]||b.s}
       <div class="sub">${b.day.split('-').reverse().join('/')} · ${b.team} vs ${b.opp} · quota ${fmt(b.odd,2)} · ${fmt(b.stake,2)} €${b.value!==undefined?` · fatto: ${b.value}`:''}${b.auto?' · esito automatico':''}</div></div><div style="white-space:nowrap">${st}</div></div>
-      ${b.status==='attesa' ? `<div class="bkEdit"><label class="sub">Quota presa<input inputmode="decimal" data-bkodd="${b.id}" value="${fmt(b.odd,2)}"></label><label class="sub">Puntata €<input inputmode="decimal" data-bkstake="${b.id}" value="${fmt(b.stake,2)}"></label></div>` : ''}
-      <div class="bkBtns"><button class="w" data-bkset="${b.id}|vinta">Vinta</button><button class="l" data-bkset="${b.id}|persa">Persa</button><button data-bkset="${b.id}|annullata">Annullata</button><button data-bkset="${b.id}|attesa">In attesa</button><button data-bkdel="${b.id}">🗑</button></div></div>`;
+      ${ro ? '' : b.status==='attesa' ? `<div class="bkEdit"><label class="sub">Quota presa<input inputmode="decimal" data-bkodd="${b.id}" value="${fmt(b.odd,2)}"></label><label class="sub">Puntata €<input inputmode="decimal" data-bkstake="${b.id}" value="${fmt(b.stake,2)}"></label></div>` : ''}
+      ${ro ? '' : `<div class="bkBtns"><button class="w" data-bkset="${b.id}|vinta">Vinta</button><button class="l" data-bkset="${b.id}|persa">Persa</button><button data-bkset="${b.id}|annullata">Annullata</button><button data-bkset="${b.id}|attesa">In attesa</button><button data-bkdel="${b.id}">🗑</button></div>`}</div>`;
   };
   const bySt = {};
   for(const b of dec){ const m = bySt[b.s] ||= {n:0,w:0,pl:0,st:0}; m.n++; m.w += b.status==='vinta'; m.pl += bkPL(b); m.st += b.stake; }
@@ -1452,9 +1463,9 @@ function renderBk(){
     ${Object.keys(bySt).length ? `<h2 style="font-size:18px">Per statistica</h2><div class="box"><table><thead><tr><th style="text-align:left">Statistica</th><th>Giocate</th><th>Vinte</th><th>Profitto</th></tr></thead><tbody>${Object.entries(bySt).map(([k,m])=>`<tr><td class="l">${STAT_IT[k]||k}</td><td>${m.n}</td><td>${fmt(m.w/m.n*100,0)}%</td><td style="color:${col(m.pl)}">${euro(m.pl)}</td></tr>`).join('')}</tbody></table></div>` : ''}
     <h2 style="font-size:18px">Storico</h2>
     <div class="box" style="padding:4px 12px">${hist.length ? hist.slice(0,60).map(betRow).join('') : '<div class="empty" style="border:0">Ancora nessuna giocata conclusa.</div>'}</div>
-    ${set}
+    ${ro ? `<div class="info"><h3>📲 Gestito dal bot Telegram</h3><p>Questo bankroll è quello del tuo agente su Telegram (file bankroll.json, aggiornato ogni ~20 minuti). Le modifiche si fanno dal bot: /bankroll, /unita, /max, /modifica, /esito, /elimina. Scrivi /aiuto per l'elenco.</p></div>` : `${set}
     <div class="info"><h3>Backup</h3><p>I dati sono salvati solo su questo dispositivo e browser. Scarica un backup ogni tanto: potrai ricaricarlo qui o su un altro dispositivo.</p>
-      <div class="bkBtns"><button data-bkexport="1">⬇️ Scarica backup</button><label class="btn" style="flex:1;justify-content:center;cursor:pointer">⬆️ Carica backup<input type="file" accept="application/json" data-bkimport="1" style="display:none"></label></div></div>
+      <div class="bkBtns"><button data-bkexport="1">⬇️ Scarica backup</button><label class="btn" style="flex:1;justify-content:center;cursor:pointer">⬆️ Carica backup<input type="file" accept="application/json" data-bkimport="1" style="display:none"></label></div></div>`}
     <p class="secHint" style="margin-top:12px">Strumento di analisi, non un consiglio di scommessa. 18+ · gioca responsabilmente · Telefono Verde 800 558 822.</p>`;
 }
 function bkHandle(d){

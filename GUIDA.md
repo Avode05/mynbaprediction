@@ -89,3 +89,21 @@ Esegui l'aggiornamento **una sola volta al giorno** (sera italiana), altrimenti 
   Se un giorno non si aggiorna, guarda gli errori in **Actions**.
 - Con/Senza con poche partite (meno di 5) è poco affidabile: guarda il numero 👥 sulla card.
 - L'app fa solo analisi statistica, non raccoglie scommesse né denaro. 18+, gioca responsabilmente.
+
+---
+
+## 🤖 Agente Telegram (giocate, esiti e saldo sul telefono)
+L'agente gira nella GitHub Action ogni ~20 minuti, gratis. **Non punta al posto tuo**: ti manda le giocate, tu punti sul bookmaker e premi ✅.
+
+### Attivarlo (una volta sola, 5 minuti)
+1. Su Telegram apri **@BotFather** → scrivi `/newbot` → scegli un nome e un username (deve finire con `bot`). Ti dà un **token** (tipo `123456:ABC...`). Non condividerlo con nessuno.
+2. Su GitHub: repo → **Settings → Secrets and variables → Actions → New repository secret**. Nome `TELEGRAM_BOT_TOKEN`, valore = il token. Salva.
+   (Oppure dal PC: `gh secret set TELEGRAM_BOT_TOKEN --repo Avode05/mynbaprediction` e incolla il token.)
+3. Su Telegram apri il tuo bot e scrivi **/start**. Entro ~20 minuti risponde: la tua chat è registrata (le altre chat vengono ignorate).
+4. Scrivi **/bankroll 300** (il tuo importo) e, se vuoi, **/unita 1** (puntata = 1% del bankroll).
+
+### Cosa fa
+- **2,5 ore prima della prima partita**: fino a 3 giocate (regole dell'esperimento) con i pulsanti **✅ Ho puntato** / **⏭ Salto**.
+- **La mattina**: esiti, saldo della giornata e bankroll.
+- **Comandi**: `/oggi`, `/perche 1`, `/saldo`, `/storico`, `/esperimento`, `/modifica 4 1,85 3`, `/esito 4 vinta`, `/elimina 4`, `/aiuto`.
+- Il bankroll sta in `bankroll.json` (**repo pubblica: visibile a tutti**) e lo vedi anche nella scheda Bankroll dell'app.

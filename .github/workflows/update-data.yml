@@ -53,8 +53,15 @@ jobs:
           npm i --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps --only-shell chromium
           node scripts/esperimento.mjs
+      # Agente Telegram: legge i tuoi messaggi/pulsanti, manda giocate, esiti e saldo.
+      # Gira a ogni avvio (ogni ~20 minuti). Senza il secret TELEGRAM_BOT_TOKEN non fa nulla.
+      - name: Agente Telegram
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/agente.mjs
       - name: Salva
-        if: steps.check.outputs.run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
@@ -62,5 +69,9 @@ jobs:
           [ -f odds-cache.json ] && git add odds-cache.json || true
           [ -f update-state.json ] && git add update-state.json || true
           [ -f esperimento.json ] && git add esperimento.json || true
-          git diff --cached --quiet || git commit -m "Aggiorna dati $(date -u +%Y-%m-%d\ %H:%M)"
+          [ -f bankroll.json ] && git add bankroll.json || true
+          [ -f agente-stato.json ] && git add agente-stato.json || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Aggiorna dati $(date -u +%Y-%m-%d\ %H:%M)"
+          git pull --rebase -q || true
           git push
