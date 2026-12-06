@@ -65,6 +65,6 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - `scripts/agente.mjs`, step "Agente Telegram" a ogni avvio dell'Action (anche quando non si aggiornano i dati). Senza secret `TELEGRAM_BOT_TOKEN` esce subito.
 - Bot API con `getUpdates` (niente webhook): risposte con ritardo ~20 min. Prima chat che scrive /start = chat registrata (`agente-stato.json`), le altre ignorate. Facoltativo secret `TELEGRAM_CHAT_ID`.
 - Giocate: le prime `maxDay` dell'esperimento del giorno ordinate per prob × quota, inviate tra 2,5 h prima e l'inizio della prima partita. I pulsanti puntano alle chiavi salvate in `agente-stato.json.chiavi`.
-- Il bot ha un suo bankroll in `bankroll.json` (repo PUBBLICA, scelta dell'utente), SEPARATO da QuotaLab (che vive nel localStorage del browser): l'app non lo mostra. Un'eventuale importazione in QuotaLab andrebbe fatta nella repo `Avode05/betanalytics-app`.
+- Il bot ha un suo bankroll in `bankroll.json` (repo PUBBLICA, scelta dell'utente), sincronizzato in QuotaLab da `botImport()` (repo `Avode05/betanalytics-app`) a ogni apertura di QuotaLab.
 - Nessun modello AI: solo comandi. Prove locali: `TG_MOCK=mock.json AG_NOW=... node scripts/agente.mjs`.
 - Backup prima dell'agente: branch `backup-2026-12-06-agente`.

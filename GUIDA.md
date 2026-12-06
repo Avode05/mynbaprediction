@@ -106,4 +106,4 @@ L'agente gira nella GitHub Action ogni ~20 minuti, gratis. **Non punta al posto 
 - **2,5 ore prima della prima partita**: fino a 3 giocate (regole dell'esperimento) con i pulsanti **✅ Ho puntato** / **⏭ Salto**.
 - **La mattina**: esiti, saldo della giornata e bankroll.
 - **Comandi**: `/oggi`, `/perche 1`, `/saldo`, `/storico`, `/esperimento`, `/modifica 4 1,85 3`, `/esito 4 vinta`, `/elimina 4`, `/aiuto`.
-- Il bankroll del bot sta in `bankroll.json` (**repo pubblica: visibile a tutti**). È separato da QuotaLab: le giocate confermate su Telegram non compaiono lì da sole.
+- Il bankroll del bot sta in `bankroll.json` (**repo pubblica: visibile a tutti**). Le giocate confermate su Telegram compaiono da sole in QuotaLab quando lo apri. Imposta sul bot gli stessi valori di QuotaLab (`/bankroll`, `/unita`).
