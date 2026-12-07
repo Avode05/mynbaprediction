@@ -1,6 +1,102 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-07",
+   "giocatore": "Davion Mitchell",
+   "squadra": "MIA",
+   "avversario": "IND",
+   "stat": "pts",
+   "linea": 15.5,
+   "quota": 1.93,
+   "prob": 57.2,
+   "mercato": 48.3,
+   "bookmaker": 6,
+   "puntata": 6,
+   "registrata": "2026-12-07T23:44:03.378Z",
+   "dati": "2026-12-07T23:43:51.912Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-07",
+   "giocatore": "Grayson Allen",
+   "squadra": "CHA",
+   "avversario": "TOR",
+   "stat": "ast",
+   "linea": 2.5,
+   "quota": 1.81,
+   "prob": 58.5,
+   "mercato": 51.9,
+   "bookmaker": 5,
+   "puntata": 7,
+   "registrata": "2026-12-07T23:44:03.378Z",
+   "dati": "2026-12-07T23:43:51.912Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-07",
+   "giocatore": "Grayson Allen",
+   "squadra": "CHA",
+   "avversario": "TOR",
+   "stat": "ra",
+   "linea": 5.5,
+   "quota": 1.85,
+   "prob": 57.7,
+   "mercato": 50.3,
+   "bookmaker": 3,
+   "puntata": 6,
+   "registrata": "2026-12-07T23:44:03.378Z",
+   "dati": "2026-12-07T23:43:51.912Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-07",
+   "giocatore": "Naz Reid",
+   "squadra": "CHA",
+   "avversario": "TOR",
+   "stat": "pts",
+   "linea": 15.5,
+   "quota": 1.9,
+   "prob": 61.1,
+   "mercato": 49.3,
+   "bookmaker": 5,
+   "puntata": 6,
+   "registrata": "2026-12-07T23:44:03.378Z",
+   "dati": "2026-12-07T23:43:51.912Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-07",
+   "giocatore": "Trey Murphy III",
+   "squadra": "NO",
+   "avversario": "GS",
+   "stat": "reb",
+   "linea": 4.5,
+   "quota": 1.8,
+   "prob": 60.4,
+   "mercato": 52,
+   "bookmaker": 6,
+   "puntata": 7,
+   "registrata": "2026-12-07T23:44:03.378Z",
+   "dati": "2026-12-07T23:43:51.912Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-07",
+   "giocatore": "Zion Williamson",
+   "squadra": "NO",
+   "avversario": "GS",
+   "stat": "pa",
+   "linea": 24.5,
+   "quota": 1.91,
+   "prob": 63.7,
+   "mercato": 48.9,
+   "bookmaker": 3,
+   "puntata": 6,
+   "registrata": "2026-12-07T23:44:03.378Z",
+   "dati": "2026-12-07T23:43:51.912Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-06",
    "giocatore": "Anthony Davis",
    "squadra": "WSH",
@@ -45,8 +141,8 @@
   },
   "2026-12-07": {
    "primaPartita": "2026-12-08T00:00:00.000Z",
-   "registrata": "2026-12-07T09:59:26.009Z",
-   "giocate": 0
+   "registrata": "2026-12-07T23:44:03.378Z",
+   "giocate": 6
   }
  },
  "regole": {
@@ -77,11 +173,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-07T09:59:26.009Z",
+  "aggiornato": "2026-12-07T23:44:03.378Z",
   "decise": 2,
   "vinte": 1,
   "annullate": 0,
-  "inAttesa": 0,
+  "inAttesa": 6,
   "percVinte": 50,
   "intervallo": [
    0,

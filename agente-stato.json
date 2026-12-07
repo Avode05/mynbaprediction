@@ -1,8 +1,10 @@
 {
- "offset": 450553690,
+ "offset": 450553691,
  "chatId": 790477259,
  "inviati": {},
- "report": {},
+ "report": {
+  "2026-12-06": "2026-12-07T23:44:04.038Z"
+ },
  "chiavi": {
   "2026-12-06": {
    "x": [
@@ -45,6 +47,67 @@
      }
     }
    ]
+  },
+  "2026-12-07": {
+   "x": [
+    {
+     "k": "2026-12-07|Zion Williamson|pa|24.5",
+     "x": {
+      "giornata": "2026-12-07",
+      "giocatore": "Zion Williamson",
+      "squadra": "NO",
+      "avversario": "GS",
+      "stat": "pa",
+      "linea": 24.5,
+      "quota": 1.91,
+      "prob": 63.7,
+      "mercato": 48.9,
+      "bookmaker": 3,
+      "puntata": 6,
+      "registrata": "2026-12-07T23:44:03.378Z",
+      "dati": "2026-12-07T23:43:51.912Z",
+      "esito": "attesa"
+     }
+    },
+    {
+     "k": "2026-12-07|Naz Reid|pts|15.5",
+     "x": {
+      "giornata": "2026-12-07",
+      "giocatore": "Naz Reid",
+      "squadra": "CHA",
+      "avversario": "TOR",
+      "stat": "pts",
+      "linea": 15.5,
+      "quota": 1.9,
+      "prob": 61.1,
+      "mercato": 49.3,
+      "bookmaker": 5,
+      "puntata": 6,
+      "registrata": "2026-12-07T23:44:03.378Z",
+      "dati": "2026-12-07T23:43:51.912Z",
+      "esito": "attesa"
+     }
+    },
+    {
+     "k": "2026-12-07|Davion Mitchell|pts|15.5",
+     "x": {
+      "giornata": "2026-12-07",
+      "giocatore": "Davion Mitchell",
+      "squadra": "MIA",
+      "avversario": "IND",
+      "stat": "pts",
+      "linea": 15.5,
+      "quota": 1.93,
+      "prob": 57.2,
+      "mercato": 48.3,
+      "bookmaker": 6,
+      "puntata": 6,
+      "registrata": "2026-12-07T23:44:03.378Z",
+      "dati": "2026-12-07T23:43:51.912Z",
+      "esito": "attesa"
+     }
+    }
+   ]
   }
  },
  "creato": "2026-12-06",
@@ -52,6 +115,11 @@
   "2026-12-06": {
    "2026-12-06|Anthony Davis|pra|33.5": 1.83,
    "2026-12-06|Karl-Anthony Towns|pra|38.5": 1.89
+  },
+  "2026-12-07": {
+   "2026-12-07|Zion Williamson|pa|24.5": 1.91,
+   "2026-12-07|Naz Reid|pts|15.5": 1.9,
+   "2026-12-07|Davion Mitchell|pts|15.5": 1.93
   }
  }
 }
