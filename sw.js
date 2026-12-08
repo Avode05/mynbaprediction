@@ -1,5 +1,5 @@
 // Service worker: permette di installare l'app e aprirla anche offline
-const CACHE = 'mnp-v4';
+const CACHE = 'mnp-v5';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', e => {
@@ -15,6 +15,7 @@ self.addEventListener('activate', e => {
 // Prima la rete (dati sempre aggiornati), poi la cache se sei offline
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).origin !== location.origin) return; // dati live ESPN: niente cache (crescerebbe ogni giorno)
   e.respondWith(
     fetch(e.request)
       .then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })

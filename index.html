@@ -136,6 +136,9 @@
   .meter{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);min-width:0}
   .bar{flex:1;height:5px;border-radius:5px;background:var(--card2);overflow:hidden;min-width:20px}
   .bar i{display:block;height:100%;border-radius:5px}
+  .liveRow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .liveRow:first-of-type{border-top:0}
+  .liveRow .meter{width:42%;flex:none}
   .projRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;padding:7px 9px;border-radius:9px;background:var(--card2);font-size:12.5px;color:#cfd7ea}
   .projRow b{color:var(--text)}
   .projRow .pp{margin-left:auto;color:var(--muted)}
@@ -338,6 +341,7 @@
 
   <!-- CONSIGLI AI -->
   <section id="tab-ai">
+    <div id="liveBox"></div>
     <h2>🤖 Le giocate di oggi, solo Over</h2>
     <p class="secHint">L'assistente analizza tutte le props di stasera e sceglie per ogni giocatore la soglia di Over più alta che resta molto probabile. Scrivi la linea e la quota del tuo bookmaker per verificare se conviene.</p>
     <div id="aiList" class="aiList"></div>
@@ -418,6 +422,8 @@
     <div class="info"><h3>📈 Proiezioni</h3><p>Produzione per minuto nelle ultime 20 partite filtrate (le recenti pesano di più) × minuti attesi × correzione per la difesa avversaria (massimo ±12%). La probabilità viene dalla variabilità del giocatore. Per doppia doppia e tripla doppia la probabilità è la frequenza recente.</p></div>
     <div class="info"><h3>🆚 Giocatori simili</h3><p>Le ultime guardie, ali o centri che hanno affrontato l'avversario di stasera, confrontati con la loro media: scarto medio, scarto % e quante volte hanno fatto meglio della loro media.</p></div>
     <div class="info"><h3>👥 Con / Senza compagni</h3><p>Scegli uno o più compagni: CON (era in campo) o SENZA (non ha giocato). Tutto viene ricalcolato solo sulle partite che rispettano le condizioni.</p></div>
+    <div class="info"><h3>🔗 Props correlate</h3><p>Nella scheda giocatore: nelle partite giocate insieme, quanto spesso un altro giocatore di stasera è andato Over la sua linea quando questo giocatore ha superato la sua, confrontato con quanto succede di solito. Servono almeno 5 partite. È una tendenza, non una causa.</p></div>
+    <div class="info"><h3>🔴 Live</h3><p>Durante le partite, in cima alla scheda AI: i Consigli AI e i tuoi preferiti con il valore attuale, la barra verso la linea e quanto manca. Dati ESPN, aggiornati ogni minuto mentre una partita è in corso.</p></div>
     <div class="info"><h3>Linee</h3><p><span class="tag man">MIA LINEA</span> inserita da te · <span class="tag book">BOOKMAKER</span> scaricata automaticamente · <span class="tag est">STIMATA</span> calcolata dalle medie. Le quote che inserisci servono anche per la probabilità implicita.</p></div>
     <div class="info"><h3>Cosa non c'è (dati non gratuiti)</h3><p>Passaggi effettuati, assist potenziali, occasioni di rimbalzo, tipi di gioco (pick-and-roll, zone di tiro) e linee storiche dei bookmaker partita per partita: richiedono dati di tracking a pagamento.</p></div>
     <div class="info"><h3>Gioco responsabile</h3><p>MyNbaPrediction è uno strumento di analisi statistica, non un sito di scommesse. Il gioco è vietato ai minori di 18 anni e può causare dipendenza. Telefono Verde Nazionale gioco d'azzardo: <b>800 558 822</b>.</p></div>
@@ -1265,6 +1271,98 @@ function similarBox(p, stat, side){
     </tbody></table>
   </div>`;
 }
+/* ---------------- 🔗 Props correlate ---------------- */
+const CORR_STATS = ['pts','reb','ast','fg3','pra'];
+function corrRows(p, stat, side){ // giocatori della stessa partita di stasera: % Over quando p supera la sua linea
+  const L = p.lines[stat], mine = new Map(p.logs.map(g=>[g.id,g])), rows = [];
+  for(const q of DATA){
+    if(q===p || q.gameId!==p.gameId) continue;
+    const shared = q.logs.filter(g=>mine.has(g.id)); // partite giocate entrambi
+    const hit = shared.filter(g=>passes(mine.get(g.id)[stat], L, side));
+    if(hit.length < 5) continue;
+    for(const s of CORR_STATS){
+      const X = q.lines[s]; if(X===undefined) continue;
+      const k = hit.filter(g=>g[s]>X).length, cond = k/hit.length, base = shared.filter(g=>g[s]>X).length/shared.length;
+      rows.push({q, s, X, k, n:hit.length, cond, base, lift:cond-base});
+    }
+  }
+  return rows.sort((a,b)=>b.lift-a.lift);
+}
+function corrBox(p, stat, side){
+  const rows = corrRows(p, stat, side).filter(r=>r.cond>=0.5 && r.lift>=0.1).slice(0,6);
+  if(!rows.length) return '';
+  return `<h2>🔗 Props correlate</h2>
+  <div class="box">
+    <p class="sub">Quando ${esc(p.name.split(' ').slice(-1)[0])} va ${sideTxt(side)} ${lineTxt(p,stat)} ${STATS[stat].short}, quanto spesso questi giocatori di stasera vanno Over la loro linea (partite giocate insieme).</p>
+    <table><thead><tr><th style="text-align:left">Giocatore</th><th>Over</th><th>In quelle partite</th><th>Di solito</th><th>Diff</th></tr></thead><tbody>
+    ${rows.map(r=>{ const c = Math.round(r.cond*100), b = Math.round(r.base*100);
+      return `<tr data-cp="${esc(r.q.name)}" data-cs="${r.s}" style="cursor:pointer"><td class="l">${esc(r.q.name)} <small>${r.q.team}</small></td><td>${fmt(r.X)} ${STATS[r.s].short}${isEst(r.q,r.s)?' <small>stim.</small>':''}</td>
+      <td class="v" style="color:${col(c)}">${c}% <small>(${r.k}/${r.n})</small></td><td>${b}%</td><td style="color:var(--over)">+${c-b}</td></tr>`; }).join('')}
+    </tbody></table>
+    <p class="sub" style="margin-top:8px;color:var(--muted);font-size:12px">Pochi casi = molto rumore: è una tendenza, non una causa. Tocca una riga per aprire quella prop.</p>
+  </div>`;
+}
+
+/* ---------------- 🔴 Live: Consigli AI e preferiti durante le partite (box score ESPN, gratis) ---------------- */
+const ESPN_API = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/';
+let LIVE = null, liveTimer = null;
+function parseBox(sum){ // box score ESPN → {nome: statistiche come nei log}
+  const out = {};
+  for(const t of (sum.boxscore && sum.boxscore.players) || []) for(const st of t.statistics || []){
+    const ix = l => st.labels.indexOf(l);
+    for(const a of st.athletes || []){
+      if(!a.stats || !a.stats.length) continue; // non è entrato
+      const v = l => String(a.stats[ix(l)] ?? '0'), n = l => parseInt(v(l)) || 0, made = l => parseInt(v(l).split('-')[0]) || 0, att = l => parseInt(v(l).split('-')[1]) || 0;
+      out[a.athlete.displayName] = derive({min:n('MIN'), pts:n('PTS'), reb:n('REB'), ast:n('AST'), fg3:made('3PT'), ftm:made('FT'), fta:att('FT'), fga:att('FG'), stl:n('STL'), blk:n('BLK'), tov:n('TO')});
+    }
+  }
+  return out;
+}
+function liveItems(){ // Consigli AI + preferiti, senza doppioni
+  const seen = new Set(), out = [];
+  const add = (p, s, X, side) => { const k = p.name+'|'+s; if(!seen.has(k)){ seen.add(k); out.push({p, s, X, side}); } };
+  aiPicks().picks.forEach(x=>add(x.p, x.s, x.X, 'over'));
+  favs.forEach(k=>{ const [n,s] = k.split('|'), p = DATA.find(x=>x.name===n); if(p && p.lines[s]!==undefined) add(p, s, p.lines[s], state.side); });
+  return out;
+}
+async function liveUpdate(){
+  clearTimeout(liveTimer);
+  if(!META || !META.games || !META.games.length) return;
+  const items = liveItems();
+  let pending = false;
+  if(items.length) try{
+    const day = usDayOf(META.games[0].time).replace(/-/g,'');
+    const sb = await (await fetch(ESPN_API+'scoreboard?dates='+day, {cache:'no-store'})).json();
+    const evs = (sb.events||[]).map(e=>{ const c = e.competitions[0]; return {id:e.id, teams:c.competitors.map(x=>x.team.abbreviation), state:c.status.type.state, detail:c.status.type.shortDetail}; });
+    pending = evs.some(e=>e.state!=='post');
+    const need = evs.filter(e=>e.state!=='pre' && items.some(it=>e.teams.includes(it.p.team)));
+    const box = {};
+    await Promise.all(need.map(async e=>{ box[e.id] = parseBox(await (await fetch(ESPN_API+'summary?event='+e.id, {cache:'no-store'})).json()); }));
+    LIVE = {evs:need, box, at:new Date()};
+  }catch(err){ pending = true; } // rete assente: riprova più tardi, tiene l'ultimo dato
+  renderLive(items);
+  // ogni minuto durante le partite, ogni 5 minuti prima che inizino, poi stop
+  if(pending) liveTimer = setTimeout(liveUpdate, LIVE && LIVE.evs.some(e=>e.state==='in') ? 60e3 : 300e3);
+}
+function renderLive(items){
+  const box = $('liveBox');
+  if(!LIVE || !LIVE.evs.length || !items.length){ box.innerHTML = ''; return; }
+  const rows = items.map(it=>{
+    const e = LIVE.evs.find(e=>e.teams.includes(it.p.team)); if(!e) return '';
+    const g = LIVE.box[e.id] && LIVE.box[e.id][it.p.name], v = g ? g[it.s] : 0, done = e.state==='post';
+    const over = it.side==='over', need = Math.floor(it.X)+1; // valore minimo per l'Over
+    const win = over ? v>it.X : done && v<it.X, lost = over ? done && !win : v>it.X;
+    const c = win ? 'var(--over)' : lost ? 'var(--under)' : 'var(--blue)';
+    const note = !g ? (done ? 'non ha giocato' : 'non ancora entrato') : win ? '✓ presa' : lost ? '✗ persa' : over ? `mancano ${fv(need-v)}` : `margine ${fv(it.X-v)}`;
+    return `<div class="liveRow" data-p="${esc(it.p.name)}" data-st="${it.s}" data-sd="${it.side}" style="cursor:pointer">
+      <div style="flex:1;min-width:0"><b>${esc(it.p.name)}</b><br><small style="color:var(--muted)">${over?'Over':'Under'} ${lineTxt({lines:{[it.s]:it.X}},it.s)} ${STATS[it.s].short} · ${esc(e.teams.join('-'))} ${esc(e.detail)}</small></div>
+      <div class="meter"><div class="bar"><i style="width:${Math.min(100, Math.round(v/need*100))}%;background:${c}"></i></div><b style="color:${c}">${fv(v)}</b></div>
+      <small style="width:80px;text-align:right;color:${c}">${note}</small></div>`;
+  }).join('');
+  box.innerHTML = rows ? `<h2>🔴 Live</h2><div class="box" style="margin-bottom:14px">${rows}
+    <p class="sub" style="margin-top:6px;color:var(--muted);font-size:12px">Consigli AI e preferiti · aggiornato alle ${LIVE.at.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} · dati ESPN</p></div>` : '';
+}
+
 function summaryHTML(p, stat, side, a){
   const N = a.N, sl = a.logs.slice(0,N), imp = implied(p, stat);
   const cells = SUMMARY_STATS.filter(s=>s===stat || p.lines[s]!==undefined || ['pts','reb','ast'].includes(s)).map(s=>{
@@ -1320,6 +1418,7 @@ function renderSheet(){
     ${projBox(p, stat, side, a)}
     ${matchupBox(p, stat, side)}
     ${similarBox(p, stat, side)}
+    ${corrBox(p, stat, side)}
     ${TEAMS[p.team] && TEAMS[p.team].played ? `
     <h2>👥 Con / Senza compagni ${a.conds.length?`<span style="text-transform:none;color:var(--blue)">· ${a.n} partite</span>`:''}</h2>
     <div class="mates">${mateChips(p.team, p.name)}</div>
@@ -1533,7 +1632,7 @@ function saveManual(){
 
 document.addEventListener('click', e=>{
   // righe tabella (non sono pulsanti)
-  const tr = e.target.closest('tr[data-p]');
+  const tr = e.target.closest('tr[data-p], .liveRow[data-p]');
   if(tr && !e.target.closest('button')){ openSheet(tr.dataset.p, tr.dataset.st); return; }
   const th = e.target.closest('th[data-th]');
   if(th){ const k = th.dataset.th; if(state.tsort===k) state.tdir*=-1; else { state.tsort=k; state.tdir = k==='name'?1:-1; } renderList(); return; }
@@ -1587,6 +1686,8 @@ document.addEventListener('click', e=>{
 });
 $('sheetBg').addEventListener('click', e=>{
   if(e.target.id==='sheetBg') return closeSheet();
+  const cp = e.target.closest('tr[data-cp]');
+  if(cp){ openSheet(cp.dataset.cp, cp.dataset.cs, 'over'); $('sheet').scrollTop = 0; return; }
   const r = e.target.closest('tr[data-ssr]');
   if(r && sheetCtx){ sheetCtx.stat = r.dataset.ssr; sheetCtx.sel=null; renderSheet(); $('sheet').scrollTop = 0; return; }
   const b = e.target.closest('[data-gi]');
@@ -1628,6 +1729,7 @@ loadData().then(real=>{
   }
   applyOverOnly();
   renderGames(); renderChips(); renderList(); renderAI();
+  if(real) liveUpdate();
 });
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){

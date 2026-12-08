@@ -77,3 +77,10 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - Credito: i mercati dei tiri liberi si scaricano DOPO quelli principali (punti, rimbalzi, assist, combo), quindi solo se avanzano crediti.
 - Consigli AI: possono includerli. Esperimento soldi finti: NO (`REGOLE.statistiche` = mercati del 6/12), quindi nemmeno il bot Telegram li manda.
 - Tiri dal campo tentati `fga` (dal 6/12/2026): log indice 17, box score indice 13 (CACHE_V 5), classifica difese `fga` = tiri dal campo concessi. La Odds API NON ha un mercato FGA (solo `player_field_goals`, senza made/attempted): linea solo STIMATA, niente quote, quindi niente Consigli AI né esperimento sui FGA. Il bookmaker italiano va confrontato a mano (o con le linee manuali dell'app).
+
+## Props correlate e Live (dall'8/12/2026)
+- Backup prima di queste modifiche: branch `backup-2026-12-08`.
+- **Props correlate** (`corrRows`, `corrBox`, scheda giocatore dopo «simili»): per gli altri giocatori della stessa partita di stasera (`gameId`), nelle partite giocate insieme (stesso id nei log), % Over della loro linea quando il giocatore supera la sua, contro la % di sempre. Mostra al massimo 6 righe con ≥5 casi, ≥50% e almeno +10 punti. Statistiche: pts, reb, ast, fg3, pra. Tocco su una riga → scheda di quella prop.
+- **Live** (`liveUpdate`, `parseBox`, `renderLive`, `#liveBox` in cima alla scheda AI): Consigli AI + preferiti con valore attuale dal box score ESPN (`site.api.espn.com`, CORS aperto, gratis), barra verso la linea, «mancano N» / presa / persa. Ogni 60 s a partita in corso, ogni 5 min prima, poi si ferma. Nessuna chiave, nessun credito Odds API.
+- `sw.js` (cache `mnp-v5`): non mette più in cache le richieste verso altri siti (i box score live riempivano la cache ogni giorno).
+- ESPN risponde 403 ai browser headless: per provare il live in Playwright servire le risposte salvate con `page.route`.
