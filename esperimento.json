@@ -1,6 +1,86 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-08",
+   "giocatore": "Jalen Johnson",
+   "squadra": "ATL",
+   "avversario": "BOS",
+   "stat": "pra",
+   "linea": 36.5,
+   "quota": 1.85,
+   "prob": 58.4,
+   "mercato": 51.1,
+   "bookmaker": 5,
+   "puntata": 6,
+   "registrata": "2026-12-08T20:53:47.742Z",
+   "dati": "2026-12-08T20:53:23.908Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-08",
+   "giocatore": "Jalen Johnson",
+   "squadra": "ATL",
+   "avversario": "BOS",
+   "stat": "pr",
+   "linea": 30.5,
+   "quota": 1.83,
+   "prob": 58.1,
+   "mercato": 51.1,
+   "bookmaker": 4,
+   "puntata": 6,
+   "registrata": "2026-12-08T20:53:47.742Z",
+   "dati": "2026-12-08T20:53:23.908Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-08",
+   "giocatore": "Julian Champagnie",
+   "squadra": "SA",
+   "avversario": "MEM",
+   "stat": "pra",
+   "linea": 13.5,
+   "quota": 1.91,
+   "prob": 61.1,
+   "mercato": 48.8,
+   "bookmaker": 4,
+   "puntata": 6,
+   "registrata": "2026-12-08T20:53:47.742Z",
+   "dati": "2026-12-08T20:53:23.908Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-08",
+   "giocatore": "Julian Champagnie",
+   "squadra": "SA",
+   "avversario": "MEM",
+   "stat": "pr",
+   "linea": 11.5,
+   "quota": 1.83,
+   "prob": 62.8,
+   "mercato": 51.2,
+   "bookmaker": 3,
+   "puntata": 6,
+   "registrata": "2026-12-08T20:53:47.742Z",
+   "dati": "2026-12-08T20:53:23.908Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-08",
+   "giocatore": "Onyeka Okongwu",
+   "squadra": "ATL",
+   "avversario": "BOS",
+   "stat": "ra",
+   "linea": 9.5,
+   "quota": 1.89,
+   "prob": 57.6,
+   "mercato": 49.2,
+   "bookmaker": 5,
+   "puntata": 6,
+   "registrata": "2026-12-08T20:53:47.742Z",
+   "dati": "2026-12-08T20:53:23.908Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-07",
    "giocatore": "Davion Mitchell",
    "squadra": "MIA",
@@ -157,7 +237,9 @@
    "giocate": 6
   },
   "2026-12-08": {
-   "primaPartita": "2026-12-09T00:00:00.000Z"
+   "primaPartita": "2026-12-09T00:00:00.000Z",
+   "registrata": "2026-12-08T20:53:47.742Z",
+   "giocate": 5
   }
  },
  "regole": {
@@ -188,11 +270,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-08T08:37:46.649Z",
+  "aggiornato": "2026-12-08T20:53:47.742Z",
   "decise": 8,
   "vinte": 5,
   "annullate": 0,
-  "inAttesa": 0,
+  "inAttesa": 5,
   "percVinte": 62.5,
   "intervallo": [
    28.95,
