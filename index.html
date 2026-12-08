@@ -998,7 +998,7 @@ function probAt(pj, X, logs, s){
   const l20 = logs.slice(0,20), freq = (l20.filter(g=>g[s]>X).length + 1) / (l20.length + 2);
   return 0.6*model + 0.4*freq;
 }
-function tonightRest(p){ const last = p.logs[0]; if(!last) return 3; const today = new Date(); today.setHours(12,0,0,0); return Math.round((today - last.date)/864e5) - 1; }
+function tonightRest(p){ const last = p.logs[0]; if(!last) return 3; const today = new Date(usDayOf(p.iso)+'T12:00:00'); return Math.round((today - last.date)/864e5) - 1; }
 // minuti stabili: ultime 10 con media ≥ 24, oscillazione bassa e nessun crollo
 function stableMin(p){
   const mins = p.logs.slice(0,10).map(g=>g.min||0);

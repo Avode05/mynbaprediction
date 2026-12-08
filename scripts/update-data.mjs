@@ -77,13 +77,13 @@ const posGroup = p => !p ? 'F' : p.includes('C') ? 'C' : p.includes('G') ? 'G' :
 const made = s => parseInt(String(s || '0').split('-')[0], 10) || 0;
 const att = s => parseInt(String(s || '0-0').split('-')[1], 10) || 0;
 
-// Data "NBA" (fuso orario di New York), offset in giorni
-function usDate(offsetDays = 0) {
-  const d = new Date(Date.now() + offsetDays * 864e5);
+// Data "NBA" (fuso orario di New York): etDay(istante) = 'AAAA-MM-GG', usDate(offset in giorni) = 'AAAAMMGG'
+function etDay(t) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
-    .formatToParts(d).map(x => [x.type, x.value]));
-  return `${p.year}${p.month}${p.day}`;
+    .formatToParts(new Date(t)).map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
 }
+const usDate = (offsetDays = 0) => etDay(Date.now() + offsetDays * 864e5).replace(/-/g, '');
 
 // ---------- 1. Partite del giorno ----------
 async function getGames() {
@@ -114,7 +114,7 @@ function parseLog(json) {
       const my = +(away ? meta.awayTeamScore : meta.homeTeamScore), op = +(away ? meta.homeTeamScore : meta.awayTeamScore);
       out.push({
         id: String(ev.eventId), tid: String(away ? meta.awayTeamId : meta.homeTeamId),
-        date: meta.gameDate.slice(0, 10), opp: meta.opponent?.abbreviation, home: !away, min,
+        date: etDay(meta.gameDate), opp: meta.opponent?.abbreviation, home: !away, min,
         pts: +s[idx('PTS')] || 0, reb: +s[idx('REB')] || 0, ast: +s[idx('AST')] || 0, fg3: made(s[idx('3PT')]),
         stl: +s[idx('STL')] || 0, blk: +s[idx('BLK')] || 0, tov: +s[idx('TO')] || 0,
         ftm: made(s[idx('FT')]), fta: att(s[idx('FT')]), fga: att(s[idx('FG')]),

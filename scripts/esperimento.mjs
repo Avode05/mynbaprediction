@@ -43,7 +43,6 @@ const passaRegole = x => {
 
 const r2 = x => Math.round(x * 100) / 100;
 const usDay = iso => new Date(Date.parse(iso) - 5 * 3600e3).toISOString().slice(0, 10); // data USA (ET)
-const ymd = (day, add) => { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + add); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
 const IDX = { pts: 4, reb: 5, ast: 6, fg3: 7, ftm: 11, fta: 12, fga: 13 };
 const COMBO = { pra: ['pts', 'reb', 'ast'], pr: ['pts', 'reb'], pa: ['pts', 'ast'], ra: ['reb', 'ast'] };
 const valore = (row, s) => IDX[s] !== undefined ? row[IDX[s]] : COMBO[s].reduce((a, k) => a + row[IDX[k]], 0);
@@ -57,7 +56,7 @@ function segnaEsiti(exp, cache) {
   let n = 0;
   for (const x of exp.giocate) {
     if (x.esito !== 'attesa') continue;
-    const partite = [ymd(x.giornata, 0), ymd(x.giornata, 1)].flatMap(d => perSquadra[x.squadra + '|' + d] || []);
+    const partite = perSquadra[x.squadra + '|' + x.giornata.replace(/-/g, '')] || []; // solo quel giorno: in un back-to-back il giorno dopo è un'altra partita
     if (!partite.length) continue; // partita non ancora nei box score
     const riga = partite.flatMap(g => g.p).find(r => r[0] === x.giocatore && r[1] === x.squadra);
     if (!riga) { x.esito = 'annullata'; x.risultato = 0; }          // non ha giocato: rimborso

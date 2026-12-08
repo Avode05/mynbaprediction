@@ -84,3 +84,9 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - **Live** (`liveUpdate`, `parseBox`, `renderLive`, `#liveBox` in cima alla scheda AI): Consigli AI + preferiti con valore attuale dal box score ESPN (`site.api.espn.com`, CORS aperto, gratis), barra verso la linea, «mancano N» / presa / persa. Ogni 60 s a partita in corso, ogni 5 min prima, poi si ferma. Nessuna chiave, nessun credito Odds API.
 - `sw.js` (cache `mnp-v5`): non mette più in cache le richieste verso altri siti (i box score live riempivano la cache ogni giorno).
 - ESPN risponde 403 ai browser headless: per provare il live in Playwright servire le risposte salvate con `page.route`.
+
+## Correzioni dell'8/12/2026 (backup: branch `backup-2026-12-08-fix`)
+- Date dei log = data USA (New York) con `etDay(meta.gameDate)`, non più UTC: prima le partite serali finivano nel giorno dopo e riposo/back-to-back erano sbagliati di un giorno. `tonightRest` usa la data USA della partita (`usDayOf(p.iso)`).
+- Esiti (esperimento e bankroll del bot): solo il box score della giornata della giocata (`g.d` della cache è già la data USA). Prima si guardava anche il giorno dopo: in un back-to-back poteva usare la partita sbagliata.
+- Nota: QuotaLab nell'app (`bkSettle`) usa `p.day` = data UTC, quindi guarda ancora giorno e giorno dopo: non toccato.
+- Le partite dell'All-Star Game (avversari STARS, STRIPES, WORLD) entrano nei log: da escludere se serve.

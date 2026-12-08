@@ -42,7 +42,6 @@ const h = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>
 const usDay = t => new Date(t - 5 * 3600e3).toISOString().slice(0, 10);       // data USA (ET)
 const itDay = d => d.split('-').reverse().slice(0, 2).join('/');
 const itTime = iso => new Date(iso).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
-const ymd = (day, add) => { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + add); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
 const STAT_IT = { pts: 'punti', reb: 'rimbalzi', ast: 'assist', fg3: 'triple', ftm: 'tiri liberi segnati', fta: 'tiri liberi tentati', fga: 'tiri dal campo tentati', pra: 'punti+rimb.+assist', pr: 'punti+rimbalzi', pa: 'punti+assist', ra: 'rimbalzi+assist' };
 const COMBO = { pra: ['pts', 'reb', 'ast'], pr: ['pts', 'reb'], pa: ['pts', 'ast'], ra: ['reb', 'ast'] };
 const BOX = { pts: 4, reb: 5, ast: 6, fg3: 7, ftm: 11, fta: 12, fga: 13 };   // defense-cache: [nome, squadra, ruolo, min, pts, reb, ast, triple, ...]
@@ -71,7 +70,7 @@ const perSquadra = {};
 for (const g of Object.values(cache)) for (const t of Object.keys(g.tm || {})) (perSquadra[t + '|' + g.d] ||= []).push(g);
 for (const b of BK.bets) {
   if (b.status !== 'attesa') continue;
-  const partite = [ymd(b.day, 0), ymd(b.day, 1)].flatMap(d => perSquadra[b.team + '|' + d] || []);
+  const partite = perSquadra[b.team + '|' + b.day.replace(/-/g, '')] || []; // solo quel giorno: in un back-to-back il giorno dopo è un'altra partita
   if (!partite.length) continue;
   const row = partite.flatMap(g => g.p).find(r => r[0] === b.name && r[1] === b.team);
   if (!row) { b.status = 'annullata'; delete b.value; }
