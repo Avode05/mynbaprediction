@@ -14,7 +14,9 @@
    "puntata": 6,
    "registrata": "2026-12-08T20:53:47.742Z",
    "dati": "2026-12-08T20:53:23.908Z",
-   "esito": "attesa"
+   "esito": "persa",
+   "valore": 25,
+   "risultato": -6
   },
   {
    "giornata": "2026-12-08",
@@ -30,7 +32,9 @@
    "puntata": 6,
    "registrata": "2026-12-08T20:53:47.742Z",
    "dati": "2026-12-08T20:53:23.908Z",
-   "esito": "attesa"
+   "esito": "persa",
+   "valore": 21,
+   "risultato": -6
   },
   {
    "giornata": "2026-12-08",
@@ -46,7 +50,9 @@
    "puntata": 6,
    "registrata": "2026-12-08T20:53:47.742Z",
    "dati": "2026-12-08T20:53:23.908Z",
-   "esito": "attesa"
+   "esito": "vinta",
+   "valore": 15,
+   "risultato": 5.46
   },
   {
    "giornata": "2026-12-08",
@@ -62,7 +68,9 @@
    "puntata": 6,
    "registrata": "2026-12-08T20:53:47.742Z",
    "dati": "2026-12-08T20:53:23.908Z",
-   "esito": "attesa"
+   "esito": "vinta",
+   "valore": 13,
+   "risultato": 4.98
   },
   {
    "giornata": "2026-12-08",
@@ -78,7 +86,9 @@
    "puntata": 6,
    "registrata": "2026-12-08T20:53:47.742Z",
    "dati": "2026-12-08T20:53:23.908Z",
-   "esito": "attesa"
+   "esito": "vinta",
+   "valore": 22,
+   "risultato": 5.34
   },
   {
    "giornata": "2026-12-07",
@@ -240,6 +250,9 @@
    "primaPartita": "2026-12-09T00:00:00.000Z",
    "registrata": "2026-12-08T20:53:47.742Z",
    "giocate": 5
+  },
+  "2026-12-10": {
+   "primaPartita": "2026-12-11T00:00:00.000Z"
   }
  },
  "regole": {
@@ -270,20 +283,20 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-08T20:53:47.742Z",
-  "decise": 8,
-  "vinte": 5,
+  "aggiornato": "2026-12-09T19:28:07.851Z",
+  "decise": 13,
+  "vinte": 8,
   "annullate": 0,
-  "inAttesa": 5,
-  "percVinte": 62.5,
+  "inAttesa": 0,
+  "percVinte": 61.54,
   "intervallo": [
-   28.95,
-   96.05
+   35.09,
+   87.99
   ],
-  "pareggio": 53.65,
-  "puntati": 50,
-  "saldo": 7.61,
-  "roi": 15.22,
+  "pareggio": 53.68,
+  "puntati": 80,
+  "saldo": 11.39,
+  "roi": 14.24,
   "peggiorCalo": -1.02,
   "andamento": [
    [
@@ -293,6 +306,10 @@
    [
     "2026-12-07",
     7.61
+   ],
+   [
+    "2026-12-08",
+    11.39
    ]
   ]
  },
