@@ -1,6 +1,22 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-10",
+   "giocatore": "De'Anthony Melton",
+   "squadra": "GS",
+   "avversario": "DEN",
+   "stat": "ast",
+   "linea": 2.5,
+   "quota": 1.83,
+   "prob": 62.5,
+   "mercato": 51.3,
+   "bookmaker": 5,
+   "puntata": 6,
+   "registrata": "2026-12-10T22:18:50.780Z",
+   "dati": "2026-12-10T22:18:22.965Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-08",
    "giocatore": "Jalen Johnson",
    "squadra": "ATL",
@@ -252,7 +268,9 @@
    "giocate": 5
   },
   "2026-12-10": {
-   "primaPartita": "2026-12-11T00:00:00.000Z"
+   "primaPartita": "2026-12-11T00:00:00.000Z",
+   "registrata": "2026-12-10T22:18:50.780Z",
+   "giocate": 1
   }
  },
  "regole": {
@@ -283,11 +301,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-09T19:28:07.851Z",
+  "aggiornato": "2026-12-10T22:18:50.780Z",
   "decise": 13,
   "vinte": 8,
   "annullate": 0,
-  "inAttesa": 0,
+  "inAttesa": 1,
   "percVinte": 61.54,
   "intervallo": [
    35.09,

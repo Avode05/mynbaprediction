@@ -1,5 +1,5 @@
 {
- "offset": 450553702,
+ "offset": 450553703,
  "chatId": 790477259,
  "inviati": {},
  "report": {
@@ -171,6 +171,29 @@
      }
     }
    ]
+  },
+  "2026-12-10": {
+   "x": [
+    {
+     "k": "2026-12-10|De'Anthony Melton|ast|2.5",
+     "x": {
+      "giornata": "2026-12-10",
+      "giocatore": "De'Anthony Melton",
+      "squadra": "GS",
+      "avversario": "DEN",
+      "stat": "ast",
+      "linea": 2.5,
+      "quota": 1.83,
+      "prob": 62.5,
+      "mercato": 51.3,
+      "bookmaker": 5,
+      "puntata": 6,
+      "registrata": "2026-12-10T22:18:50.780Z",
+      "dati": "2026-12-10T22:18:22.965Z",
+      "esito": "attesa"
+     }
+    }
+   ]
   }
  },
  "creato": "2026-12-06",
@@ -188,6 +211,9 @@
    "2026-12-08|Julian Champagnie|pra|13.5": 1.91,
    "2026-12-08|Julian Champagnie|pr|11.5": 1.83,
    "2026-12-08|Onyeka Okongwu|ra|9.5": 1.89
+  },
+  "2026-12-10": {
+   "2026-12-10|De'Anthony Melton|ast|2.5": 1.83
   }
  }
 }
