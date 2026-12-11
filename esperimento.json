@@ -14,7 +14,8 @@
    "puntata": 6,
    "registrata": "2026-12-10T22:18:50.780Z",
    "dati": "2026-12-10T22:18:22.965Z",
-   "esito": "attesa"
+   "esito": "annullata",
+   "risultato": 0
   },
   {
    "giornata": "2026-12-08",
@@ -271,6 +272,11 @@
    "primaPartita": "2026-12-11T00:00:00.000Z",
    "registrata": "2026-12-10T22:18:50.780Z",
    "giocate": 1
+  },
+  "2026-12-11": {
+   "primaPartita": "2026-12-12T01:00:00.000Z",
+   "registrata": "2026-12-11T17:57:38.120Z",
+   "giocate": 0
   }
  },
  "regole": {
@@ -301,11 +307,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-10T22:18:50.780Z",
+  "aggiornato": "2026-12-11T17:57:38.120Z",
   "decise": 13,
   "vinte": 8,
-  "annullate": 0,
-  "inAttesa": 1,
+  "annullate": 1,
+  "inAttesa": 0,
   "percVinte": 61.54,
   "intervallo": [
    35.09,
