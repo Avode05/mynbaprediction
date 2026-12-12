@@ -93,5 +93,5 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 
 ## Consigli AI automatici in QuotaLab (dal 12/12/2026)
 - `scripts/esperimento.mjs` salva anche i 5 Consigli AI dell'app (`aiPicks()`) in `consigli-ai.json` `{giornata, aggiornato, picks}` a ogni passata con quote prima della prima partita (10, 16, 21). Lo step "Salva" lo committa.
-- QuotaLab (`aiImport()` in `loadData`) li importa da solo UNA volta per giornata USA (`S.aiDay`), nel bankroll attivo, puntata = `sugStake`, tag «Consigli AI». Senza budget impostato non importa (avviso). Salta quelli già presenti (stessa chiave giorno|giocatore|stat|linea).
+- QuotaLab (`aiImport()` in `loadData`) li sincronizza a ogni passata: aggiunge i nuovi, toglie quelli usciti (se in attesa e importati in automatico), aggiorna le quote; quelli cancellati a mano non tornano. Senza budget impostato non importa (avviso).
 - Serve aprire QuotaLab (o l'app) dopo le 10: QuotaLab vive nel localStorage del browser, l'Action non può scriverci.
