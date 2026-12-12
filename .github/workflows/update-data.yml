@@ -70,6 +70,7 @@ jobs:
           [ -f odds-cache.json ] && git add odds-cache.json || true
           [ -f update-state.json ] && git add update-state.json || true
           [ -f esperimento.json ] && git add esperimento.json || true
+          [ -f consigli-ai.json ] && git add consigli-ai.json || true
           [ -f bankroll.json ] && git add bankroll.json || true
           [ -f agente-stato.json ] && git add agente-stato.json || true
           git diff --cached --quiet && exit 0

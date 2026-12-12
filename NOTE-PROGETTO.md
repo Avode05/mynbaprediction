@@ -90,3 +90,8 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - Esiti (esperimento e bankroll del bot): solo il box score della giornata della giocata (`g.d` della cache è già la data USA). Prima si guardava anche il giorno dopo: in un back-to-back poteva usare la partita sbagliata.
 - Nota: QuotaLab nell'app (`bkSettle`) usa `p.day` = data UTC, quindi guarda ancora giorno e giorno dopo: non toccato.
 - Le partite dell'All-Star Game (avversari STARS, STRIPES, WORLD) entrano nei log: da escludere se serve.
+
+## Consigli AI automatici in QuotaLab (dal 12/12/2026)
+- `scripts/esperimento.mjs` salva anche i 5 Consigli AI dell'app (`aiPicks()`) in `consigli-ai.json` `{giornata, aggiornato, picks}` a ogni passata con quote prima della prima partita (10, 16, 21). Lo step "Salva" lo committa.
+- QuotaLab (`aiImport()` in `loadData`) li importa da solo UNA volta per giornata USA (`S.aiDay`), nel bankroll attivo, puntata = `sugStake`, tag «Consigli AI». Senza budget impostato non importa (avviso). Salta quelli già presenti (stessa chiave giorno|giocatore|stat|linea).
+- Serve aprire QuotaLab (o l'app) dopo le 10: QuotaLab vive nel localStorage del browser, l'Action non può scriverci.

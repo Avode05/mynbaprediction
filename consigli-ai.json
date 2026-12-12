@@ -1,0 +1,56 @@
+{
+ "giornata": "2026-12-12",
+ "aggiornato": "2026-12-12T15:00:00.000Z",
+ "picks": [
+  {
+   "name": "Landry Shamet",
+   "team": "NY",
+   "opp": "MIA",
+   "s": "pr",
+   "X": 12.5,
+   "odd": 1.8,
+   "pr": 0.621,
+   "iso": "2026-12-13T01:30Z"
+  },
+  {
+   "name": "VJ Edgecombe",
+   "team": "PHI",
+   "opp": "ORL",
+   "s": "ast",
+   "X": 3.5,
+   "odd": 1.74,
+   "pr": 0.637,
+   "iso": "2026-12-13T00:30Z"
+  },
+  {
+   "name": "Wendell Carter Jr.",
+   "team": "ORL",
+   "opp": "PHI",
+   "s": "ast",
+   "X": 1.5,
+   "odd": 1.79,
+   "pr": 0.57,
+   "iso": "2026-12-13T00:30Z"
+  },
+  {
+   "name": "Christian Braun",
+   "team": "DEN",
+   "opp": "UTAH",
+   "s": "ast",
+   "X": 2.5,
+   "odd": 2.05,
+   "pr": 0.523,
+   "iso": "2026-12-13T02:30Z"
+  },
+  {
+   "name": "Karl-Anthony Towns",
+   "team": "NY",
+   "opp": "MIA",
+   "s": "pr",
+   "X": 33.5,
+   "odd": 1.83,
+   "pr": 0.556,
+   "iso": "2026-12-13T01:30Z"
+  }
+ ]
+}
