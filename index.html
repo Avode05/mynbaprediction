@@ -1041,6 +1041,9 @@ function aiCandidate(p, s){
   }
   return null;
 }
+// stake consigliato: dal valore stimato (probabilità × quota − 1). Più margine = puntata più alta.
+const AI_STAKE = [[0.12,10,'alto'],[0.09,8,'medio/alto'],[0.06,6,'medio'],[0.03,4,'medio/basso'],[-1,2,'basso']];
+function aiStake(pr, odd){ const e = pr*odd - 1, [, pct, label] = AI_STAKE.find(([min])=>e >= min); return {pct, label, e}; }
 function aiPicks(){
   const c = [];
   for(const p of DATA) for(const s of AI_STATS) if(p.lines[s]!==undefined){ const x = aiCandidate(p, s); if(x) c.push(x); }
@@ -1089,7 +1092,8 @@ function aiCard(x, i){
       <input inputmode="decimal" placeholder="Quota" data-aiodd="${esc(p.name)}|${s}" value="${chk&&chk.odd?fmt(chk.odd,2):''}">
       <button class="btn" data-aicheck="${esc(p.name)}|${s}">Verifica</button></div>
     ${check}
-    ${bkButton({name:p.name, team:p.team, opp:p.opp, s, X, odd:x.odd, iso:p.iso})}
+    ${(()=>{ const k = aiStake(x.pr, x.odd); return `<div class="aiOdds">📊 Stake <b>${k.label}</b> · ${k.pct}% del bankroll <span style="font-size:12px">(valore stimato ${k.e>=0?'+':''}${Math.round(k.e*100)}%)</span></div>`; })()}
+    ${bkButton({name:p.name, team:p.team, opp:p.opp, s, X, odd:x.odd, iso:p.iso, pct:aiStake(x.pr, x.odd).pct})}
     <button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-p="${esc(p.name)}" data-st="${s}" data-sd="over">Apri l'analisi completa</button>
   </div>`;
 }
@@ -1466,7 +1470,7 @@ function qlProfit(b){   // stesso calcolo di QuotaLab (singole, multiple, sistem
 }
 function qlBk(S){ return S.bks.find(b=>b.id===S.cur) || S.bks[0]; }
 function qlBal(S, bk){ return (+bk.start||0) + S.mov.filter(m=>m.bk===bk.id).reduce((a,m)=>a+m.amt,0) + S.bets.filter(b=>b.bk===bk.id).reduce((a,b)=>a+qlProfit(b),0); }
-function qlStake(S, bk){ const pct = bk.pct ?? S.set?.unit ?? 3, base = bk.base==='start' ? (+bk.start||0) : qlBal(S, bk);
+function qlStake(S, bk, force){ const pct = force || (bk.pct ?? S.set?.unit ?? 3), base = bk.base==='start' ? (+bk.start||0) : qlBal(S, bk);
   return {pct, base, stake: Math.max(0.01, Math.round(base*pct/100*100)/100)}; }
 const qlFind = (S, k) => S.bets.find(b=>b.legs?.[0]?.mnp && (b.legs[0].mnp.day+'|'+b.legs[0].mnp.name+'|'+b.legs[0].mnp.s+'|'+b.legs[0].mnp.X)===k);
 // una sola volta: sposta il vecchio bankroll di questa app dentro QuotaLab
@@ -1492,11 +1496,11 @@ function bkButton(x){
   const S = qlLoad(), day = x.day || usDayOf(x.iso), k = day+'|'+x.name+'|'+x.s+'|'+x.X, odd = x.odd || 1.8;
   const bk = S ? qlBk(S) : null, ex = S && qlFind(S, k);
   if(ex) return `<div class="bkBox"><div class="sub">💰 In QuotaLab: ${fmt(ex.stake,2)} € a quota ${fmt(ex.legs[0].odd,2)}</div><a class="btn bkAdd done" href="${QL_URL}">✔ Aggiunta · apri QuotaLab</a></div>`;
-  const q = bk ? qlStake(S, bk) : {pct:3, base:0, stake:0}, has = q.base > 0;
+  const q = bk ? qlStake(S, bk, x.pct) : {pct:x.pct||3, base:0, stake:0}, has = q.base > 0;
   const st = state.qlSt?.[k] ?? (has ? q.stake : '');
   return `<div class="bkBox">
     <div class="bkF"><label>💼 Budget (bankroll) €<input inputmode="decimal" data-qlf="start" value="${bk && +bk.start ? fmt(+bk.start,2) : ''}" placeholder="es. 200"></label>
-      <label>Puntata %<input inputmode="decimal" data-qlf="pct" value="${fmt(q.pct,1)}"></label>
+      ${x.pct ? '' : `<label>Puntata %<input inputmode="decimal" data-qlf="pct" value="${fmt(q.pct,1)}"></label>`}
       <label>Puntata €<input inputmode="decimal" data-qlst="${esc(k)}" value="${st!==''?fmt(+st,2):''}" placeholder="—"></label></div>
     ${has ? `<div class="sub">${fmt(q.pct,1)}% di ${fmt(q.base,2)} € = ${fmt(q.stake,2)} €${st!=='' ? ` · se vince incassi ${fmt(st*odd,2)} € (+${fmt(st*(odd-1),2)} €)` : ''}</div>` : '<div class="sub">Scrivi il tuo budget: la puntata si calcola da sola, e puoi cambiarla.</div>'}
     <button class="btn bkAdd" data-bkadd="${esc(JSON.stringify({...x, day}))}">➕ Aggiungi a QuotaLab${st!=='' ? ' · '+fmt(+st,2)+' €' : ''}</button></div>`;
@@ -1505,7 +1509,7 @@ function bkAdd(x){
   qlMigrate();
   const S = qlLoad() || qlNew(0, 3), bk = qlBk(S), k = x.day+'|'+x.name+'|'+x.s+'|'+x.X;
   if(qlFind(S, k)) return;
-  const stake = +(state.qlSt?.[k] ?? qlStake(S, bk).stake);
+  const stake = +(state.qlSt?.[k] ?? qlStake(S, bk, x.pct).stake);
   if(!(stake > 0)){ alert('Scrivi prima il budget o la puntata.'); return; }
   S.bets.push(qlBet(bk.id, x, stake)); qlSave(S);
 }

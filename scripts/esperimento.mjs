@@ -97,7 +97,7 @@ async function candidati(dataTxt) {
         out.push({ name: p.name, team: p.team, opp: p.opp, home: p.home, s, X: x.X, odd: x.odd, pr: x.pr, imp: implied(p, s), books: p.odds[s].books });
       }
       // i Consigli AI mostrati nell'app (per l'importazione automatica in QuotaLab)
-      const picks = aiPicks().picks.map(x => ({ name: x.p.name, team: x.p.team, opp: x.p.opp, s: x.s, X: x.X, odd: x.odd, pr: Math.round(x.pr * 1000) / 1000, iso: x.p.iso }));
+      const picks = aiPicks().picks.map(x => ({ name: x.p.name, team: x.p.team, opp: x.p.opp, s: x.s, X: x.X, odd: x.odd, pr: Math.round(x.pr * 1000) / 1000, iso: x.p.iso, pct: aiStake(x.pr, x.odd).pct }));
       return { out, picks };
     });
   } finally { await browser.close(); }
