@@ -100,3 +100,4 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 ## Storico Consigli AI (12/12/2026)
 - `scripts/storico-ai.mjs` (una tantum) ricostruisce i Consigli AI di ogni giornata dal 13/11 dalla cronologia git di `data.json` (ultima istantanea con quote prima della prima partita, con l'`index.html` di quel commit) → `storico-ai.json` con stake ed esito. Mancano 26/11, 2/12, 9/12 (nessuna istantanea valida). Il 13/11 e il 14/11 l'app dava 1 e 9 consigli.
 - QuotaLab (`aiStorico()`) li importa UNA volta (`S.aiStorico`) in un bankroll nuovo «Storico Consigli AI» (budget = quello del bankroll attivo, 100 se vuoto), puntata = pct% del budget iniziale. Scelta dell'utente: NON nel bankroll vero.
+- Le giocate aggiunte col pulsante dalle card AI salvano `mnp.pct`; con lo stake del consiglio `qlStake` usa il budget iniziale come base (come `aiRestake` di QuotaLab).

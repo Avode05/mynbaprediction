@@ -1470,7 +1470,7 @@ function qlProfit(b){   // stesso calcolo di QuotaLab (singole, multiple, sistem
 }
 function qlBk(S){ return S.bks.find(b=>b.id===S.cur) || S.bks[0]; }
 function qlBal(S, bk){ return (+bk.start||0) + S.mov.filter(m=>m.bk===bk.id).reduce((a,m)=>a+m.amt,0) + S.bets.filter(b=>b.bk===bk.id).reduce((a,b)=>a+qlProfit(b),0); }
-function qlStake(S, bk, force){ const pct = force || (bk.pct ?? S.set?.unit ?? 3), base = bk.base==='start' ? (+bk.start||0) : qlBal(S, bk);
+function qlStake(S, bk, force){ const pct = force || (bk.pct ?? S.set?.unit ?? 3), base = force || bk.base==='start' ? (+bk.start||0) : qlBal(S, bk);
   return {pct, base, stake: Math.max(0.01, Math.round(base*pct/100*100)/100)}; }
 const qlFind = (S, k) => S.bets.find(b=>b.legs?.[0]?.mnp && (b.legs[0].mnp.day+'|'+b.legs[0].mnp.name+'|'+b.legs[0].mnp.s+'|'+b.legs[0].mnp.X)===k);
 // una sola volta: sposta il vecchio bankroll di questa app dentro QuotaLab
@@ -1488,7 +1488,7 @@ function qlMigrate(){
 function qlBet(bkId, x, stake, res='p', auto=false){
   return {id:qlId(), bk:bkId, d:x.day, kind:'back', type:'single', sk:2, auto:auto?1:undefined,
     legs:[{ev:`${x.name} (${x.team} vs ${x.opp})`, pick:`${x.name} Over ${fmt(x.X)} ${STAT_IT[x.s]||x.s}`, odd:x.odd||1.8, res, sport:'basket', lg:'NBA', mk:'ALT',
-      mnp:{day:x.day, name:x.name, team:x.team, opp:x.opp, s:x.s, X:x.X}}],
+      mnp:{day:x.day, name:x.name, team:x.team, opp:x.opp, s:x.s, X:x.X, pct:x.pct}}],
     stake, book:'', tag:'Consigli AI', close:null, prob:null, comm:0, st:'', co:null, note:'da MyNbaPrediction'};
 }
 // sezione nelle card: budget (bankroll) e puntata modificabili, salvati in QuotaLab
