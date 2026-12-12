@@ -1,6 +1,38 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-12",
+   "giocatore": "Landry Shamet",
+   "squadra": "NY",
+   "avversario": "MIA",
+   "stat": "pr",
+   "linea": 12.5,
+   "quota": 1.8,
+   "prob": 62.1,
+   "mercato": 51.5,
+   "bookmaker": 4,
+   "puntata": 7,
+   "registrata": "2026-12-12T09:22:38.999Z",
+   "dati": "2026-12-12T09:22:22.215Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-12",
+   "giocatore": "Wendell Carter Jr.",
+   "squadra": "ORL",
+   "avversario": "PHI",
+   "stat": "ast",
+   "linea": 1.5,
+   "quota": 1.79,
+   "prob": 57,
+   "mercato": 52.3,
+   "bookmaker": 5,
+   "puntata": 7,
+   "registrata": "2026-12-12T09:22:38.999Z",
+   "dati": "2026-12-12T09:22:22.215Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-10",
    "giocatore": "De'Anthony Melton",
    "squadra": "GS",
@@ -277,6 +309,11 @@
    "primaPartita": "2026-12-12T01:00:00.000Z",
    "registrata": "2026-12-11T17:57:38.120Z",
    "giocate": 0
+  },
+  "2026-12-12": {
+   "primaPartita": "2026-12-12T22:00:00.000Z",
+   "registrata": "2026-12-12T09:22:38.999Z",
+   "giocate": 2
   }
  },
  "regole": {
@@ -307,11 +344,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-11T17:57:38.120Z",
+  "aggiornato": "2026-12-12T09:22:38.999Z",
   "decise": 13,
   "vinte": 8,
   "annullate": 1,
-  "inAttesa": 0,
+  "inAttesa": 2,
   "percVinte": 61.54,
   "intervallo": [
    35.09,
