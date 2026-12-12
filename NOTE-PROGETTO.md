@@ -96,3 +96,7 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - QuotaLab (`aiImport()` in `loadData`) li sincronizza a ogni passata: aggiunge i nuovi, toglie quelli usciti (se in attesa e importati in automatico), aggiorna le quote; quelli cancellati a mano non tornano. Senza budget impostato non importa (avviso).
 - Serve aprire QuotaLab (o l'app) dopo le 10: QuotaLab vive nel localStorage del browser, l'Action non può scriverci.
 - Stake dei Consigli AI (dal 12/12/2026): `aiStake(pr, odd)` in `index.html`, valore stimato e = prob × quota − 1: e ≥ 12% alto 10%, ≥ 9% medio/alto 8%, ≥ 6% medio 6%, ≥ 3% medio/basso 4%, sotto basso 2% del bankroll. Mostrato nelle card AI; la puntata della card usa quella % (`qlStake(S, bk, force)`); il campo «Puntata %» del bankroll è nascosto in quelle card. Va anche in `consigli-ai.json` (`pct`).
+
+## Storico Consigli AI (12/12/2026)
+- `scripts/storico-ai.mjs` (una tantum) ricostruisce i Consigli AI di ogni giornata dal 13/11 dalla cronologia git di `data.json` (ultima istantanea con quote prima della prima partita, con l'`index.html` di quel commit) → `storico-ai.json` con stake ed esito. Mancano 26/11, 2/12, 9/12 (nessuna istantanea valida). Il 13/11 e il 14/11 l'app dava 1 e 9 consigli.
+- QuotaLab (`aiStorico()`) li importa UNA volta (`S.aiStorico`) in un bankroll nuovo «Storico Consigli AI» (budget = quello del bankroll attivo, 100 se vuoto), puntata = pct% del budget iniziale. Scelta dell'utente: NON nel bankroll vero.
