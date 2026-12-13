@@ -112,4 +112,5 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - App collegate (stessi dati, nessun credito in più): PropBoard (`Avode05/propboard`) legge `data.json` e `consigli-ai.json`; BetLog (`Avode05/betlog`) importa `consigli-ai.json` e segna gli esiti da `defense-cache.json`.
 
 ## Scheda Bacheca (13/12/2026)
-- Nuova scheda «Bacheca» (`#tab-board`, `renderBoard`, `BOARD`): tutte le props di stasera e tutte le statistiche in una tabella, hit rate L5/L10/L20/stagione/H2H sui log senza filtri, media L10, difesa vs ruolo. Filtri: cerca, partita, statistica, solo linee bookmaker, L10 minimo. Ordinamento con `th[data-bth]`; riga → `openSheet`. Over/Under = `state.side` della scheda Props. Presa da PropBoard.
+- Nuova scheda «Bacheca» (`#tab-board`, `renderBoard`, `BOARD`): tutte le props di stasera e tutte le statistiche in una tabella, hit rate L5/L10/L20/stagione/H2H sui log senza filtri, media L10, Matchup con voto a lettera (`matchup()` + `gradeHTML`, rank vs ruolo). Filtri: cerca, partita, statistica, solo linee bookmaker, L10 minimo. Ordinamento con `th[data-bth]`; riga → `openSheet`. Over/Under = `state.side` della scheda Props. Presa da PropBoard.
+- Scheda «Matchup» (`renderMU`, `#tab-mu`) eliminata il 13/12/2026 su richiesta: il voto del matchup ora è una colonna della Bacheca.

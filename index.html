@@ -351,12 +351,6 @@
   </section>
 
   <!-- MATCHUP -->
-  <section id="tab-mu" class="hidden">
-    <h2>🎯 Matchup favorevoli di stasera</h2>
-    <p class="secHint">Giocatori con minuti stabili e alta fiducia contro una difesa che concede tanto al loro ruolo (voto matchup almeno B). Una riga per giocatore, con la statistica migliore.</p>
-    <div id="muList" class="hlist"></div>
-  </section>
-
   <!-- PROPS -->
   <section id="tab-props" class="hidden">
     <h2>Partite di oggi</h2>
@@ -400,7 +394,7 @@
   <!-- BACHECA: tutte le props di stasera, tutte le statistiche -->
   <section id="tab-board" class="hidden">
     <h2>Bacheca</h2>
-    <p class="secHint">Tutte le props di stasera in una tabella: hit rate sulle ultime 5, 10 e 20 partite, stagione e scontri diretti, senza filtri. Tocca una riga per l'analisi completa. Over/Under segue la scheda Props.</p>
+    <p class="secHint">Tutte le props di stasera in una tabella: hit rate sulle ultime 5, 10 e 20 partite, stagione e scontri diretti, senza filtri, e voto del matchup (difesa avversaria contro il ruolo). Tocca una riga per l'analisi completa. Over/Under segue la scheda Props.</p>
     <div class="controls">
       <div class="row">
         <input class="search" id="bq" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off">
@@ -452,7 +446,6 @@
 <nav class="tabs">
   <div class="wrap">
     <button class="on" data-tab="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>AI</button>
-    <button data-tab="mu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Matchup</button>
     <button data-tab="props"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Props</button>
     <button data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M3 14h18M9 9v11"/></svg>Bacheca</button>
     <button data-tab="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/><path d="M6 6l9-3 1.5 3"/></svg>Test</button>
@@ -922,7 +915,7 @@ function boardRows(){
       const lg = p.logs, h = n => boardHit(lg.slice(0,n), s, L, side);
       const r = {p, s, L, l5:h(5), l10:h(10), l20:h(20), sea:boardHit(lg.filter(g=>g.season===CUR_SEASON), s, L, side),
         h2h:boardHit(lg.filter(g=>g.opp===p.opp), s, L, side), a10:lg.length ? mean(lg.slice(0,10).map(g=>g[s])) : null,
-        dp: DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][s]};
+        m: matchup(p, s, side)};
       if((r.l10.pct??-1) < b.minl) continue;
       out.push(r);
     }
@@ -931,7 +924,7 @@ function boardRows(){
 }
 function boardSortVal(r, k){
   return {name:r.p.name, stat:STATS[r.s].label, line:r.L, l5:r.l5.pct??-1, l10:r.l10.pct??-1, l20:r.l20.pct??-1, sea:r.sea.pct??-1,
-    h2h:r.h2h.pct??-1, a10:r.a10??-1, def:r.dp ? (state.side==='over' ? 31-r.dp[1] : r.dp[1]) : -1}[k];
+    h2h:r.h2h.pct??-1, a10:r.a10??-1, match:r.m ? r.m.score : -1}[k];
 }
 function renderBoard(){
   if(!$('bgame').options.length){
@@ -942,7 +935,7 @@ function renderBoard(){
   rows.sort((x,y)=>{ const a=boardSortVal(x,b.sort), c=boardSortVal(y,b.sort); return (typeof a==='string' ? a.localeCompare(c) : a-c) * b.dir; });
   $('bcount').textContent = rows.length + ' props';
   if(!rows.length){ $('boardList').innerHTML = '<div class="empty" style="margin-top:12px">Nessuna prop con questi filtri.</div>'; return; }
-  const cols = [['Giocatore','name'],['Stat','stat'],['Linea','line'],['L5','l5'],['L10','l10'],['L20','l20'],['Stagione','sea'],['H2H','h2h'],['Media L10','a10'],['Def vs ruolo','def']];
+  const cols = [['Giocatore','name'],['Stat','stat'],['Linea','line'],['L5','l5'],['L10','l10'],['L20','l20'],['Stagione','sea'],['H2H','h2h'],['Media L10','a10'],['Matchup','match']];
   const cell = h => `<td style="color:${col(h.pct)};font-weight:800">${pct(h.pct)}<small style="display:block;color:var(--muted);font-weight:500">${h.txt}</small></td>`;
   $('boardList').innerHTML = `<div class="tblWrap"><table class="ptable"><thead><tr>${cols.map(([l,k])=>`<th data-bth="${k}" class="${k===b.sort?'sorted':''}">${l}${k===b.sort?(b.dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>
   ${rows.slice(0,b.limit).map(r=>{ const p=r.p, o=p.odds&&p.odds[r.s]||{}, oq = side==='over'?o.over:o.under;
@@ -952,7 +945,7 @@ function renderBoard(){
       <td><b>${side==='over'?'O':'U'} ${lineTxt(p,r.s)}</b>${oq?` <small>@ ${fmt(oq,2)}</small>`:''}<br>${lineTag(p,r.s)}</td>
       ${cell(r.l5)}${cell(r.l10)}${cell(r.l20)}${cell(r.sea)}${cell(r.h2h)}
       <td style="color:${r.a10!==null&&passes(r.a10,r.L,side)?'var(--over)':'var(--under)'}">${r.a10===null?'–':fmt(r.a10)}</td>
-      <td>${r.dp?`<b style="color:${rCol(side==='over'?r.dp[1]:31-r.dp[1])}">#${r.dp[1]}</b>`:'–'}</td></tr>`; }).join('')}
+      <td>${r.m?`${gradeHTML(r.m.score)}<small style="display:block;color:var(--muted)">#${r.m.rankMost} vs ${POS[p.pos]}</small>`:'–'}</td></tr>`; }).join('')}
   </tbody></table></div>${rows.length>b.limit?`<button class="btn" id="bmore" style="width:100%;justify-content:center;margin-top:8px">Mostra altre (${rows.length-b.limit})</button>`:''}`;
 }
 $('tab-board').addEventListener('input', e=>{
@@ -1182,30 +1175,6 @@ function aiCard(x, i){
     ${bkButton({name:p.name, team:p.team, opp:p.opp, s, X, odd:x.odd, iso:p.iso, pct:aiStake(x.pr, x.odd).pct})}
     <button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-p="${esc(p.name)}" data-st="${s}" data-sd="over">Apri l'analisi completa</button>
   </div>`;
-}
-/* ---------------- 🎯 Matchup: fiducia alta + difesa debole sul ruolo (voto ≥ B) ---------------- */
-function renderMU(){
-  const best = {};
-  for(const p of DATA){
-    if(p.doubt || p.logs.length < 8) continue;
-    const sm = stableMin(p); if(!sm.ok) continue;
-    for(const s of AI_STATS){
-      if(p.lines[s]===undefined) continue;
-      const m = matchup(p, s, 'over'); if(!m || m.score < 62) continue; // B o meglio
-      const pj = project(p, s, p.logs); if(!pj || pj.bin) continue;
-      const X = p.lines[s], pr = probAt(pj, X, p.logs, s), h10 = p.logs.slice(0,10).filter(g=>g[s]>X).length;
-      if(pr < 0.55 || h10 < 6) continue;
-      const conf = Math.round(100*(0.6*pr + 0.4*h10/10));
-      if(!best[p.name] || conf > best[p.name].conf) best[p.name] = {p, s, X, m, pj, h10, conf, sm};
-    }
-  }
-  const rows = Object.values(best).sort((a,b)=>b.conf-a.conf || b.m.score-a.m.score).slice(0,15);
-  $('muList').innerHTML = rows.length ? rows.map(r=>{ const c = col(r.conf);
-    return hrow(r.p, r.s, 'over',
-      `${fmt(r.X)} ${STATS[r.s].low} ${lineTag(r.p,r.s)} · matchup ${gradeHTML(r.m.score)}`,
-      `${r.p.opp} è la ${r.m.rankMost}ª difesa che concede di più ${POS_TO[r.p.pos]} · ${r.h10}/10 · proiezione ${fmt(r.pj.proj)} · ${fmt(r.sm.mAvg)} minuti stabili`,
-      `<div class="badge" style="background:${c}22;color:${c}">${r.conf}%<small>fiducia</small></div>`);
-  }).join('') : '<div class="empty">Stasera nessun giocatore con minuti stabili ha un matchup da B in su con fiducia alta.</div>';
 }
 function renderAI(){
   const {picks, pool} = aiPicks();
@@ -1694,16 +1663,15 @@ function cycleMate(name){
 function goTab(tab){
   state.tab=tab;
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  ['ai','mu','props','board','exp','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
+  ['ai','props','board','exp','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
   if(tab==='exp') renderBkTab();
   if(tab==='fav') renderFavs();
   if(tab==='ai') renderAI();
-  if(tab==='mu') renderMU();
   if(tab==='board') renderBoard();
   window.scrollTo(0,0);
 }
 function rerenderAll(){
-  renderList(); if(state.tab==='fav') renderFavs(); if(state.tab==='ai') renderAI(); if(state.tab==='mu') renderMU(); if(state.tab==='board') renderBoard();
+  renderList(); if(state.tab==='fav') renderFavs(); if(state.tab==='ai') renderAI(); if(state.tab==='board') renderBoard();
   if(sheetCtx){ const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; }
 }
 function setFilter(k, v){
