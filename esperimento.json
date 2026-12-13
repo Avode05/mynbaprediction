@@ -1,6 +1,22 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-13",
+   "giocatore": "Julius Randle",
+   "squadra": "BKN",
+   "avversario": "BOS",
+   "stat": "pa",
+   "linea": 24.5,
+   "quota": 1.88,
+   "prob": 64.1,
+   "mercato": 50,
+   "bookmaker": 4,
+   "puntata": 6,
+   "registrata": "2026-12-13T13:43:51.171Z",
+   "dati": "2026-12-13T13:43:30.658Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-12",
    "giocatore": "Landry Shamet",
    "squadra": "NY",
@@ -320,7 +336,9 @@
    "giocate": 2
   },
   "2026-12-13": {
-   "primaPartita": "2026-12-13T20:00:00.000Z"
+   "primaPartita": "2026-12-13T20:00:00.000Z",
+   "registrata": "2026-12-13T13:43:51.171Z",
+   "giocate": 1
   }
  },
  "regole": {
@@ -351,11 +369,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-13T13:27:19.110Z",
+  "aggiornato": "2026-12-13T13:43:51.171Z",
   "decise": 15,
   "vinte": 8,
   "annullate": 1,
-  "inAttesa": 0,
+  "inAttesa": 1,
   "percVinte": 53.33,
   "intervallo": [
    28.09,
