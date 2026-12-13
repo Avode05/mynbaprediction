@@ -457,6 +457,9 @@ const STATS = {
   ftm:{label:'Tiri liberi segnati', short:'FTM', low:'tiri liberi segnati'},
   fta:{label:'Tiri liberi tentati', short:'FTA', low:'tiri liberi tentati'},
   fga:{label:'Tiri dal campo tentati', short:'FGA', low:'tiri dal campo tentati'},
+  fgm:{label:'Tiri dal campo segnati', short:'FGM', low:'tiri dal campo segnati'},
+  fg3a:{label:'Triple tentate', short:'3PA', low:'triple tentate'},
+  pf:{label:'Falli', short:'PF', low:'falli'},
   pra:{label:'Punti+Rimb+Ass', short:'PRA', low:'punti+rimbalzi+assist'},
   pa:{label:'Punti+Assist', short:'P+A', low:'punti+assist'},
   pr:{label:'Punti+Rimbalzi', short:'P+R', low:'punti+rimbalzi'},
@@ -492,7 +495,7 @@ const RANKS = {
 // filtri suggeriti per ogni statistica
 const SUGGEST = {
   pts:['pace','drtg','pts','paint','fb'], reb:['pace','reb','oreb','dreb'], ast:['pace','ast','drtg'],
-  fg3:['pace','fg3a','drtg'], ftm:['pace','fta','drtg'], fta:['pace','fta','drtg'], fga:['pace','fga','drtg'], pra:['pace','drtg','pts','reb','ast'], pa:['pace','drtg','pts','ast'],
+  fg3:['pace','fg3a','drtg'], ftm:['pace','fta','drtg'], fta:['pace','fta','drtg'], fga:['pace','fga','drtg'], fgm:['pace','fga','drtg'], fg3a:['pace','fg3a','drtg'], pf:['pace'], pra:['pace','drtg','pts','reb','ast'], pa:['pace','drtg','pts','ast'],
   pr:['pace','drtg','pts','reb'], ra:['pace','reb','ast'], stl:['pace','tov'], blk:['pace','paint'],
   stocks:['pace','tov','paint'], tov:['pace','tov'], fant:['pace','drtg','pts','reb','ast'], dd:['pace','reb','ast'], td:['pace','reb','ast']
 };
@@ -546,6 +549,7 @@ function buildDemo(){
     const g = gameOf[team], lines = {}, odds = {};
     const mean = s => logs.reduce((t,x)=>t+x[s],0)/logs.length;
     for(const s in STATS){
+      if(logs[0][s]===undefined) continue; // fgm/fg3a/pf: non nei dati demo
       if(STATS[s].bin){ if(mean(s)>=.15){ lines[s]=0.5; } continue; }
       if(s==='fg3' && avg[3]<0.5) continue;
       if((s==='ftm'||s==='fta') && mean('fta')<2) continue;
@@ -575,7 +579,7 @@ async function loadData(){
     DEF = d.defense && d.defense.n ? d.defense : null;
     DATA = d.players.map(p=>({...p, iso:p.time, day:String(p.time).slice(0,10), time:itTime(p.time),
       logs: finishLogs(p.logs.map(a=>derive({id:a[0], date:new Date(a[1]+'T12:00:00'), opp:a[2], home:!!a[3], min:a[4],
-        pts:a[5], reb:a[6], ast:a[7], fg3:a[8], tid:a[9], stl:a[10]||0, blk:a[11]||0, tov:a[12]||0, win:!!a[13], margin:a[14]||0, ftm:a[15]||0, fta:a[16]||0, fga:a[17]||0}))) }));
+        pts:a[5], reb:a[6], ast:a[7], fg3:a[8], tid:a[9], stl:a[10]||0, blk:a[11]||0, tov:a[12]||0, win:!!a[13], margin:a[14]||0, ftm:a[15]||0, fta:a[16]||0, fga:a[17]||0, fgm:a[18]||0, fg3a:a[19]||0, pf:a[20]||0}))) }));
     META = d;
     return true;
   }catch(e){
@@ -1253,7 +1257,7 @@ function similarBox(p, stat, side){
     const g = derive({pts:a[4], reb:a[5], ast:a[6], fg3:a[7], stl:a[8]||0, blk:a[9]||0, tov:a[10]||0, ftm:a[11]||0, fta:a[12]||0, fga:a[13]||0});
     const b = B[a[1]]; const bm = b ? derive({pts:b[2], reb:b[3], ast:b[4], fg3:b[5], stl:b[6]||0, blk:b[7]||0, tov:b[8]||0, ftm:b[9]||0, fta:b[10]||0, fga:b[11]||0}) : null;
     return {d:a[0], name:a[1], team:a[2], min:a[3], v:g[stat], ref: bm ? bm[stat] : null, games: b ? b[0] : 0};
-  }).filter(r=>r.ref!==null && r.games>=3);
+  }).filter(r=>r.ref!==null && r.games>=3 && r.v!==undefined);
   if(!rows.length) return '';
   const diffs = rows.map(r=>r.v-r.ref), dps = rows.filter(r=>r.ref>0).map(r=>(r.v-r.ref)/r.ref*100);
   const better = rows.filter(r=>r.v>r.ref).length, ad = mean(diffs), adp = mean(dps);
@@ -1317,7 +1321,7 @@ function parseBox(sum){ // box score ESPN → {nome: statistiche come nei log}
     for(const a of st.athletes || []){
       if(!a.stats || !a.stats.length) continue; // non è entrato
       const v = l => String(a.stats[ix(l)] ?? '0'), n = l => parseInt(v(l)) || 0, made = l => parseInt(v(l).split('-')[0]) || 0, att = l => parseInt(v(l).split('-')[1]) || 0;
-      out[a.athlete.displayName] = derive({min:n('MIN'), pts:n('PTS'), reb:n('REB'), ast:n('AST'), fg3:made('3PT'), ftm:made('FT'), fta:att('FT'), fga:att('FG'), stl:n('STL'), blk:n('BLK'), tov:n('TO')});
+      out[a.athlete.displayName] = derive({min:n('MIN'), pts:n('PTS'), reb:n('REB'), ast:n('AST'), fg3:made('3PT'), ftm:made('FT'), fta:att('FT'), fga:att('FG'), fgm:made('FG'), fg3a:att('3PT'), pf:n('PF'), stl:n('STL'), blk:n('BLK'), tov:n('TO')});
     }
   }
   return out;

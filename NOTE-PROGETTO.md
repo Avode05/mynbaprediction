@@ -103,5 +103,10 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - Le giocate aggiunte col pulsante dalle card AI salvano `mnp.pct`; la base è il saldo attuale; QuotaLab poi ricalcola con il saldo del giorno (`aiRestake`).
 
 ## Campi in più nei log (13/12/2026)
-- Log giocatore (`data.json`): indici 18 tiri dal campo segnati (`fgm`), 19 triple tentate (`fg3a`), 20 falli (`pf`), in fondo per non spostare gli altri. Linee solo STIMATE per `fgm`, `fg3a`, `pf` (nessun mercato Odds API): le usa PropBoard (https://avode05.github.io/propboard/, repo `Avode05/propboard`), l'app non le mostra.
+- Log giocatore (`data.json`): indici 18 tiri dal campo segnati (`fgm`), 19 triple tentate (`fg3a`), 20 falli (`pf`), in fondo per non spostare gli altri. Linee solo STIMATE per `fgm`, `fg3a`, `pf` (nessun mercato Odds API): le usa PropBoard (https://avode05.github.io/propboard/, repo `Avode05/propboard`), dal 13/12/2026 anche l'app (`STATS` fgm, fg3a, pf; nessun «giocatori simili» per loro perché i box score della difesa non li hanno).
 - Rimbalzi offensivi/difensivi: NON nel game log ESPN (solo nei box score), quindi non disponibili.
+
+## Avvio esterno con cron-job.org (13/12/2026)
+- GitHub salta spesso i cron: cron-job.org chiama ogni 20 minuti `POST https://api.github.com/repos/Avode05/mynbaprediction/actions/workflows/update-data.yml/dispatches` con body `{"ref":"main","inputs":{"auto":"1"}}` (header `Authorization: Bearer <token>`, token fine-grained solo su questa repo con Actions: Read and write, scadenza 1 anno: rinnovarlo).
+- `auto=1` segue gli orari automatici e non forza le quote. Le esecuzioni partite così risultano `workflow_dispatch` in Actions.
+- App collegate (stessi dati, nessun credito in più): PropBoard (`Avode05/propboard`) legge `data.json` e `consigli-ai.json`; BetLog (`Avode05/betlog`) importa `consigli-ai.json` e segna gli esiti da `defense-cache.json`.
