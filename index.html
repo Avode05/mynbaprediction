@@ -146,6 +146,16 @@
   .foot b{color:var(--text)}
   .star{color:var(--accent);font-size:14px}
   .empty{padding:40px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);line-height:1.5}
+  .ma{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px}
+  .ma>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .ma>summary::-webkit-details-marker{display:none}
+  .ma .mb{padding:0 14px 14px}
+  .ma .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.ma .two{grid-template-columns:1fr}}
+  .ma h4{margin:12px 0 6px;font-size:14px}
+  .ma ul{margin:0;padding-left:18px;font-size:13px;line-height:1.45}
+  .ma .plus li::marker{color:var(--over)} .ma .minus li::marker{color:var(--under)}
+  .ma .imp{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px}
   .grade{display:inline-block;min-width:30px;padding:3px 6px;border-radius:6px;font-weight:800;font-size:12px;text-align:center}
 
   /* vista tabella */
@@ -351,6 +361,13 @@
   </section>
 
   <!-- MATCHUP -->
+  <!-- MATCH ANALYST -->
+  <section id="tab-ma" class="hidden">
+    <h2>🧠 Match analyst</h2>
+    <p class="secHint">Una scheda per ogni partita di stasera, costruita dai dati delle ultime settimane (box score degli ultimi 45 giorni): come giocano le due squadre, pregi e difetti in attacco e in difesa, dove attaccarle, dove si decide la partita, punteggio stimato e giocatori che possono incidere. È un'analisi statistica, senza video: i giudizi sono indicativi.</p>
+    <div id="maList"></div>
+  </section>
+
   <!-- PROPS -->
   <section id="tab-props" class="hidden">
     <h2>Partite di oggi</h2>
@@ -446,6 +463,7 @@
 <nav class="tabs">
   <div class="wrap">
     <button class="on" data-tab="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>AI</button>
+    <button data-tab="ma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Analyst</button>
     <button data-tab="props"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Props</button>
     <button data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M3 14h18M9 9v11"/></svg>Bacheca</button>
     <button data-tab="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/><path d="M6 6l9-3 1.5 3"/></svg>Test</button>
@@ -897,6 +915,82 @@ function renderList(){
   else $('list').innerHTML = `<div class="list">${rows.map(r=>propCard(r.p,state.stat,state.side)).join('')}</div>`;
   renderPanels();
 }
+/* ---------------- Match analyst (solo dati, niente testo scritto a mano) ---------------- */
+// q = posizione di qualità 1-30 (1 = la migliore della lega in quella voce)
+const MA_OFF = { // attacco: DEF.off, rank 1 = migliore
+  ortg:['Attacco', v=>`${fmt(v)} punti ogni 100 possessi`], pts:['Punti segnati', v=>`${fmt(v)} a partita`],
+  fg3a:['Volume da 3', v=>`${fmt(v)} triple tentate a partita`], paint:['Punti in area', v=>`${fmt(v)} a partita`],
+  fb:['Contropiede', v=>`${fmt(v)} punti in transizione`], oreb:['Rimbalzi offensivi', v=>`${fmt(v)} a partita`],
+  ast:['Circolazione di palla', v=>`${fmt(v)} assist a partita`], fta:['Tiri liberi guadagnati', v=>`${fmt(v)} a partita`],
+  tov:['Cura del pallone', v=>`${fmt(v)} palle perse a partita`]};
+const MA_DEF = { // difesa: DEF.ranks, rank 1 = concede di più (per tov: forza più palle perse)
+  drtg:['Difesa', v=>`concede ${fmt(v)} punti ogni 100 possessi`], pts:['Punti concessi', v=>`${fmt(v)} a partita`],
+  fg3a:['Difesa sul tiro da 3', v=>`concede ${fmt(v)} triple tentate`], paint:['Difesa dell\'area', v=>`concede ${fmt(v)} punti in area`],
+  fb:['Difesa in transizione', v=>`concede ${fmt(v)} punti in contropiede`], oreb:['Rimbalzo difensivo', v=>`concede ${fmt(v)} rimbalzi offensivi`],
+  fta:['Disciplina difensiva', v=>`concede ${fmt(v)} tiri liberi`], tov:['Palle recuperate', v=>`forza ${fmt(v)} palle perse`]};
+// voci che si affrontano: attacco di una squadra contro la stessa voce della difesa avversaria
+const MA_PAIRS = [['ortg','drtg','Efficienza'],['fg3a','fg3a','Tiro da 3'],['paint','paint','Area'],['fb','fb','Transizione'],['oreb','oreb','Rimbalzo offensivo'],['fta','fta','Tiri liberi'],['tov','tov','Palle perse']];
+function maTeam(t){
+  const off = DEF.off && DEF.off[t] || {}, df = DEF.ranks && DEF.ranks[t] || {}, N = DEF.nTeams || 30, items = [];
+  for(const [k,[lab,txt]] of Object.entries(MA_OFF)) if(off[k]) items.push({lab, txt:txt(off[k][0]), q:off[k][1], side:'att'});
+  for(const [k,[lab,txt]] of Object.entries(MA_DEF)) if(df[k]) items.push({lab, txt:txt(df[k][0]), q: k==='tov' ? df[k][1] : N+1-df[k][1], side:'dif'});
+  const li = x => `<li><span class="tag" style="background:${x.side==='att'?'#60a5fa22;color:var(--blue)':'#eab30822;color:var(--mid)'}">${x.side==='att'?'ATT':'DIF'}</span> <b>${x.lab}</b>: ${x.txt} · <b>#${x.q}</b> su ${N}</li>`;
+  const pregi = items.filter(x=>x.q<=8).sort((a,b)=>a.q-b.q).slice(0,7), difetti = items.filter(x=>x.q>=N-7).sort((a,b)=>b.q-a.q).slice(0,7);
+  // ruolo a cui concede di più (voto 0-100 della difesa sui punti)
+  const vp = ['G','F','C'].map(p=>({p, d:DEF.teams[t] && DEF.teams[t][p] && DEF.teams[t][p].pts})).filter(x=>x.d).sort((a,b)=>b.d[2]-a.d[2])[0];
+  return {off, df, N, pregi:pregi.map(li).join(''), difetti:difetti.map(li).join(''), vp};
+}
+function maMismatch(x, y){ // dove l'attacco di x incontra una difesa debole di y
+  const A = maTeam(x), B = maTeam(y), out = [];
+  for(const [o,d,lab] of MA_PAIRS){
+    if(!A.off[o] || !B.df[d]) continue;
+    const qo = A.off[o][1], qd = d==='tov' ? B.df[d][1] : B.N+1-B.df[d][1]; // qd alto = difesa debole
+    out.push({lab, gap: qd - qo, txt:`<b>${lab}</b>: ${x} è #${qo} in attacco, ${y} è #${qd} in difesa`});
+  }
+  return out;
+}
+function renderMA(){
+  if(!DEF){ $('maList').innerHTML = '<div class="empty">Dati delle difese non disponibili: servono i box score scaricati dall\'aggiornamento automatico.</div>'; return; }
+  const hasOff = !!DEF.off;
+  const html = GAMES.map((g,gi)=>{
+    const [a,h,time] = g, A = maTeam(a), H = maTeam(h);
+    const rec = t => { const r = DEF.rec && DEF.rec[t]; return r ? `${r.w}-${r.l} nelle ultime ${r.w+r.l} · ultime 5: ${r.last.split('').map(c=>c==='1'?'<b style="color:var(--over)">V</b>':'<b style="color:var(--under)">S</b>').join('')}` : ''; };
+    // scenario: ritmo medio e punteggio stimato (attacco proprio + difesa avversaria, +1,5 a chi gioca in casa)
+    let scen = '';
+    if(hasOff && A.off.ortg && H.off.ortg && A.df.drtg && H.df.drtg && A.df.pace && H.df.pace){
+      const pace = (A.df.pace[0] + H.df.pace[0]) / 2, sa = pace*(A.off.ortg[0]+H.df.drtg[0])/200 - 1.5, sh = pace*(H.off.ortg[0]+A.df.drtg[0])/200 + 1.5;
+      const fav = sh>=sa ? h : a, gap = Math.abs(sh-sa);
+      scen = `<p><b>Scenario:</b> partita ${pace>=101?'veloce':pace<=98?'lenta':'a ritmo medio'} (circa ${fmt(pace,0)} possessi). Punteggio stimato <b>${a} ${fmt(sa,0)} - ${fmt(sh,0)} ${h}</b>, totale circa ${fmt(sa+sh,0)}: ${gap<3?'partita in equilibrio':`favorita <b>${fav}</b> di circa ${fmt(gap,0)} punti`}.</p>`;
+    }
+    const mm = [...maMismatch(a,h), ...maMismatch(h,a)].filter(x=>x.gap>=8).sort((x,y)=>y.gap-x.gap).slice(0,3);
+    const team = (t, T, opp) => `<div><h4>${teamName(t)} <small style="color:var(--muted)">${t===h?'in casa':'in trasferta'}</small></h4>
+      <p class="secHint" style="margin:0 0 6px">${rec(t)}${T.df.pace?` · ritmo #${T.df.pace[1]} (1 = più veloce)`:''}</p>
+      <p style="font-size:12px;font-weight:800;color:var(--over);margin:6px 0 2px">PREGI (tra le prime 8)</p>${T.pregi?`<ul class="plus">${T.pregi}</ul>`:'<p class="secHint">Nessun pregio netto nei dati.</p>'}
+      <p style="font-size:12px;font-weight:800;color:var(--under);margin:8px 0 2px">DIFETTI (tra le ultime 8)</p>${T.difetti?`<ul class="minus">${T.difetti}</ul>`:'<p class="secHint">Nessun difetto netto nei dati.</p>'}
+      <p style="font-size:13px;margin-top:8px"><b>Come attaccarla:</b> ${T.vp?`concede tanto ${POS_TO[T.vp.p]} (${fmt(T.vp.d[0])} punti a partita, #${T.vp.d[1]} della lega)`:'–'}${(TEAMS[t]&&TEAMS[t].out||[]).length?`. <b>Assenti:</b> ${TEAMS[t].out.map(esc).join(', ')}`:''}.</p></div>`;
+    // giocatori: la prop principale con la probabilità più alta
+    const pl = DATA.filter(p=>p.gameId===gi && !p.doubt).map(p=>{
+      let best = null;
+      for(const s of AI_STATS){ if(p.lines[s]===undefined) continue; const pj = project(p, s, p.logs); if(pj && !pj.bin && (!best || pj.pOver>best.pj.pOver)) best = {s, pj}; }
+      if(!best) return null;
+      const m = matchup(p, best.s, 'over'), lv = best.pj.pOver>=65 && m && m.score>=62 ? 'ALTO' : best.pj.pOver>=55 ? 'MEDIO' : 'BASSO';
+      return {p, ...best, m, lv};
+    }).filter(Boolean).sort((x,y)=>y.pj.pOver-x.pj.pOver).slice(0,6);
+    const lc = {ALTO:'var(--over)', MEDIO:'var(--mid)', BASSO:'var(--muted)'};
+    const players = pl.map(x=>`<button class="hrow" data-p="${esc(x.p.name)}" data-st="${x.s}" data-sd="over" style="margin-top:6px"><div class="txt">
+      <div class="t1">${esc(x.p.name)} <span class="imp" style="background:${lc[x.lv]}22;color:${lc[x.lv]}">IMPATTO ${x.lv}</span></div>
+      <div class="t2">Over ${fmt(x.p.lines[x.s])} ${STATS[x.s].low}: proiezione ${fmt(x.pj.proj)} (${x.pj.pOver}%)${x.m?` · matchup ${gradeHTML(x.m.score)}`:''}</div>
+      <div class="t3">${x.p.team} · ${POS1[x.p.pos]} · ${fmt(x.pj.expMin,0)} minuti attesi</div></div></button>`).join('');
+    return `<details class="ma" ${gi===0?'open':''}><summary><b>${a} @ ${h}</b><span class="secHint" style="margin:0">ore ${time}</span></summary><div class="mb">
+      <div class="two">${team(a,A,h)}${team(h,H,a)}</div>
+      <h4>Dove si decide</h4>${mm.length?`<ul>${mm.map(x=>`<li>${x.txt}</li>`).join('')}</ul>`:'<p class="secHint">Nessuno squilibrio netto tra attacchi e difese.</p>'}
+      ${scen}
+      <h4>Chi può incidere</h4>${players || '<p class="secHint">Nessun giocatore con props per questa partita.</p>'}
+    </div></details>`;
+  }).join('');
+  $('maList').innerHTML = (hasOff ? '' : '<p class="secHint">Attacco, record e punteggio stimato arrivano con il prossimo aggiornamento dei dati.</p>') + (html || '<div class="empty">Nessuna partita stasera.</div>');
+}
+
 /* ---------------- Bacheca ---------------- */
 const BOARD = {q:'', game:'', stat:'', real:false, minl:0, sort:'l10', dir:-1, limit:150};
 function boardHit(logs, s, L, side){ // {pct, txt} sulle partite date
@@ -1665,15 +1759,16 @@ function cycleMate(name){
 function goTab(tab){
   state.tab=tab;
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  ['ai','props','board','exp','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
+  ['ai','ma','props','board','exp','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
   if(tab==='exp') renderBkTab();
   if(tab==='fav') renderFavs();
   if(tab==='ai') renderAI();
   if(tab==='board') renderBoard();
+  if(tab==='ma') renderMA();
   window.scrollTo(0,0);
 }
 function rerenderAll(){
-  renderList(); if(state.tab==='fav') renderFavs(); if(state.tab==='ai') renderAI(); if(state.tab==='board') renderBoard();
+  renderList(); if(state.tab==='fav') renderFavs(); if(state.tab==='ai') renderAI(); if(state.tab==='board') renderBoard(); if(state.tab==='ma') renderMA();
   if(sheetCtx){ const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; }
 }
 function setFilter(k, v){

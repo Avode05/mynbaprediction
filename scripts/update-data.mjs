@@ -259,6 +259,29 @@ async function defense(teamAbbrs) {
   for (const [m, f] of Object.entries(metrics)) {
     [...tl].sort((x, y) => f(T[y]) - f(T[x])).forEach((tm, i) => { (ranks[tm] ||= {})[m] = [r1(f(T[tm])), i + 1]; });
   }
+  // --- attacco e risultati di ogni squadra (per il Match analyst): 1 = migliore; per tov 1 = meno palle perse ---
+  const O = {}, rec = {};
+  for (const g of Object.values(cache.games).sort((a, b) => b.d.localeCompare(a.d))) {
+    const [a, b] = Object.keys(g.tm), poss = x => x.fga + 0.44 * x.fta - x.oreb + x.tov;
+    const P = (poss(g.tm[a]) + poss(g.tm[b])) / 2;
+    for (const [me, op] of [[a, b], [b, a]]) {
+      const x = g.tm[me], o = O[me] ||= { n: 0, poss: 0, pts: 0, ptsA: 0, reb: 0, oreb: 0, ast: 0, fg3a: 0, fta: 0, paint: 0, fb: 0, tov: 0 };
+      o.n++; o.poss += P; o.pts += x.pts; o.ptsA += g.tm[op].pts; o.reb += x.reb; o.oreb += x.oreb; o.ast += x.ast;
+      o.fg3a += x.fg3a; o.fta += x.fta || 0; o.paint += x.paint; o.fb += x.fb; o.tov += x.tov;
+      (rec[me] ||= []).push(x.pts > g.tm[op].pts ? 1 : 0); // dalla più recente
+    }
+  }
+  const offM = {
+    ortg: t => 100 * t.pts / t.poss, net: t => 100 * (t.pts - t.ptsA) / t.poss, pts: t => t.pts / t.n, reb: t => t.reb / t.n,
+    oreb: t => t.oreb / t.n, ast: t => t.ast / t.n, fg3a: t => t.fg3a / t.n, fta: t => t.fta / t.n,
+    paint: t => t.paint / t.n, fb: t => t.fb / t.n, tov: t => -t.tov / t.n
+  };
+  const off = {};
+  const ol = Object.keys(O).filter(k => O[k].n >= 3);
+  for (const [m, f] of Object.entries(offM)) {
+    [...ol].sort((x, y) => f(O[y]) - f(O[x])).forEach((tm, i) => { (off[tm] ||= {})[m] = [r1(m === 'tov' ? -f(O[tm]) : f(O[tm])), i + 1]; });
+  }
+  for (const tm of Object.keys(rec)) rec[tm] = { w: rec[tm].filter(Boolean).length, l: rec[tm].filter(x => !x).length, last: rec[tm].slice(0, 5).join('') };
 
   // --- per ogni difesa di stasera: le ultime prestazioni degli avversari per ruolo (almeno 20 minuti) ---
   const vsPos = {}, used = new Set();
@@ -283,7 +306,7 @@ async function defense(teamAbbrs) {
   for (const k of Object.keys(base)) { const b = base[k]; base[k] = [b[0], ...b.slice(1).map(x => r1(x / b[0]))]; }
 
   console.log(`Difese calcolate su ${Object.keys(cache.games).length} partite, ${teams.length} squadre`);
-  return { teams: out, n: teams.length, games: Object.keys(cache.games).length, vsPos, base, league, ranks, nTeams: tl.length };
+  return { teams: out, n: teams.length, games: Object.keys(cache.games).length, vsPos, base, league, ranks, off, rec, nTeams: tl.length };
 }
 
 // ---------- 5. Linee dei bookmaker ----------
