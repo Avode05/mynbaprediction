@@ -101,3 +101,7 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - `scripts/storico-ai.mjs` (una tantum) ricostruisce i Consigli AI di ogni giornata dal 13/11 dalla cronologia git di `data.json` (ultima istantanea con quote prima della prima partita, con l'`index.html` di quel commit) → `storico-ai.json` con stake ed esito. Mancano 26/11, 2/12, 9/12 (nessuna istantanea valida). Il 13/11 e il 14/11 l'app dava 1 e 9 consigli.
 - QuotaLab (`aiStorico()`) li importa UNA volta (`S.aiStorico`) in un bankroll nuovo «Storico Consigli AI» (budget = quello del bankroll attivo, 100 se vuoto), puntata = pct% del budget iniziale. Scelta dell'utente: NON nel bankroll vero.
 - Le giocate aggiunte col pulsante dalle card AI salvano `mnp.pct`; la base è il saldo attuale; QuotaLab poi ricalcola con il saldo del giorno (`aiRestake`).
+
+## Campi in più nei log (13/12/2026)
+- Log giocatore (`data.json`): indici 18 tiri dal campo segnati (`fgm`), 19 triple tentate (`fg3a`), 20 falli (`pf`), in fondo per non spostare gli altri. Linee solo STIMATE per `fgm`, `fg3a`, `pf` (nessun mercato Odds API): le usa PropBoard (https://avode05.github.io/propboard/, repo `Avode05/propboard`), l'app non le mostra.
+- Rimbalzi offensivi/difensivi: NON nel game log ESPN (solo nei box score), quindi non disponibili.

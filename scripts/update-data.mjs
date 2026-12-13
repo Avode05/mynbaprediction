@@ -118,6 +118,7 @@ function parseLog(json) {
         pts: +s[idx('PTS')] || 0, reb: +s[idx('REB')] || 0, ast: +s[idx('AST')] || 0, fg3: made(s[idx('3PT')]),
         stl: +s[idx('STL')] || 0, blk: +s[idx('BLK')] || 0, tov: +s[idx('TO')] || 0,
         ftm: made(s[idx('FT')]), fta: att(s[idx('FT')]), fga: att(s[idx('FG')]),
+        fgm: made(s[idx('FG')]), fg3a: att(s[idx('3PT')]), pf: +s[idx('PF')] || 0,
         win: meta.gameResult === 'W' ? 1 : 0, margin: Number.isFinite(my - op) ? my - op : 0
       });
     }
@@ -350,8 +351,8 @@ for (const [gi, g] of games.entries()) {
     for (const p of td.top) {
       players.push({ name: p.name, team: team.abbr, pos: p.pos, opp: opp.abbr, home: side === 'home', gameId: gi, time: g.time,
         doubt: p.doubt, rawLogs: p.logs,
-        // log compatto: [id, data, avv, casa, min, pts, reb, ast, triple, idSquadra, rec, stop, pp, vittoria, scarto, tl segnati, tl tentati, tiri dal campo tentati]
-        logs: p.logs.map(x => [x.id, x.date, x.opp, x.home ? 1 : 0, x.min, x.pts, x.reb, x.ast, x.fg3, x.tid, x.stl, x.blk, x.tov, x.win, x.margin, x.ftm, x.fta, x.fga]) });
+        // log compatto: [id, data, avv, casa, min, pts, reb, ast, triple, idSquadra, rec, stop, pp, vittoria, scarto, tl segnati, tl tentati, tiri dal campo tentati, tiri dal campo segnati, triple tentate, falli]
+        logs: p.logs.map(x => [x.id, x.date, x.opp, x.home ? 1 : 0, x.min, x.pts, x.reb, x.ast, x.fg3, x.tid, x.stl, x.blk, x.tov, x.win, x.margin, x.ftm, x.fta, x.fga, x.fgm, x.fg3a, x.pf]) });
     }
     console.log(`  ${team.abbr}: ${td.top.length} giocatori con props, ${Object.keys(td.mates).length} in rosa, assenti: ${td.out.join(', ') || 'nessuno'}`);
   }
@@ -361,7 +362,7 @@ let def = { teams: {}, n: 0, games: 0 };
 try { def = await defense(Object.keys(teams)); } catch (e) { console.warn('Difese non disponibili:', e.message); }
 
 // 1) linee stimate per tutti
-const STATS = ['pts', 'reb', 'ast', 'fg3', 'ftm', 'fta', 'fga', 'pra', 'pa', 'pr', 'ra', 'stl', 'blk', 'stocks', 'tov', 'fant', 'dd', 'td'];
+const STATS = ['pts', 'reb', 'ast', 'fg3', 'ftm', 'fta', 'fga', 'pra', 'pa', 'pr', 'ra', 'stl', 'blk', 'stocks', 'tov', 'fant', 'dd', 'td', 'fgm', 'fg3a', 'pf']; // fgm/fg3a/pf: solo stimate (usate da PropBoard)
 const AI_STATS = ['pts', 'reb', 'ast', 'fg3', 'ftm', 'fta', 'pra', 'pr', 'pa', 'ra'];
 const STAT_TO_MARKET = Object.fromEntries(MARKETS.map(([m, s]) => [s, m]));
 const cands = [];
@@ -380,7 +381,7 @@ for (const p of players) {
     const est = avg(last10, s) * 0.5 + avg(recent, s) * 0.5;
     if (s === 'dd') { if (avg(recent, 'dd') >= 0.15) { p.lines.dd = 0.5; p.est.dd = true; } continue; }
     if (s === 'td') { if (avg(recent, 'td') >= 0.05) { p.lines.td = 0.5; p.est.td = true; } continue; }
-    if (s === 'fg3' && est < 0.8) continue;   // non è un tiratore da 3
+    if ((s === 'fg3' || s === 'fg3a') && avg(recent, 'fg3') < 0.8) continue;   // non è un tiratore da 3
     if ((s === 'ftm' || s === 'fta') && avg(recent, 'fta') < 2) continue; // tira pochi liberi
     if (s === 'stl' && est < 0.6) continue;
     if (s === 'blk' && est < 0.6) continue;
