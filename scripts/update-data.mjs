@@ -451,7 +451,9 @@ const ocPass = oc && oc.day === day ? (oc.pass ?? (oc.eve ? 2 : 0)) : -1;
 const retry = ocPass >= 0 && passNow > ocPass;
 // niente crediti per le partite già iniziate (quote live)
 const planOpen = plan.filter(x => Date.parse(x.g.time) > Date.now());
-if (oc && oc.day === day && Object.keys(oc.lines || {}).length && process.env.ODDS_FORCE !== '1' && !retry) {
+// budget 0 = non spendere crediti: tieni le linee di oggi già scaricate anche se l'avvio è manuale
+const noCredits = process.env.ODDS_BUDGET === '0';
+if (oc && oc.day === day && Object.keys(oc.lines || {}).length && ((process.env.ODDS_FORCE !== '1' && !retry) || noCredits)) {
   book = oc.lines; oddsInfo = oc.info; console.log(`Linee dalla cache di oggi (${Object.keys(book).length}).`);
 } else if (ODDS_KEY && planOpen.length && (passNow >= 0 || process.env.ODDS_FORCE === '1')) {
   ({ lines: book, info: oddsInfo } = await getOdds(planOpen, retry ? (oc.info?.credits || 0) : null, [0.4, 0.7, 1][Math.max(0, passNow)]));
