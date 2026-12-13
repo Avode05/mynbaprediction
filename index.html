@@ -394,7 +394,7 @@
   <!-- BACHECA: tutte le props di stasera, tutte le statistiche -->
   <section id="tab-board" class="hidden">
     <h2>Bacheca</h2>
-    <p class="secHint">Tutte le props di stasera in una tabella: hit rate sulle ultime 5, 10 e 20 partite, stagione e scontri diretti, senza filtri, e voto del matchup (difesa avversaria contro il ruolo). Tocca una riga per l'analisi completa. Over/Under segue la scheda Props.</p>
+    <p class="secHint">Tutte le props di stasera in una tabella: hit rate sulle ultime 5, 10 e 20 partite, stagione e scontri diretti, senza filtri, proiezione stimata (produzione per minuto × minuti attesi × difesa) e voto del matchup. Tocca una riga per l'analisi completa. Over/Under segue la scheda Props.</p>
     <div class="controls">
       <div class="row">
         <input class="search" id="bq" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off">
@@ -915,7 +915,7 @@ function boardRows(){
       const lg = p.logs, h = n => boardHit(lg.slice(0,n), s, L, side);
       const r = {p, s, L, l5:h(5), l10:h(10), l20:h(20), sea:boardHit(lg.filter(g=>g.season===CUR_SEASON), s, L, side),
         h2h:boardHit(lg.filter(g=>g.opp===p.opp), s, L, side), a10:lg.length ? mean(lg.slice(0,10).map(g=>g[s])) : null,
-        m: matchup(p, s, side)};
+        m: matchup(p, s, side), pj: project(p, s, lg)};
       if((r.l10.pct??-1) < b.minl) continue;
       out.push(r);
     }
@@ -924,7 +924,7 @@ function boardRows(){
 }
 function boardSortVal(r, k){
   return {name:r.p.name, stat:STATS[r.s].label, line:r.L, l5:r.l5.pct??-1, l10:r.l10.pct??-1, l20:r.l20.pct??-1, sea:r.sea.pct??-1,
-    h2h:r.h2h.pct??-1, a10:r.a10??-1, match:r.m ? r.m.score : -1}[k];
+    h2h:r.h2h.pct??-1, a10:r.a10??-1, match:r.m ? r.m.score : -1, pj:r.pj ? (state.side==='over' ? r.pj.pOver : r.pj.pUnder) : -1}[k];
 }
 function renderBoard(){
   if(!$('bgame').options.length){
@@ -935,7 +935,7 @@ function renderBoard(){
   rows.sort((x,y)=>{ const a=boardSortVal(x,b.sort), c=boardSortVal(y,b.sort); return (typeof a==='string' ? a.localeCompare(c) : a-c) * b.dir; });
   $('bcount').textContent = rows.length + ' props';
   if(!rows.length){ $('boardList').innerHTML = '<div class="empty" style="margin-top:12px">Nessuna prop con questi filtri.</div>'; return; }
-  const cols = [['Giocatore','name'],['Stat','stat'],['Linea','line'],['L5','l5'],['L10','l10'],['L20','l20'],['Stagione','sea'],['H2H','h2h'],['Media L10','a10'],['Matchup','match']];
+  const cols = [['Giocatore','name'],['Stat','stat'],['Linea','line'],['L5','l5'],['L10','l10'],['L20','l20'],['Stagione','sea'],['H2H','h2h'],['Media L10','a10'],['Proiezione','pj'],['Matchup','match']];
   const cell = h => `<td style="color:${col(h.pct)};font-weight:800">${pct(h.pct)}<small style="display:block;color:var(--muted);font-weight:500">${h.txt}</small></td>`;
   $('boardList').innerHTML = `<div class="tblWrap"><table class="ptable"><thead><tr>${cols.map(([l,k])=>`<th data-bth="${k}" class="${k===b.sort?'sorted':''}">${l}${k===b.sort?(b.dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>
   ${rows.slice(0,b.limit).map(r=>{ const p=r.p, o=p.odds&&p.odds[r.s]||{}, oq = side==='over'?o.over:o.under;
@@ -945,6 +945,8 @@ function renderBoard(){
       <td><b>${side==='over'?'O':'U'} ${lineTxt(p,r.s)}</b>${oq?` <small>@ ${fmt(oq,2)}</small>`:''}<br>${lineTag(p,r.s)}</td>
       ${cell(r.l5)}${cell(r.l10)}${cell(r.l20)}${cell(r.sea)}${cell(r.h2h)}
       <td style="color:${r.a10!==null&&passes(r.a10,r.L,side)?'var(--over)':'var(--under)'}">${r.a10===null?'–':fmt(r.a10)}</td>
+      <td>${!r.pj?'–':(()=>{ const pr = side==='over'?r.pj.pOver:r.pj.pUnder, top = r.pj.bin ? `<b>${side==='over'?'SÌ':'NO'}</b>` : `<b>${fmt(r.pj.proj)}</b> <small style="color:${r.pj.diff>=0?'var(--over)':'var(--under)'}">${r.pj.diff>=0?'+':''}${fmt(r.pj.diff)}</small>`;
+        return `${top}<small style="display:block;color:${col(pr)}">prob. ${pr}%</small>`; })()}</td>
       <td>${r.m?`${gradeHTML(r.m.score)}<small style="display:block;color:var(--muted)">#${r.m.rankMost} vs ${POS[p.pos]}</small>`:'–'}</td></tr>`; }).join('')}
   </tbody></table></div>${rows.length>b.limit?`<button class="btn" id="bmore" style="width:100%;justify-content:center;margin-top:8px">Mostra altre (${rows.length-b.limit})</button>`:''}`;
 }
