@@ -1,6 +1,22 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-14",
+   "giocatore": "Brandin Podziemski",
+   "squadra": "GS",
+   "avversario": "MEM",
+   "stat": "pr",
+   "linea": 19.5,
+   "quota": 1.83,
+   "prob": 60.2,
+   "mercato": 51.1,
+   "bookmaker": 4,
+   "puntata": 6,
+   "registrata": "2026-12-14T22:59:19.764Z",
+   "dati": "2026-12-14T22:58:54.750Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-13",
    "giocatore": "Julius Randle",
    "squadra": "BKN",
@@ -344,8 +360,8 @@
   },
   "2026-12-14": {
    "primaPartita": "2026-12-15T00:00:00.000Z",
-   "registrata": "2026-12-14T19:48:39.319Z",
-   "giocate": 0
+   "registrata": "2026-12-14T22:59:19.764Z",
+   "giocate": 1
   }
  },
  "regole": {
@@ -376,11 +392,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-14T19:48:39.319Z",
+  "aggiornato": "2026-12-14T22:59:19.764Z",
   "decise": 16,
   "vinte": 9,
   "annullate": 1,
-  "inAttesa": 0,
+  "inAttesa": 1,
   "percVinte": 56.25,
   "intervallo": [
    31.94,
