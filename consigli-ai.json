@@ -1,18 +1,7 @@
 {
  "giornata": "2026-12-15",
- "aggiornato": "2026-12-15T16:39:07.301Z",
+ "aggiornato": "2026-12-15T20:02:14.377Z",
  "picks": [
-  {
-   "name": "Victor Wembanyama",
-   "team": "SA",
-   "opp": "CLE",
-   "s": "pts",
-   "X": 31.5,
-   "odd": 1.83,
-   "pr": 0.587,
-   "iso": "2026-12-16T01:00Z",
-   "pct": 6
-  },
   {
    "name": "Stephon Castle",
    "team": "SA",
@@ -33,6 +22,17 @@
    "odd": 1.98,
    "pr": 0.535,
    "iso": "2026-12-16T04:00Z",
+   "pct": 4
+  },
+  {
+   "name": "Victor Wembanyama",
+   "team": "SA",
+   "opp": "CLE",
+   "s": "pa",
+   "X": 35.5,
+   "odd": 1.91,
+   "pr": 0.553,
+   "iso": "2026-12-16T01:00Z",
    "pct": 4
   }
  ]

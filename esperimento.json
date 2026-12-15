@@ -1,22 +1,6 @@
 {
  "giocate": [
   {
-   "giornata": "2026-12-15",
-   "giocatore": "Victor Wembanyama",
-   "squadra": "SA",
-   "avversario": "CLE",
-   "stat": "pts",
-   "linea": 31.5,
-   "quota": 1.83,
-   "prob": 58.7,
-   "mercato": 50.9,
-   "bookmaker": 6,
-   "puntata": 6,
-   "registrata": "2026-12-15T16:39:07.301Z",
-   "dati": "2026-12-15T16:38:48.787Z",
-   "esito": "attesa"
-  },
-  {
    "giornata": "2026-12-14",
    "giocatore": "Brandin Podziemski",
    "squadra": "GS",
@@ -383,8 +367,8 @@
   },
   "2026-12-15": {
    "primaPartita": "2026-12-16T01:00:00.000Z",
-   "registrata": "2026-12-15T16:39:07.301Z",
-   "giocate": 1
+   "registrata": "2026-12-15T20:02:14.377Z",
+   "giocate": 0
   }
  },
  "regole": {
@@ -415,11 +399,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-15T16:39:07.301Z",
+  "aggiornato": "2026-12-15T20:02:14.377Z",
   "decise": 17,
   "vinte": 9,
   "annullate": 1,
-  "inAttesa": 1,
+  "inAttesa": 0,
   "percVinte": 52.94,
   "intervallo": [
    29.21,
