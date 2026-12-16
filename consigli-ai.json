@@ -1,39 +1,17 @@
 {
- "giornata": "2026-12-15",
- "aggiornato": "2026-12-15T20:02:14.377Z",
+ "giornata": "2026-12-16",
+ "aggiornato": "2026-12-16T09:01:52.271Z",
  "picks": [
   {
-   "name": "Stephon Castle",
-   "team": "SA",
-   "opp": "CLE",
-   "s": "pts",
-   "X": 17.5,
-   "odd": 1.88,
-   "pr": 0.559,
-   "iso": "2026-12-16T01:00Z",
-   "pct": 4
-  },
-  {
-   "name": "Christian Braun",
-   "team": "DEN",
-   "opp": "POR",
-   "s": "pa",
-   "X": 14.5,
-   "odd": 1.98,
-   "pr": 0.535,
-   "iso": "2026-12-16T04:00Z",
-   "pct": 4
-  },
-  {
-   "name": "Victor Wembanyama",
-   "team": "SA",
-   "opp": "CLE",
-   "s": "pa",
-   "X": 35.5,
-   "odd": 1.91,
-   "pr": 0.553,
-   "iso": "2026-12-16T01:00Z",
-   "pct": 4
+   "name": "AJ Dybantsa",
+   "team": "WSH",
+   "opp": "BOS",
+   "s": "ast",
+   "X": 2.5,
+   "odd": 1.72,
+   "pr": 0.596,
+   "iso": "2026-12-17T00:00Z",
+   "pct": 2
   }
  ]
 }
