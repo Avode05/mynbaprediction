@@ -1,17 +1,39 @@
 {
  "giornata": "2026-12-16",
- "aggiornato": "2026-12-16T15:02:38.156Z",
+ "aggiornato": "2026-12-16T20:02:08.170Z",
  "picks": [
   {
-   "name": "Yaxel Lendeborg",
-   "team": "GS",
-   "opp": "IND",
-   "s": "reb",
-   "X": 7.5,
-   "odd": 1.94,
-   "pr": 0.523,
-   "iso": "2026-12-17T00:00Z",
+   "name": "Cooper Flagg",
+   "team": "DAL",
+   "opp": "BKN",
+   "s": "ra",
+   "X": 13.5,
+   "odd": 1.74,
+   "pr": 0.586,
+   "iso": "2026-12-17T00:30Z",
    "pct": 2
+  },
+  {
+   "name": "Stephon Castle",
+   "team": "SA",
+   "opp": "TOR",
+   "s": "ast",
+   "X": 6.5,
+   "odd": 1.82,
+   "pr": 0.564,
+   "iso": "2026-12-17T00:30Z",
+   "pct": 2
+  },
+  {
+   "name": "Peyton Watson",
+   "team": "CLE",
+   "opp": "ORL",
+   "s": "ast",
+   "X": 1.5,
+   "odd": 1.91,
+   "pr": 0.547,
+   "iso": "2026-12-17T00:00Z",
+   "pct": 4
   }
  ]
 }
