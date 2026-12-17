@@ -374,6 +374,9 @@
    "primaPartita": "2026-12-17T00:00:00.000Z",
    "registrata": "2026-12-16T20:02:08.170Z",
    "giocate": 0
+  },
+  "2026-12-17": {
+   "primaPartita": "2026-12-18T00:00:00.000Z"
   }
  },
  "regole": {
@@ -404,7 +407,7 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-16T20:02:08.170Z",
+  "aggiornato": "2026-12-17T08:31:36.408Z",
   "decise": 17,
   "vinte": 9,
   "annullate": 1,
