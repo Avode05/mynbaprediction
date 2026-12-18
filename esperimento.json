@@ -12,8 +12,8 @@
    "mercato": 51.2,
    "bookmaker": 5,
    "puntata": 6,
-   "registrata": "2026-12-18T15:01:51.705Z",
-   "dati": "2026-12-18T15:01:39.318Z",
+   "registrata": "2026-12-18T20:31:55.741Z",
+   "dati": "2026-12-18T20:31:30.909Z",
    "esito": "attesa"
   },
   {
@@ -23,13 +23,13 @@
    "avversario": "OKC",
    "stat": "pts",
    "linea": 8.5,
-   "quota": 1.8,
-   "prob": 62.8,
-   "mercato": 52,
-   "bookmaker": 4,
-   "puntata": 7,
-   "registrata": "2026-12-18T15:01:51.705Z",
-   "dati": "2026-12-18T15:01:39.318Z",
+   "quota": 1.85,
+   "prob": 62.2,
+   "mercato": 50.8,
+   "bookmaker": 5,
+   "puntata": 6,
+   "registrata": "2026-12-18T20:31:55.741Z",
+   "dati": "2026-12-18T20:31:30.909Z",
    "esito": "attesa"
   },
   {
@@ -414,7 +414,7 @@
   },
   "2026-12-18": {
    "primaPartita": "2026-12-19T00:00:00.000Z",
-   "registrata": "2026-12-18T15:01:51.705Z",
+   "registrata": "2026-12-18T20:31:55.741Z",
    "giocate": 2
   }
  },
@@ -446,7 +446,7 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-18T15:01:51.705Z",
+  "aggiornato": "2026-12-18T20:31:55.741Z",
   "decise": 17,
   "vinte": 9,
   "annullate": 1,
