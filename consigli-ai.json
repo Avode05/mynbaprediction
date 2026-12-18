@@ -1,28 +1,17 @@
 {
  "giornata": "2026-12-18",
- "aggiornato": "2026-12-18T09:01:59.410Z",
+ "aggiornato": "2026-12-18T15:01:51.705Z",
  "picks": [
   {
    "name": "Moussa Diabate",
    "team": "CHA",
    "opp": "OKC",
    "s": "pts",
-   "X": 9.5,
-   "odd": 1.9,
-   "pr": 0.582,
+   "X": 8.5,
+   "odd": 1.8,
+   "pr": 0.628,
    "iso": "2026-12-19T00:00Z",
-   "pct": 8
-  },
-  {
-   "name": "James Harden",
-   "team": "CLE",
-   "opp": "DET",
-   "s": "pra",
-   "X": 27.5,
-   "odd": 1.91,
-   "pr": 0.559,
-   "iso": "2026-12-19T00:30Z",
-   "pct": 6
+   "pct": 10
   },
   {
    "name": "Jarrett Allen",
@@ -30,8 +19,30 @@
    "opp": "DET",
    "s": "pra",
    "X": 20.5,
-   "odd": 1.8,
+   "odd": 1.86,
+   "pr": 0.562,
+   "iso": "2026-12-19T00:30Z",
+   "pct": 4
+  },
+  {
+   "name": "James Harden",
+   "team": "CLE",
+   "opp": "DET",
+   "s": "pra",
+   "X": 27.5,
+   "odd": 1.83,
    "pr": 0.571,
+   "iso": "2026-12-19T00:30Z",
+   "pct": 4
+  },
+  {
+   "name": "Derrick White",
+   "team": "BOS",
+   "opp": "UTAH",
+   "s": "pa",
+   "X": 19.5,
+   "odd": 1.83,
+   "pr": 0.555,
    "iso": "2026-12-19T00:30Z",
    "pct": 2
   },
@@ -44,17 +55,6 @@
    "odd": 1.87,
    "pr": 0.551,
    "iso": "2026-12-19T01:00Z",
-   "pct": 4
-  },
-  {
-   "name": "Jalen Suggs",
-   "team": "ORL",
-   "opp": "BKN",
-   "s": "reb",
-   "X": 4.5,
-   "odd": 1.88,
-   "pr": 0.55,
-   "iso": "2026-12-19T00:30Z",
    "pct": 4
   }
  ]
