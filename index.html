@@ -484,6 +484,9 @@ const STATS = {
   pts:{label:'Punti', short:'PTS', low:'punti'},
   reb:{label:'Rimbalzi', short:'REB', low:'rimbalzi'},
   ast:{label:'Assist', short:'AST', low:'assist'},
+  pts1q:{label:'Punti 1Q', short:'P1Q', low:'punti nel 1° quarto', q1:'pts'},
+  reb1q:{label:'Rimbalzi 1Q', short:'R1Q', low:'rimbalzi nel 1° quarto', q1:'reb'},
+  ast1q:{label:'Assist 1Q', short:'A1Q', low:'assist nel 1° quarto', q1:'ast'},
   fg3:{label:'Triple', short:'3PM', low:'triple'},
   ftm:{label:'Tiri liberi segnati', short:'FTM', low:'tiri liberi segnati'},
   fta:{label:'Tiri liberi tentati', short:'FTA', low:'tiri liberi tentati'},
@@ -503,6 +506,7 @@ const STATS = {
   dd:{label:'Doppia doppia', short:'DD', low:'doppia doppia', bin:true},
   td:{label:'Tripla doppia', short:'TD', low:'tripla doppia', bin:true}
 };
+const dstat = s => (STATS[s] && STATS[s].q1) || s; // il 1° quarto usa i dati difensivi di partita intera
 const SUMMARY_STATS = ['pts','reb','ast','fg3','pra','stl','blk','tov','fant'];
 const POS = {G:'guardie', F:'ali', C:'centri'};
 const POS1 = {G:'Guardia', F:'Ala', C:'Centro'};
@@ -525,6 +529,7 @@ const RANKS = {
 };
 // filtri suggeriti per ogni statistica
 const SUGGEST = {
+  pts1q:['pace','drtg','pts'], reb1q:['pace','reb'], ast1q:['pace','ast','drtg'],
   pts:['pace','drtg','pts','paint','fb'], reb:['pace','reb','oreb','dreb'], ast:['pace','ast','drtg'],
   fg3:['pace','fg3a','drtg'], ftm:['pace','fta','drtg'], fta:['pace','fta','drtg'], fga:['pace','fga','drtg'], fgm:['pace','fga','drtg'], fg3a:['pace','fg3a','drtg'], pf:['pace'], pra:['pace','drtg','pts','reb','ast'], pa:['pace','drtg','pts','ast'],
   pr:['pace','drtg','pts','reb'], ra:['pace','reb','ast'], stl:['pace','tov'], blk:['pace','paint'],
@@ -610,7 +615,7 @@ async function loadData(){
     DEF = d.defense && d.defense.n ? d.defense : null;
     DATA = d.players.map(p=>({...p, iso:p.time, day:String(p.time).slice(0,10), time:itTime(p.time),
       logs: finishLogs(p.logs.map(a=>derive({id:a[0], date:new Date(a[1]+'T12:00:00'), opp:a[2], home:!!a[3], min:a[4],
-        pts:a[5], reb:a[6], ast:a[7], fg3:a[8], tid:a[9], stl:a[10]||0, blk:a[11]||0, tov:a[12]||0, win:!!a[13], margin:a[14]||0, ftm:a[15]||0, fta:a[16]||0, fga:a[17]||0, fgm:a[18]||0, fg3a:a[19]||0, pf:a[20]||0}))) }));
+        pts:a[5], reb:a[6], ast:a[7], fg3:a[8], tid:a[9], stl:a[10]||0, blk:a[11]||0, tov:a[12]||0, win:!!a[13], margin:a[14]||0, ftm:a[15]||0, fta:a[16]||0, fga:a[17]||0, fgm:a[18]||0, fg3a:a[19]||0, pf:a[20]||0, pts1q:a[21]??null, reb1q:a[22]??null, ast1q:a[23]??null}))) }));
     META = d;
     return true;
   }catch(e){
@@ -683,7 +688,7 @@ function games(p){
   if(f.rest==='b2b') logs = logs.filter(g=>g.rest===0); else if(f.rest==='rest') logs = logs.filter(g=>g.rest>=1);
   if(f.opp && DEF && (DEF.ranks || f.opp.m==='defpos')){
     // 'defpos' = difesa dell'avversario contro il ruolo del giocatore nella stat scelta
-    const rk = t2 => f.opp.m==='defpos' ? DEF.teams[t2] && DEF.teams[t2][p.pos] && DEF.teams[t2][p.pos][f.opp.s] : DEF.ranks && DEF.ranks[t2] && DEF.ranks[t2][f.opp.m];
+    const rk = t2 => f.opp.m==='defpos' ? DEF.teams[t2] && DEF.teams[t2][p.pos] && DEF.teams[t2][p.pos][dstat(f.opp.s)] : DEF.ranks && DEF.ranks[t2] && DEF.ranks[t2][f.opp.m];
     const me = rk(p.opp);
     logs = logs.filter(g=>{ const r = rk(g.opp); if(!r) return false;
       return f.opp.mode==='sim' ? (me && Math.abs(r[1]-me[1])<=5) : f.opp.mode==='top' ? r[1]<=10 : r[1]>=21; });
@@ -698,7 +703,7 @@ function rate(arr, stat, L, side){ return arr.length ? Math.round(arr.filter(g=>
 const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
 function avgOf(arr, stat){ return mean(arr.map(g=>g[stat])); }
 function matchup(p, stat, side){
-  const d = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][stat];
+  const d = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][dstat(stat)];
   if(!d) return null;
   const [avg, rankMost, sc] = d;
   return {avg, rankMost, n:DEF.n, score: side==='over' ? sc : 100-sc};
@@ -707,7 +712,7 @@ const oppRank = (team, m) => DEF && DEF.ranks && DEF.ranks[team] && DEF.ranks[te
 function Phi(z){ const t = 1/(1+0.2316419*Math.abs(z)), d = 0.3989423*Math.exp(-z*z/2);
   const p = d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))); return z>0 ? 1-p : p; }
 function project(p, stat, logsIn){
-  const logs = (logsIn || games(p).logs).slice(0,20);
+  const logs = (logsIn || games(p).logs).filter(g=>!STATS[stat].q1 || g[stat]!=null).slice(0,20); // 1° quarto: solo partite con dati
   if(logs.length < 3 || p.lines[stat]===undefined) return null;
   const L = p.lines[stat];
   if(STATS[stat].bin){ // doppia/tripla doppia: frequenza recente (con un piccolo correttivo)
@@ -715,24 +720,25 @@ function project(p, stat, logsIn){
     return {bin:true, proj:pr, line:L, diff:0, pOver:Math.round(pr*100), pUnder:100-Math.round(pr*100), n:logs.length, expMin:mean(logs.slice(0,10).map(g=>g.min||30)), defAdj:1, base:pr};
   }
   let numr=0, den=0;
-  logs.forEach((g,i)=>{ const w = i<5?3 : i<10?2 : 1; numr += w*g[stat]; den += w*(g.min||30); });
+  logs.forEach((g,i)=>{ const w = i<5?3 : i<10?2 : 1; numr += w*g[stat]; den += STATS[stat].q1 ? w : w*(g.min||30); }); // 1° quarto: media pesata, senza scalare per i minuti
   const rt = den ? numr/den : 0;
   const mins = logs.map(g=>g.min||30);
   const expMin = 0.6*mean(mins.slice(0,5)) + 0.4*mean(mins.slice(0,10));
-  const base = rt*expMin;
+  const base = STATS[stat].q1 ? rt : rt*expMin;
   let defAdj = 1;
-  const d = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][stat];
-  const lg = DEF && DEF.league && DEF.league[p.pos] && DEF.league[p.pos][stat];
+  const d = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][dstat(stat)];
+  const lg = DEF && DEF.league && DEF.league[p.pos] && DEF.league[p.pos][dstat(stat)];
   if(d && lg) defAdj = Math.min(1.12, Math.max(0.88, 1 + (d[0]/lg - 1)*0.5));
   const proj = base*defAdj;
   const vals = logs.map(g=>g[stat]), m = mean(vals);
-  const sd = Math.max(Math.sqrt(mean(vals.map(v=>(v-m)**2))), ['fg3','ftm','fta','stl','blk','tov','stocks'].includes(stat) ? 0.9 : 1.5);
+  const sd = Math.max(Math.sqrt(mean(vals.map(v=>(v-m)**2))), (['fg3','ftm','fta','stl','blk','tov','stocks'].includes(stat) || STATS[stat].q1) ? 0.9 : 1.5);
   const pOver = 1 - Phi((L - proj)/sd);
   return {proj, base, expMin, defAdj, sd, line:L, diff:proj-L, pOver:Math.round(pOver*100), pUnder:Math.round((1-pOver)*100), n:logs.length};
 }
 const pSide = (pj, side) => pj ? (side==='over' ? pj.pOver : pj.pUnder) : null;
 function analyze(p, stat, side){
-  const {logs, conds, active} = games(p), L = p.lines[stat];
+  const g0 = games(p), L = p.lines[stat], conds = g0.conds, active = g0.active;
+  const logs = STATS[stat].q1 ? g0.logs.filter(g=>g[stat]!=null) : g0.logs; // 1° quarto: solo partite con dati
   const pj = project(p, stat, logs);
   const N = state.f.n || 10;
   const l5=rate(logs.slice(0,5),stat,L,side), l10=rate(logs.slice(0,10),stat,L,side), l20=rate(logs.slice(0,20),stat,L,side);
@@ -877,7 +883,7 @@ function visibleRows(){
 function tableSortVal(r, k){
   const p = r.p, a = r.a, s = state.stat;
   const rk = m => { const x = oppRank(p.opp, m); return x ? 31-x[1] : -1; };
-  const dp = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][s];
+  const dp = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][dstat(s)];
   return {name:p.name, line:p.lines[s], hn:a.hn??-1, l10:a.l10??-1, a10:a.a10, proj:a.proj, pj:a.pj?a.pj.diff:-99, match:a.match, defpos:dp?31-dp[1]:-1, drtg:rk('drtg'), pace:rk('pace'), conf:a.conf}[k];
 }
 function tableHTML(rows){
@@ -888,7 +894,7 @@ function tableHTML(rows){
   return `<div class="tblWrap"><table class="ptable"><thead><tr>${cols.map(([l,k])=>`<th ${k?`data-th="${k}"`:''} class="${k===state.tsort?'sorted':''}">${l}${k===state.tsort?(state.tdir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>
   ${sorted.map((r,i)=>{ const p=r.p, a=r.a, L=p.lines[s], o=p.odds&&p.odds[s]||{};
     const last = a.logs.slice(0,10).reverse(), mx = Math.max(L*1.6, ...last.map(g=>g[s]), 1);
-    const dp = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][s];
+    const dp = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][dstat(s)];
     return `<tr data-p="${esc(p.name)}" data-st="${s}"><td>${i+1}</td>
       <td class="pl"><b>${esc(p.name)}</b>${p.doubt?' <span class="tag dub">?</span>':''}<small>${p.team} ${p.home?'vs':'@'} ${p.opp} · ${p.pos}</small></td>
       <td><b>${lineTxt(p,s)}</b><br>${lineTag(p,s)}</td>
@@ -1344,7 +1350,7 @@ function ring(v){
 }
 function suggestedHTML(p, stat){
   const f = state.f, out = [];
-  const dp = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][stat];
+  const dp = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][dstat(stat)];
   if(dp) out.push(`<button class="sugc ${f.opp&&f.opp.m==='defpos'?'on':''}" data-sugdef="${stat}" title="Difesa contro il ruolo. Tocca per filtrare le partite contro difese simili (±5)">Def vs ${POS1[p.pos]} (${STATS[stat].short})<b style="color:${rCol(dp[1])}">#${dp[1]}</b></button>`);
   out.push(`<button class="sugc ${f.h2h?'on':''}" data-fset="h2h:${!f.h2h}">H2H vs ${p.opp}</button>`);
   for(const m of (SUGGEST[stat]||[])){

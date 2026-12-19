@@ -68,6 +68,7 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add data.json defense-cache.json
           [ -f odds-cache.json ] && git add odds-cache.json || true
+          [ -f q1-cache.json ] && git add q1-cache.json || true
           [ -f update-state.json ] && git add update-state.json || true
           [ -f esperimento.json ] && git add esperimento.json || true
           [ -f consigli-ai.json ] && git add consigli-ai.json || true

@@ -360,6 +360,51 @@ async function getOdds(plan, used = null, quota = 0.4) {
   return { lines, info };
 }
 
+// ---------- 1° quarto (play-by-play ESPN) ----------
+// Per ogni partita nei log si calcolano punti, rimbalzi e assist del 1° quarto di ogni giocatore e si tengono in q1-cache.json:
+// una partita finita non cambia più, quindi si scarica una volta sola.
+const Q1_CACHE = new URL('../q1-cache.json', import.meta.url);
+const Q1_GAMES = 30;                       // partite per giocatore con dati del 1° quarto
+const Q1_STATS = ['pts1q', 'reb1q', 'ast1q'];
+function parseQ1(json) {
+  const names = {}, out = {};
+  for (const t of json.boxscore?.players || []) for (const s of t.statistics || []) for (const a of s.athletes || []) {
+    names[a.athlete.id] = norm(a.athlete.displayName); out[names[a.athlete.id]] = [0, 0, 0]; // [punti, rimbalzi, assist]
+  }
+  const add = (id, k, v = 1) => { const n = names[id]; if (n) out[n][k] += v; };
+  for (const p of json.plays || []) {
+    if (p.period?.number !== 1) continue;
+    const ids = (p.participants || []).map(x => x.athlete?.id).filter(Boolean), ty = p.type?.text || '';
+    if (!ids.length) continue;
+    if (/Rebound/.test(ty)) add(ids[0], 1);
+    else if (ty.startsWith('Free Throw')) { if (p.scoringPlay) add(ids[0], 0, p.scoreValue || 1); }
+    else if (p.shootingPlay && p.scoringPlay) {
+      add(ids[0], 0, p.scoreValue || 0);
+      if (ids.length > 1 && /assists/.test(p.text || '')) add(ids[1], 2);
+    }
+  }
+  return out;
+}
+async function attachQ1(players) {
+  let cache = { v: 1, games: {} };
+  try { const c = JSON.parse(await readFile(Q1_CACHE, 'utf8')); if (c.v === 1) cache = c; } catch {}
+  const need = new Set();
+  for (const p of players) p.rawLogs.slice(0, Q1_GAMES).forEach(g => { if (!cache.games[g.id]) need.add(g.id); });
+  console.log(`1° quarto: ${need.size} partite da scaricare`);
+  await pool([...need], 6, async id => { const { json } = await getJSON(`${ESPN}/summary?event=${id}`); if (json.plays?.length) cache.games[id] = parseQ1(json); });
+  const keep = Object.keys(cache.games).sort().slice(-900); // tiene le 900 partite più recenti
+  cache.games = Object.fromEntries(keep.map(k => [k, cache.games[k]]));
+  await writeFile(Q1_CACHE, JSON.stringify(cache));
+  let ok = 0, tot = 0;
+  for (const p of players) p.rawLogs.forEach((g, i) => {
+    const q = i < Q1_GAMES ? cache.games[g.id]?.[norm(p.name)] : null;
+    if (i < Q1_GAMES) { tot++; if (q) ok++; }
+    [g.pts1q, g.reb1q, g.ast1q] = q || [null, null, null];
+    p.logs[i].push(...(q || [null, null, null])); // colonne 21, 22, 23 del log compatto
+  });
+  console.log(`1° quarto: dati per ${ok}/${tot} partite-giocatore`);
+}
+
 // ---------- Main ----------
 const games = await getGames();
 console.log(`Partite trovate: ${games.length}`);
@@ -374,18 +419,20 @@ for (const [gi, g] of games.entries()) {
     for (const p of td.top) {
       players.push({ name: p.name, team: team.abbr, pos: p.pos, opp: opp.abbr, home: side === 'home', gameId: gi, time: g.time,
         doubt: p.doubt, rawLogs: p.logs,
-        // log compatto: [id, data, avv, casa, min, pts, reb, ast, triple, idSquadra, rec, stop, pp, vittoria, scarto, tl segnati, tl tentati, tiri dal campo tentati, tiri dal campo segnati, triple tentate, falli]
+        // log compatto: [id, data, avv, casa, min, pts, reb, ast, triple, idSquadra, rec, stop, pp, vittoria, scarto, tl segnati, tl tentati, tiri dal campo tentati, tiri dal campo segnati, triple tentate, falli, punti 1Q, rimbalzi 1Q, assist 1Q]
         logs: p.logs.map(x => [x.id, x.date, x.opp, x.home ? 1 : 0, x.min, x.pts, x.reb, x.ast, x.fg3, x.tid, x.stl, x.blk, x.tov, x.win, x.margin, x.ftm, x.fta, x.fga, x.fgm, x.fg3a, x.pf]) });
     }
     console.log(`  ${team.abbr}: ${td.top.length} giocatori con props, ${Object.keys(td.mates).length} in rosa, assenti: ${td.out.join(', ') || 'nessuno'}`);
   }
 }
 
+try { await attachQ1(players); } catch (e) { console.warn('1° quarto non disponibile:', e.message); players.forEach(p => p.logs.forEach(l => { while (l.length < 24) l.push(null); })); }
+
 let def = { teams: {}, n: 0, games: 0 };
 try { def = await defense(Object.keys(teams)); } catch (e) { console.warn('Difese non disponibili:', e.message); }
 
 // 1) linee stimate per tutti
-const STATS = ['pts', 'reb', 'ast', 'fg3', 'ftm', 'fta', 'fga', 'pra', 'pa', 'pr', 'ra', 'stl', 'blk', 'stocks', 'tov', 'fant', 'dd', 'td', 'fgm', 'fg3a', 'pf']; // fgm/fg3a/pf: solo stimate (usate da PropBoard)
+const STATS = ['pts', 'reb', 'ast', 'fg3', 'ftm', 'fta', 'fga', 'pra', 'pa', 'pr', 'ra', 'stl', 'blk', 'stocks', 'tov', 'fant', 'dd', 'td', 'fgm', 'fg3a', 'pf', ...Q1_STATS]; // fgm/fg3a/pf: solo stimate (usate da PropBoard); 1° quarto: solo stimate
 const AI_STATS = ['pts', 'reb', 'ast', 'fg3', 'ftm', 'fta', 'pra', 'pr', 'pa', 'ra'];
 const STAT_TO_MARKET = Object.fromEntries(MARKETS.map(([m, s]) => [s, m]));
 const cands = [];
@@ -401,6 +448,13 @@ for (const p of players) {
   const recent = L.slice(0, 20), last10 = L.slice(0, 10);
   const avg = (a, s) => a.reduce((t, g) => t + g[s], 0) / (a.length || 1);
   for (const s of STATS) {
+    if (Q1_STATS.includes(s)) { // solo partite con dati del 1° quarto
+      const v = L.filter(g => g[s] != null);
+      if (v.length < 6) continue;
+      const e1 = avg(v.slice(0, 10), s) * 0.5 + avg(v.slice(0, 20), s) * 0.5;
+      if (e1 >= 0.4) { p.lines[s] = half(e1); p.est[s] = true; }
+      continue;
+    }
     const est = avg(last10, s) * 0.5 + avg(recent, s) * 0.5;
     if (s === 'dd') { if (avg(recent, 'dd') >= 0.15) { p.lines.dd = 0.5; p.est.dd = true; } continue; }
     if (s === 'td') { if (avg(recent, 'td') >= 0.05) { p.lines.td = 0.5; p.est.td = true; } continue; }
