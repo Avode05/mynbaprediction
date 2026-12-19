@@ -2,22 +2,6 @@
  "giocate": [
   {
    "giornata": "2026-12-19",
-   "giocatore": "Jalen Smith",
-   "squadra": "CHI",
-   "avversario": "DAL",
-   "stat": "ast",
-   "linea": 1.5,
-   "quota": 1.83,
-   "prob": 62.5,
-   "mercato": 51.1,
-   "bookmaker": 4,
-   "puntata": 6,
-   "registrata": "2026-12-19T15:01:59.710Z",
-   "dati": "2026-12-19T15:01:34.576Z",
-   "esito": "attesa"
-  },
-  {
-   "giornata": "2026-12-19",
    "giocatore": "Jalen Suggs",
    "squadra": "ORL",
    "avversario": "ATL",
@@ -28,8 +12,8 @@
    "mercato": 52.1,
    "bookmaker": 5,
    "puntata": 7,
-   "registrata": "2026-12-19T15:01:59.710Z",
-   "dati": "2026-12-19T15:01:34.576Z",
+   "registrata": "2026-12-19T20:01:28.416Z",
+   "dati": "2026-12-19T20:01:12.851Z",
    "esito": "attesa"
   },
   {
@@ -455,8 +439,8 @@
   },
   "2026-12-19": {
    "primaPartita": "2026-12-19T23:00:00.000Z",
-   "registrata": "2026-12-19T15:01:59.710Z",
-   "giocate": 2
+   "registrata": "2026-12-19T20:01:28.416Z",
+   "giocate": 1
   }
  },
  "regole": {
@@ -487,11 +471,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-19T15:01:59.710Z",
+  "aggiornato": "2026-12-19T20:01:28.416Z",
   "decise": 19,
   "vinte": 9,
   "annullate": 1,
-  "inAttesa": 2,
+  "inAttesa": 1,
   "percVinte": 47.37,
   "intervallo": [
    24.92,
