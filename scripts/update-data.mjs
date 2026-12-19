@@ -525,10 +525,28 @@ for (const p of players) for (const s of AI_STATS) {
 }
 
 const real = players.reduce((n, p) => n + Object.keys(p.odds).length, 0);
+
+// 5) linee vere del 1° quarto, lette a mano su un bookmaker italiano (book-lines.json: Domusbet, solo quota Over).
+// Sostituiscono le stime solo se lette da meno di 18 ore; per il 1° quarto non esiste nessun'altra fonte.
+let bookLines = null;
+try {
+  const bl = JSON.parse(await readFile(new URL('../book-lines.json', import.meta.url), 'utf8'));
+  if (Date.now() - Date.parse(bl.at) < 18 * 3600e3) {
+    let n = 0;
+    const byName = Object.fromEntries(Object.entries(bl.lines).map(([k, v]) => [norm(k), v]));
+    for (const p of players) for (const [s, [line, over]] of Object.entries(byName[norm(p.name)] || {})) {
+      if (!Q1_STATS.includes(s)) continue;
+      p.lines[s] = line; p.odds[s] = { over, under: null, books: 1, book: bl.book }; p.est[s] = false; n++;
+    }
+    bookLines = { book: bl.book, at: bl.at, lines: n };
+    console.log(`Linee 1° quarto da ${bl.book}: ${n} (lette ${bl.at}).`);
+  } else console.log('book-lines.json vecchio (più di 18 ore): uso le stime del 1° quarto.');
+} catch {}
+
 const data = {
   updated: new Date().toISOString(),
   source: real ? 'ESPN + bookmaker (The Odds API)' : 'ESPN (linee stimate)',
-  odds: { ...oddsInfo, realLines: real },
+  odds: { ...oddsInfo, realLines: real, ...(bookLines ? { bookLines } : {}) },
   games: games.map(g => ({ away: g.away.abbr, home: g.home.abbr, time: g.time })),
   defense: def,
   teams, players
