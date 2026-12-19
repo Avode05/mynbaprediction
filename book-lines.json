@@ -1,5 +1,5 @@
 {
-"at": "2026-12-19T19:42:34Z",
+"at": "2026-12-19T19:51:23Z",
 "book": "Domusbet",
 "source": "domusbet.it, feed pubblico del sito, senza login; solo quota Over (il 1° quarto non ha Under)",
 "lines": {
@@ -488,7 +488,7 @@
 ],
 "reb1q": [
 1.5,
-2.2
+2.22
 ],
 "ast1q": [
 0.5,
@@ -512,7 +512,7 @@
 "Cooper Flagg": {
 "pts1q": [
 7.5,
-1.71
+1.77
 ],
 "reb1q": [
 1.5,
@@ -568,7 +568,7 @@
 ],
 "reb1q": [
 0.5,
-1.48
+1.46
 ],
 "ast1q": [
 0.5,
