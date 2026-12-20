@@ -1,6 +1,38 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-20",
+   "giocatore": "Day'Ron Sharpe",
+   "squadra": "BKN",
+   "avversario": "WSH",
+   "stat": "ast",
+   "linea": 3.5,
+   "quota": 1.89,
+   "prob": 59.3,
+   "mercato": 48.8,
+   "bookmaker": 4,
+   "puntata": 6,
+   "registrata": "2026-12-20T09:01:49.505Z",
+   "dati": "2026-12-20T09:01:27.508Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-20",
+   "giocatore": "Zach LaVine",
+   "squadra": "SAC",
+   "avversario": "MIA",
+   "stat": "ra",
+   "linea": 5.5,
+   "quota": 1.93,
+   "prob": 57.1,
+   "mercato": 48.4,
+   "bookmaker": 4,
+   "puntata": 6,
+   "registrata": "2026-12-20T09:01:49.505Z",
+   "dati": "2026-12-20T09:01:27.508Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-19",
    "giocatore": "Jalen Suggs",
    "squadra": "ORL",
@@ -446,8 +478,8 @@
   },
   "2026-12-20": {
    "primaPartita": "2026-12-20T20:00:00.000Z",
-   "registrata": "2026-12-20T07:31:41.488Z",
-   "giocate": 0
+   "registrata": "2026-12-20T09:01:49.505Z",
+   "giocate": 2
   }
  },
  "regole": {
@@ -478,11 +510,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-20T07:31:41.488Z",
+  "aggiornato": "2026-12-20T09:01:49.505Z",
   "decise": 20,
   "vinte": 10,
   "annullate": 1,
-  "inAttesa": 0,
+  "inAttesa": 2,
   "percVinte": 50,
   "intervallo": [
    28.09,
