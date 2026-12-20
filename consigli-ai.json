@@ -1,6 +1,6 @@
 {
  "giornata": "2026-12-20",
- "aggiornato": "2026-12-20T09:01:49.505Z",
+ "aggiornato": "2026-12-20T15:01:38.164Z",
  "picks": [
   {
    "name": "Day'Ron Sharpe",
@@ -9,7 +9,7 @@
    "s": "ast",
    "X": 3.5,
    "odd": 1.89,
-   "pr": 0.593,
+   "pr": 0.596,
    "iso": "2026-12-20T20:00Z",
    "pct": 10
   },
@@ -30,10 +30,21 @@
    "opp": "MIA",
    "s": "ra",
    "X": 5.5,
-   "odd": 1.93,
+   "odd": 1.91,
    "pr": 0.571,
    "iso": "2026-12-20T23:00Z",
    "pct": 8
+  },
+  {
+   "name": "Fred VanVleet",
+   "team": "HOU",
+   "opp": "TOR",
+   "s": "ra",
+   "X": 7.5,
+   "odd": 1.85,
+   "pr": 0.574,
+   "iso": "2026-12-20T20:30Z",
+   "pct": 6
   },
   {
    "name": "Victor Wembanyama",
@@ -45,17 +56,6 @@
    "pr": 0.597,
    "iso": "2026-12-21T00:00Z",
    "pct": 4
-  },
-  {
-   "name": "Payton Pritchard",
-   "team": "BOS",
-   "opp": "DET",
-   "s": "ast",
-   "X": 3.5,
-   "odd": 1.76,
-   "pr": 0.606,
-   "iso": "2026-12-21T01:00Z",
-   "pct": 6
   }
  ]
 }
