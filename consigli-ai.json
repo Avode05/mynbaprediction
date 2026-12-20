@@ -1,6 +1,6 @@
 {
  "giornata": "2026-12-20",
- "aggiornato": "2026-12-20T15:01:38.164Z",
+ "aggiornato": "2026-12-20T19:01:37.178Z",
  "picks": [
   {
    "name": "Day'Ron Sharpe",
@@ -8,10 +8,10 @@
    "opp": "WSH",
    "s": "ast",
    "X": 3.5,
-   "odd": 1.89,
-   "pr": 0.596,
+   "odd": 1.88,
+   "pr": 0.595,
    "iso": "2026-12-20T20:00Z",
-   "pct": 10
+   "pct": 8
   },
   {
    "name": "Jayson Tatum",
@@ -25,28 +25,6 @@
    "pct": 8
   },
   {
-   "name": "Zach LaVine",
-   "team": "SAC",
-   "opp": "MIA",
-   "s": "ra",
-   "X": 5.5,
-   "odd": 1.91,
-   "pr": 0.571,
-   "iso": "2026-12-20T23:00Z",
-   "pct": 8
-  },
-  {
-   "name": "Fred VanVleet",
-   "team": "HOU",
-   "opp": "TOR",
-   "s": "ra",
-   "X": 7.5,
-   "odd": 1.85,
-   "pr": 0.574,
-   "iso": "2026-12-20T20:30Z",
-   "pct": 6
-  },
-  {
    "name": "Victor Wembanyama",
    "team": "SA",
    "opp": "NO",
@@ -55,6 +33,28 @@
    "odd": 1.77,
    "pr": 0.597,
    "iso": "2026-12-21T00:00Z",
+   "pct": 4
+  },
+  {
+   "name": "Zach LaVine",
+   "team": "SAC",
+   "opp": "MIA",
+   "s": "ra",
+   "X": 5.5,
+   "odd": 1.82,
+   "pr": 0.577,
+   "iso": "2026-12-20T23:00Z",
+   "pct": 4
+  },
+  {
+   "name": "Fred VanVleet",
+   "team": "HOU",
+   "opp": "TOR",
+   "s": "ra",
+   "X": 7.5,
+   "odd": 1.82,
+   "pr": 0.577,
+   "iso": "2026-12-20T20:30Z",
    "pct": 4
   }
  ]

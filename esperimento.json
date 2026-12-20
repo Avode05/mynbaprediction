@@ -2,34 +2,18 @@
  "giocate": [
   {
    "giornata": "2026-12-20",
-   "giocatore": "Aday Mara",
-   "squadra": "OKC",
-   "avversario": "ATL",
-   "stat": "pra",
-   "linea": 22.5,
-   "quota": 1.83,
-   "prob": 57.2,
-   "mercato": 51.3,
-   "bookmaker": 5,
-   "puntata": 6,
-   "registrata": "2026-12-20T15:01:38.164Z",
-   "dati": "2026-12-20T15:01:26.412Z",
-   "esito": "attesa"
-  },
-  {
-   "giornata": "2026-12-20",
    "giocatore": "Day'Ron Sharpe",
    "squadra": "BKN",
    "avversario": "WSH",
    "stat": "ast",
    "linea": 3.5,
-   "quota": 1.89,
-   "prob": 59.6,
-   "mercato": 49.5,
+   "quota": 1.88,
+   "prob": 59.5,
+   "mercato": 49.3,
    "bookmaker": 6,
    "puntata": 6,
-   "registrata": "2026-12-20T15:01:38.164Z",
-   "dati": "2026-12-20T15:01:26.412Z",
+   "registrata": "2026-12-20T19:01:37.178Z",
+   "dati": "2026-12-20T19:01:25.129Z",
    "esito": "attesa"
   },
   {
@@ -39,13 +23,13 @@
    "avversario": "TOR",
    "stat": "ra",
    "linea": 7.5,
-   "quota": 1.85,
-   "prob": 57.4,
-   "mercato": 50.5,
+   "quota": 1.82,
+   "prob": 57.7,
+   "mercato": 51.1,
    "bookmaker": 5,
-   "puntata": 6,
-   "registrata": "2026-12-20T15:01:38.164Z",
-   "dati": "2026-12-20T15:01:26.412Z",
+   "puntata": 7,
+   "registrata": "2026-12-20T19:01:37.178Z",
+   "dati": "2026-12-20T19:01:25.129Z",
    "esito": "attesa"
   },
   {
@@ -55,13 +39,13 @@
    "avversario": "MIA",
    "stat": "ra",
    "linea": 5.5,
-   "quota": 1.91,
-   "prob": 57.1,
-   "mercato": 48.5,
+   "quota": 1.82,
+   "prob": 57.7,
+   "mercato": 49.7,
    "bookmaker": 5,
-   "puntata": 6,
-   "registrata": "2026-12-20T15:01:38.164Z",
-   "dati": "2026-12-20T15:01:26.412Z",
+   "puntata": 7,
+   "registrata": "2026-12-20T19:01:37.178Z",
+   "dati": "2026-12-20T19:01:25.129Z",
    "esito": "attesa"
   },
   {
@@ -510,8 +494,8 @@
   },
   "2026-12-20": {
    "primaPartita": "2026-12-20T20:00:00.000Z",
-   "registrata": "2026-12-20T15:01:38.164Z",
-   "giocate": 4
+   "registrata": "2026-12-20T19:01:37.178Z",
+   "giocate": 3
   }
  },
  "regole": {
@@ -542,11 +526,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-20T15:01:38.164Z",
+  "aggiornato": "2026-12-20T19:01:37.178Z",
   "decise": 20,
   "vinte": 10,
   "annullate": 1,
-  "inAttesa": 4,
+  "inAttesa": 3,
   "percVinte": 50,
   "intervallo": [
    28.09,
