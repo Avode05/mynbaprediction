@@ -342,6 +342,11 @@
   .bxT td.ln{white-space:nowrap}.bxT td.na{color:var(--muted)}.bxT b.best{color:var(--over)}.bxT .sep{color:var(--muted)}.bxT .sr{position:absolute;left:-9999px}
   .bxFav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.bxFav:last-child{border-bottom:0}.bxFav .sub{color:var(--muted);font-size:12px}
   .sr{position:absolute;left:-9999px}
+  .bxMeta{margin:10px 0;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:12.5px}.bxMeta.err{border-color:#7a4a1a;color:#ffd7a8}
+  .pcs{width:100%;display:block;margin-top:6px}.gxTop{display:flex;gap:22px;margin-top:10px}.gxTop small,.gxSum small,.pc small{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}.gxTop b{font-size:24px}
+  .gxPer{display:flex;gap:8px;margin:4px 0 8px;flex-wrap:wrap}.pc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 11px;text-align:center}.pc b{font-size:15px;color:var(--over)}.pc i{display:block;font-style:normal;font-size:10.5px;color:var(--muted)}
+  .gxSum{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.gxSum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center}.gxSum b{font-size:16px}
+  .gxh{margin:16px 0 6px;font-size:14px}.gxsum{cursor:pointer;font-size:12.5px;color:var(--muted);padding:6px 0}tr.me td{background:rgba(255,122,26,.14)}
   .lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
   .pillbar{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin-top:10px}
   .pillbar::-webkit-scrollbar{display:none}
@@ -1525,6 +1530,7 @@ function summaryHTML(p, stat, side, a){
     ${imp!==null?`<div class="imp">Le quote implicano ${fmt(side==='over'?imp:100-imp)}% ${side==='over'?'Over':'Under'}</div>`:''}</div>${cells}</div>`;
 }
 function renderSheet(){
+  if(sheetCtx.game){ $('sheet').innerHTML = GX.gameSheet(sheetCtx); return; }
   if(sheetCtx.team){ $('sheet').innerHTML = PP.teamSheet(sheetCtx.team); return; }
   if(sheetCtx.ent){ const en = PP.byId.get(sheetCtx.ent); if(!en) return closeSheet(); $('sheet').innerHTML = PP.entSheet(en); return; }
   const {p, stat, side} = sheetCtx, L = p.lines[stat], tc = teamColor(p.team);
@@ -2165,11 +2171,11 @@ PP.teamSheet = function(t){
     ${opp ? `<h2 style="margin-top:18px">Difesa di ${esc(opp)} (avversario)</h2>${defTable(opp)}` : ''}
     <p style="color:var(--muted);font-size:11.5px;margin-top:14px">Quote dei bookmaker via PropLine, a scopo informativo. 18+</p>`;
 };
-PP.openTeam = function(t){ T.mk = ''; T.max = 20; sheetCtx = {team:t, p:null, stat:null, side:'over', sel:null, fopen:false}; renderSheet(); $('sheetBg').classList.add('open'); document.body.style.overflow = 'hidden'; $('sheet').scrollTop = 0; };
+PP.openTeam = function(t){ T.mk = ''; T.max = 20; GX.go({team:t, p:null, stat:null, side:'over', sel:null, fopen:false}); };
 PP.open = function(id, mk){
   ensure(); const e = PP.byId.get(id); if(!e) return;
   if(e.p){ const s = mk && e.p.lines[mk]!==undefined ? mk : (ORDER.find(m=>e.p.lines[m]!==undefined) || Object.keys(e.p.lines)[0]); openSheet(e.p.name, s, 'over'); return; }
-  sheetCtx = {p:null, ent:e.id, stat:null, side:'over', sel:null, fopen:false}; renderSheet(); $('sheetBg').classList.add('open'); document.body.style.overflow = 'hidden';
+  GX.go({p:null, ent:e.id, stat:null, side:'over', sel:null, fopen:false});
 };
 
 /* ---------- 8) Preferiti: quote salvate (chiavi mnp-bfavs invariate) ---------- */
@@ -2235,6 +2241,169 @@ loadCache(); drawMeta(); drawFavs(); refresh();
 setInterval(()=>{ if(!document.hidden) refresh(); }, EVERY);
 setInterval(drawMeta, 60000);   // l'età dei dati avanza anche senza nuove richieste
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && Date.now()-Q.checked > 60000) refresh(); });
+})();
+</script>
+<script>
+/* ---------- ESPN per partita: play-by-play, boxscore, tiri (Prop Progress, Shot Chart, Matchup) ---------- */
+(function(){
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/';
+const GX = window.GX = {stack:[], mem:new Map(), pend:new Map(), CK:'mnp-gx', CAP:40};
+const BAD = -1e8;                      // ESPN usa -214748340 per "nessuna coordinata" (tiri liberi)
+const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+const lenOf = p => p<=4 ? 720 : 300, baseOf = p => p<=4 ? (p-1)*720 : 2880+(p-5)*300;
+const perName = p => p<=4 ? 'Q'+p : (p===5 ? 'OT' : 'OT'+(p-4));
+const clk = s => { s = String(s||'0:00'); const m = s.split(':'); return m.length===2 ? (+m[0])*60+(+m[1]) : (+s||0); };
+const J = async u => { const r = await fetch(u); if(!r.ok) throw new Error('ESPN HTTP '+r.status); return r.json(); };
+GX.J = J; GX.ESPN = ESPN; GX.norm = norm; GX.perName = perName;
+
+/* --- 1) riduzione di un summary ESPN a un oggetto compatto (eventi: [secondi, periodo, atleta, squadra, tipo, x, y]) --- */
+function compact(j, eid){
+  const comp = j.header.competitions[0], tp = comp.status.type, plays = j.plays || [];
+  const teams = comp.competitors.map(c=>({id:c.team.id, ab:c.team.abbreviation, name:c.team.displayName, home:c.homeAway==='home', score:+c.score||0}));
+  const box = {};
+  for(const t of (j.boxscore&&j.boxscore.players)||[]){
+    const labs = t.statistics[0].labels, rows = [];
+    for(const a of t.statistics[0].athletes){ const r = {id:a.athlete.id, name:a.athlete.displayName, pos:(a.athlete.position||{}).abbreviation||'', st:!!a.starter, dnp:!a.stats||!a.stats.length}; labs.forEach((l,i)=>{ r[l] = a.stats && a.stats[i]; }); rows.push(r); }
+    box[t.team.id] = rows;
+  }
+  const ev = [], ends = {};
+  for(const p of plays){
+    const per = p.period.number, t = baseOf(per)+lenOf(per)-clk(p.clock.displayValue);
+    const a = p.participants && p.participants[0] && p.participants[0].athlete && p.participants[0].athlete.id, tm = p.team && p.team.id;
+    ends[per] = [p.awayScore, p.homeScore];
+    if(p.shootingPlay && a){
+      const c = p.coordinate || {}, ok = c.x > BAD && c.y > BAD, n = p.pointsAttempted, m = !!p.scoringPlay;
+      ev.push([t, per, a, tm, (m?'m':'x')+(n===1?'f':n), ok?c.x:null, ok?c.y:null]);
+      if(m && n>=2 && p.participants[1] && p.participants[1].athlete) ev.push([t, per, p.participants[1].athlete.id, tm, 'a', null, null]);
+    } else if(/Rebound/i.test(p.type.text) && a) ev.push([t, per, a, tm, 'r', null, null]);
+  }
+  return {eid:String(eid), st:tp.state, done:!!tp.completed, desc:tp.shortDetail||'', date:comp.date, teams, box, ev, ends, per:plays.length?plays[plays.length-1].period.number:0, clock:plays.length?plays[plays.length-1].clock.displayValue:'', at:Date.now()};
+}
+
+/* --- 2) cache: memoria + localStorage (solo partite concluse, massimo 40, le più vecchie escono per prime) --- */
+function lsGet(){ try{ return JSON.parse(localStorage.getItem(GX.CK)||'{}'); }catch(e){ return {}; } }
+function lsPut(g){ try{ const o = lsGet(); o[g.eid] = g; const k = Object.keys(o); k.slice(0, Math.max(0, k.length-GX.CAP)).forEach(x=>delete o[x]); localStorage.setItem(GX.CK, JSON.stringify(o)); }catch(e){ /* quota piena: si lavora in sola memoria */ } }
+GX.game = (eid, fresh) => {
+  eid = String(eid);
+  if(!fresh && GX.mem.has(eid)) return Promise.resolve(GX.mem.get(eid));
+  if(!fresh && GX.pend.has(eid)) return GX.pend.get(eid);
+  const c = !fresh && lsGet()[eid]; if(c && c.done){ GX.mem.set(eid, c); return Promise.resolve(c); }
+  const pr = J(ESPN+'summary?event='+eid).then(j=>{ const g = compact(j, eid); GX.mem.set(eid, g); if(g.done) lsPut(g); GX.pend.delete(eid); return g; }, e=>{ GX.pend.delete(eid); throw e; });
+  GX.pend.set(eid, pr); return pr;
+};
+/* concorrenza limitata (4), avanzamento a ogni partita; le partite non scaricabili restano nell'elenco degli errori */
+GX.many = async (ids, onProg) => {
+  const out = [], bad = []; let i = 0, n = 0;
+  await Promise.all(Array.from({length:Math.min(4, ids.length)}, async ()=>{ while(i < ids.length){ const id = ids[i++]; try{ out.push(await GX.game(id)); }catch(e){ bad.push(id); } n++; if(onProg) onProg(n, ids.length); } }));
+  return {games:out, bad};
+};
+
+/* --- 3) identità: il giocatore dell'app si lega all'atleta ESPN solo con un nome che combacia in modo univoco nel boxscore --- */
+GX.aid = (g, name) => {
+  const k = norm(name), hit = [];
+  for(const rows of Object.values(g.box)) for(const r of rows) if(norm(r.name)===k) hit.push(r);
+  return hit.length===1 ? hit[0] : null;
+};
+const KIND = {pts:{m2:2, m3:3, mf:1}, reb:{r:1}, ast:{a:1}, fg3:{m3:1}};
+const PARTS = {pra:['pts','reb','ast'], pa:['pts','ast'], pr:['pts','reb'], ra:['reb','ast']};
+const inc = (stat, k) => (PARTS[stat]||[stat]).reduce((a,s)=>a+((KIND[s]||{})[k]||0), 0);
+GX.series = (g, aid, stat) => { let c = 0; const pts = [[0, 0, 1]]; for(const e of g.ev){ if(e[2]!==aid) continue; const d = inc(stat, e[4]); if(d){ c += d; pts.push([e[0], c, e[1]]); } } return {pts, total:c}; };
+const bn = (s, i) => +String(s||'0-0').split('-')[i] || 0;
+GX.boxVal = (r, stat) => (PARTS[stat]||[stat]).reduce((a,s)=>a+(s==='pts'?+r.PTS:s==='reb'?+r.REB:s==='ast'?+r.AST:bn(r['3PT'],0)), 0) || 0;
+
+/* --- 4) navigazione a pila: Squadra → Giocatore → Partita → Matchup → Squadra --- */
+GX.go = ctx => {
+  if(sheetCtx && $('sheetBg').classList.contains('open')) GX.stack.push(sheetCtx);
+  sheetCtx = ctx; renderSheet(); $('sheetBg').classList.add('open'); document.body.style.overflow = 'hidden'; $('sheet').scrollTop = 0;
+};
+GX.back = () => { if(GX.stack.length){ sheetCtx = GX.stack.pop(); renderSheet(); $('sheet').scrollTop = 0; } else closeSheet(); };
+const _close = window.closeSheet; window.closeSheet = function(){ GX.stack.length = 0; clearTimeout(GX.timer); _close(); };
+const _open = window.openSheet; window.openSheet = function(name, stat, side){
+  const ctx = {p:DATA.find(x=>x.name===name), stat, side:state.overOnly ? 'over' : (side||state.side), sel:null, fopen:false};
+  if(sheetCtx && $('sheetBg').classList.contains('open')) GX.go(ctx); else _open(name, stat, side);
+};
+
+/* --- 5) pagina partita: Prop Progress Chart + riepilogo + boxscore --- */
+const GS = [['pts','Punti'],['reb','Rimb.'],['ast','Assist'],['fg3','3PM'],['pra','P+R+A'],['pa','P+A'],['pr','P+R'],['ra','R+A']];
+function bar(c, stat, g, row){
+  const L = c.p.lines && c.p.lines[stat], hasL = L!=null && !STATS[stat].bin;
+  const s = row ? GX.series(g, row.id, stat) : null, tot = s ? s.total : 0;
+  const end = Math.max(2880, g.ev.length ? g.ev[g.ev.length-1][0] : 0), W = 640, H = 270, pl = 34, pr = 10, pt = 16, pb = 30;
+  const mx = Math.max(3, Math.ceil(Math.max(hasL ? L*1.25 : 0, tot*1.15))), x = t => pl+(W-pl-pr)*t/end, y = v => pt+(H-pt-pb)*(1-v/mx);
+  const ok = hasL ? tot > L : null, colr = ok==null ? '#60a5fa' : ok ? '#22c55e' : '#ef4444';
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Progressione cumulativa" class="pcs">`;
+  [0,.5,1].forEach(f=>{ const v = Math.round(mx*f); svg += `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#26304a"/><text x="${pl-6}" y="${y(v)+4}" fill="#8b97b3" font-size="11" text-anchor="end">${v}</text>`; });
+  const pers = []; for(let p = 1; baseOf(p) < end; p++) pers.push(p);
+  pers.forEach(p=>{ const a = baseOf(p), b = Math.min(end, a+lenOf(p));
+    svg += `<line x1="${x(a)}" x2="${x(a)}" y1="${pt}" y2="${H-pb}" stroke="#2a3552" stroke-dasharray="2 4"/><text x="${(x(a)+x(b))/2}" y="${H-10}" fill="#8b97b3" font-size="11" text-anchor="middle">${perName(p)}</text>`; });
+  if(hasL) svg += `<line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" stroke="#ff7a1a" stroke-width="2" stroke-dasharray="6 5"/><rect x="${W-pr-86}" y="${y(L)-19}" width="84" height="17" rx="8" fill="#0b0f17" stroke="#ff7a1a"/><text x="${W-pr-44}" y="${y(L)-6}" fill="#ff7a1a" font-size="11" font-weight="700" text-anchor="middle">Linea ${fmt(L)}</text>`;
+  if(s){
+    const last = g.st==='post' ? end : (g.ev.length ? g.ev[g.ev.length-1][0] : 0);   // partita live: la linea si ferma all'ultimo evento noto
+    let d = `M${x(0)},${y(0)}`, pv = 0; for(const q of s.pts.slice(1)) { d += ` L${x(q[0])},${y(pv)} L${x(q[0])},${y(q[1])}`; pv = q[1]; }
+    d += ` L${x(last)},${y(pv)}`;
+    svg += `<path d="${d}" fill="none" stroke="${colr}" stroke-width="3" stroke-linejoin="round"/>`;
+    for(const q of s.pts.slice(1)) svg += `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="3.2" fill="${colr}"><title>${perName(q[2])} · ${Math.floor((baseOf(q[2])+lenOf(q[2])-q[0])/60)}:${String(Math.round((baseOf(q[2])+lenOf(q[2])-q[0])%60)).padStart(2,'0')} · totale ${q[1]}</title></circle>`;
+  }
+  return svg + '</svg>';
+}
+function boxTable(g, tid, aid){
+  const rows = g.box[tid] || [], tm = g.teams.find(t=>t.id===tid), pl = rows.filter(r=>!r.dnp), st = pl.filter(r=>r.st), bn_ = pl.filter(r=>!r.st), out = rows.filter(r=>r.dnp);
+  const tr = r => `<tr class="${r.id===aid?'me':''}"><td>${esc(r.name)} <span class="sub">${esc(r.pos)}</span></td><td>${esc(r.MIN)}</td><td><b>${esc(r.PTS)}</b></td><td>${esc(r.FG)}</td><td>${esc(r['3PT'])}</td><td>${esc(r.FT)}</td><td>${esc(r.REB)}</td><td>${esc(r.AST)}</td></tr>`;
+  const head = '<thead><tr><th>Giocatore</th><th>MIN</th><th>PTS</th><th>FG</th><th>3PT</th><th>FT</th><th>REB</th><th>AST</th></tr></thead>';
+  return `<h3 class="gxh">${esc(tm?tm.name:'Squadra')}</h3><div class="bxWrap"><table class="bxT">${head}<tbody>${st.map(tr).join('')}</tbody></table></div>
+    ${bn_.length?`<details${bn_.some(r=>r.id===aid)?' open':''}><summary class="gxsum">Panchina (${bn_.length})</summary><div class="bxWrap"><table class="bxT">${head}<tbody>${bn_.map(tr).join('')}</tbody></table></div></details>`:''}
+    ${out.length?`<p class="sub" style="margin-top:4px">Non entrati: ${out.map(r=>esc(r.name)).join(', ')}</p>`:''}`;
+}
+const shh = (c, sub) => `<div class="shh"><button class="rb" data-gx="back" aria-label="Indietro">←</button><div class="t"><b>${esc(c.p.name)}</b><small>${sub}</small></div><span></span></div>`;
+GX.gameSheet = function(c){
+  const g = GX.mem.get(c.eid);
+  if(!g){
+    if(!c.err && !GX.pend.has(c.eid)) GX.game(c.eid).then(()=>{ if(sheetCtx===c) renderSheet(); }, e=>{ c.err = e.message||String(e); if(sheetCtx===c) renderSheet(); });
+    return shh(c, c.err ? 'errore' : 'caricamento…') + (c.err ? `<div class="bxMeta err">⚠️ Partita non scaricabile da ESPN (${esc(c.err)}). I dati del grafico storico restano validi.<br><button class="btn" data-gx="retry">Riprova</button></div>` : '<div class="bxMeta">⏳ Carico play-by-play e boxscore da ESPN…</div>');
+  }
+  const row = GX.aid(g, c.p.name), stat = GS.some(s=>s[0]===c.stat) ? c.stat : 'pts', L = c.p.lines && c.p.lines[stat];
+  const live = g.st==='in', tms = [...g.teams].sort((a,b)=>a.home-b.home);   // trasferta, poi casa
+  const away = g.teams.find(t=>!t.home) || g.teams[0], home = g.teams.find(t=>t.home) || g.teams[1];
+  const when = new Date(g.date).toLocaleDateString('it-IT', {day:'numeric', month:'short', year:'2-digit'});
+  const status = live ? `<span class="tag dub">LIVE ${perName(g.per)} ${esc(g.clock)}</span>` : g.st==='pre' ? 'in programma' : esc(g.desc||'Finale');
+  const sum = row && !row.dnp ? [['PTS', row.PTS], ['REB', row.REB], ['AST', row.AST], ['3PM', bn(row['3PT'],0)], ['FGA', bn(row.FG,1)], ['3PA', bn(row['3PT'],1)], ['FTA', bn(row.FT,1)], ['MIN', row.MIN]] : null;
+  const s = row && g.ev.length ? GX.series(g, row.id, stat) : null, bv = row ? GX.boxVal(row, stat) : null;
+  const mism = s && !row.dnp && s.total!==bv;
+  const perT = s ? (() => { const out = []; for(let p = 1; p <= Math.max(g.per, 4); p++){ if(baseOf(p) > (g.ev.length?g.ev[g.ev.length-1][0]:0) && p>4) break; const pv = s.pts.filter(q=>q[2]<p).reduce((a,q)=>Math.max(a,q[1]), 0), cu = s.pts.filter(q=>q[2]<=p).reduce((a,q)=>Math.max(a,q[1]), 0); out.push(`<span class="pc"><small>${perName(p)}</small><b>+${cu-pv}</b><i>${cu}</i></span>`); } return out.join(''); })() : '';
+  if(live && !c.polled){ c.polled = true; clearTimeout(GX.timer); GX.timer = setTimeout(function tick(){ if(sheetCtx!==c) return; GX.game(c.eid, true).then(()=>{ if(sheetCtx===c){ renderSheet(); GX.timer = setTimeout(tick, 30000); } }, ()=>{ if(sheetCtx===c) GX.timer = setTimeout(tick, 60000); }); }, 30000); }
+  return `${shh(c, `${esc(c.tm)} ${c.home?'vs':'@'} ${esc(c.opp)} · ${when}`)}
+    <div class="bxMeta ${live?'':''}" style="margin-top:10px"><b>${esc(away.ab)} ${away.score} – ${home.score} ${esc(home.ab)}</b> · ${status}${live?' · si aggiorna ogni 30 s':''}</div>
+    <div class="pillbar">${GS.map(([k,l])=>`<button class="${k===stat?'on':''}" data-gx="gstat" data-s="${k}">${l}</button>`).join('')}</div>
+    ${!row ? `<div class="bxMeta err">⚠️ <b>${esc(c.p.name)}</b> non è stato riconosciuto in modo univoco nel boxscore ESPN di questa partita: non mostro la progressione per non attribuire eventi a un altro giocatore. Qui sotto trovi comunque il boxscore.</div>`
+      : row.dnp ? `<div class="bxMeta err">Il giocatore non è entrato in questa partita (DNP).</div>`
+      : !g.ev.length ? `<div class="bxMeta err">Timeline non disponibile per questa partita (nessun play-by-play): mostro solo il riepilogo finale.</div>` : ''}
+    ${s ? `<div class="gxTop"><div><small>${esc(GS.find(x=>x[0]===stat)[1])} finora</small><b style="color:${L!=null&&!STATS[stat].bin?(s.total>L?'var(--over)':'var(--under)'):'var(--text)'}">${s.total}</b></div>
+      ${L!=null&&!STATS[stat].bin?`<div><small>Linea</small><b>${fmt(L)}</b></div><div><small>Esito</small><b style="color:${s.total>L?'var(--over)':'var(--under)'}">${live?(s.total>L?'sopra':'sotto')+' per ora':(s.total>L?'Over':'Under')}</b></div>`:''}</div>
+      ${bar(c, stat, g, row)}<div class="gxPer">${perT}</div>
+      ${mism ? `<div class="bxMeta err">⚠️ Differenza tra play-by-play (${s.total}) e boxscore ESPN (${bv}) per ${esc(GS.find(x=>x[0]===stat)[1])}: il feed ESPN può omettere eventi. Il grafico segue il play-by-play, il totale ufficiale è quello del boxscore.</div>` : `<p class="sub">${live?'Dati in corso, non ancora definitivi. ':''}Totale del grafico uguale al boxscore ESPN${bv!=null?` (${bv})`:''}.</p>`}` : ''}
+    ${sum ? `<h3 class="gxh">Riepilogo</h3><div class="gxSum">${sum.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+    <h3 class="gxh">Boxscore</h3>${tms.map(t=>boxTable(g, t.id, row&&row.id)).join('')}
+    <p class="sub" style="margin:10px 0 4px">Fonte: ESPN (play-by-play e boxscore della partita ${esc(c.eid)}), letto il ${new Date(g.at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}. ${g.ev.length?'Progressione ricostruita dagli eventi: punti, rimbalzi, assist, triple.':''}</p>`;
+};
+GX.openGame = function(p, stat, eid){
+  const g = p.logs.find(x=>x.id===eid); if(!g) return;
+  GX.go({game:true, eid:String(eid), p, stat, tm:p.team, opp:g.opp, home:g.home, sel:null});
+};
+
+/* --- 6) gestione clic: barre storiche, frecce indietro, azioni data-gx --- */
+document.addEventListener('click', e=>{
+  const bar = e.target.closest('[data-gi]');
+  if(bar && sheetCtx && sheetCtx.p && !sheetCtx.game && !sheetCtx.team && !sheetCtx.matchup){ e.stopImmediatePropagation(); GX.openGame(sheetCtx.p, sheetCtx.stat, bar.dataset.gi); return; }
+  const back = e.target.closest('#sheet .rb[data-close]');
+  if(back && GX.stack.length){ e.stopImmediatePropagation(); GX.back(); return; }
+  const a = e.target.closest('[data-gx]'); if(!a || !sheetCtx) return;
+  e.stopImmediatePropagation();
+  const k = a.dataset.gx;
+  if(k==='back') GX.back();
+  else if(k==='gstat'){ sheetCtx.stat = a.dataset.s; const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; }
+  else if(k==='retry'){ sheetCtx.err = null; renderSheet(); }
+  else if(GX.act) GX.act(k, a);
+}, true);
 })();
 </script>
 </body>
