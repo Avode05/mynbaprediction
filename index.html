@@ -223,7 +223,7 @@
   .summary i{font-style:normal;font-size:11.5px;font-weight:700}
   .summary .big{font-size:25px}
   .summary .imp{color:var(--muted);font-size:11px;margin-top:2px}
-  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+  .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
   .kpi b{display:block;font-size:17px}
   .kpi small{color:var(--muted);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
@@ -347,15 +347,15 @@
   .pillbar button{flex:1 0 auto;padding:8px 13px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
   .pillbar button.on{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
   .prl{margin-top:10px;border-top:1px solid var(--line)}
-  .pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+  .pr{display:block;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+  .pr .top{display:flex;gap:12px;align-items:flex-start}.pr .kv{text-align:center;min-width:46px}.pr .kv small{display:block;font-size:10px;letter-spacing:.5px;color:var(--muted);font-weight:700}.pr .kv b{font-size:16px}
+  .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:10px}.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 2px;text-align:center}.tile small{display:block;font-size:9.5px;color:var(--muted);font-weight:700}.tile b{font-size:13px}
   .pr:hover{background:rgba(255,255,255,.025)}.pr:focus-visible{outline:2px solid var(--accent)}
   .pr .nm{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pr .nm .tp{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.3px;margin-left:4px}
   .pr .nm .star{color:var(--accent)}
   .pr .ln{font-size:14px;color:var(--muted);margin-top:3px}.pr .ln b{color:var(--text)}.pr .ln em{font-style:normal;font-size:11.5px;margin-left:6px;color:var(--blue)}
-  .pr .hr{text-align:center;min-width:54px}.pr .hr small{display:block;font-size:10px;letter-spacing:.5px;color:var(--muted);font-weight:700}.pr .hr b{font-size:19px}.pr .hr i{display:block;font-style:normal;font-size:10.5px;font-weight:700}
-  .mb{display:flex;align-items:flex-end;gap:3px;height:38px;width:84px}.mb i{flex:1;border-radius:1.5px;background:var(--over)}.mb i.ko{background:var(--under)}.mb i.na{background:var(--muted);opacity:.55}.mb.none{align-items:center;justify-content:center;color:var(--muted);font-size:11px;width:84px}
-  .pr .bk3{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted)}.pr .bk3 b{color:var(--text);font-variant-numeric:tabular-nums}.pr .bk3 b.best{color:var(--over)}.pr .bk3 .na{opacity:.6}
+  .pr .bk3{margin-top:8px;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted)}.pr .bk3 b{color:var(--text);font-variant-numeric:tabular-nums}.pr .bk3 b.best{color:var(--over)}.pr .bk3 .na{opacity:.6}
   .shh{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;text-align:center}.shh .t{min-width:0}.shh .t b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shh .t small{color:var(--muted);font-size:12.5px}
   .rb{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:18px;color:var(--text)}
   .stg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin-top:16px}.stg small{display:block;font-size:11px;letter-spacing:.4px;color:var(--muted);font-weight:700;text-transform:uppercase}.stg b{font-size:19px}
@@ -420,7 +420,8 @@
       <div class="pillbar pp" id="ppTabs" role="tablist" aria-label="Mercato"><button role="tab" data-bx="mk" data-m="pts" class="on">Punti</button><button role="tab" data-bx="mk" data-m="reb" class="">Rimbalzi</button><button role="tab" data-bx="mk" data-m="ast" class="">Assist</button><button role="tab" data-bx="mk" data-m="pra" class="">P+R+A</button><button role="tab" data-bx="mk" data-m="pa" class="">P+A</button><button role="tab" data-bx="mk" data-m="pr" class="">P+R</button><button role="tab" data-bx="mk" data-m="ra" class="">R+A</button></div>
       <div class="row">
         <input class="search" id="search" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off">
-                <select id="ppSort" class="pp" aria-label="Ordina"><option value="offers">Più offerte</option><option value="hit">Hit rate L10</option><option value="edge">Margine modello</option><option value="best">Quota migliore</option><option value="game">Orario partita</option><option value="name">Nome</option></select>
+                <select id="ppSort" class="pp" aria-label="Ordina"><option value="offers">Più bookmaker</option><option value="sea">Stagione</option><option value="h2h">Head to head</option><option value="dvp">Difesa vs ruolo</option><option value="l5">Ultime 5</option><option value="l10">Ultime 10</option><option value="l20">Ultime 20</option><option value="grade">Voto matchup</option><option value="edge">Margine modello</option><option value="proj">Proiezione</option><option value="best">Quota migliore</option><option value="game">Orario partita</option><option value="name">Nome</option></select>
+        <button class="btn pp" id="ppFiltBtn" aria-expanded="false">⚙️ Filtri <span class="dot hidden" id="ppFiltN"></span></button>
         <select id="sort" class="lg" aria-label="Ordina">
           <option value="match" selected>Ordina: Matchup</option>
           <option value="proj">Proiezione (probabilità)</option>
@@ -444,6 +445,11 @@
       </div>
       <div class="row"><label class="toggle lg"><input type="checkbox" id="overOnly" checked> Solo OVER (bookmaker italiani)</label>
         <label class="toggle"><input type="checkbox" id="realOnly"> Solo le linee che ho inserito</label></div>
+      <div class="panel hidden pp" id="ppFilt"><div class="row"><label class="toggle">Bookmaker <select id="ppBook"><option value="">Tutti</option><option value="eplay24">ePlay24</option><option value="lottomatica">Lottomatica</option><option value="williamhill_it">William Hill</option></select></label>
+        <label class="toggle">Ruolo <select id="ppPos"><option value="">Tutti</option><option value="G">Guardie</option><option value="F">Ali</option><option value="C">Centri</option></select></label></div>
+      <div class="row"><label class="toggle">L10 minimo <input type="number" id="ppMinL" min="0" max="100" step="10" value="0" style="width:64px"> %</label>
+        <label class="toggle">Quota da <input type="number" id="ppOMin" min="1" step="0.1" placeholder="1,01" style="width:70px"> a <input type="number" id="ppOMax" min="1" step="0.1" placeholder="∞" style="width:70px"></label>
+        <button class="btn" id="ppReset">Azzera</button></div></div>
       <div class="activeF hidden lg" id="activeF"></div>
       <div class="panel hidden lg" id="filterPanel"></div>
       <div class="panel hidden lg" id="onoffPanel"></div>
@@ -1562,6 +1568,8 @@ function renderSheet(){
       ${gameDetail(p, stat, L, side)}
     </div>
     <div class="kpis">
+      <div class="kpi"><b style="color:${col(rate(p.logs.filter(g=>g.season===CUR_SEASON),stat,L,side))}">${pct(rate(p.logs.filter(g=>g.season===CUR_SEASON),stat,L,side))}</b><small>Stag.</small></div>
+      <div class="kpi"><b style="color:${col(rate(p.logs.filter(g=>g.opp===p.opp),stat,L,side))}">${pct(rate(p.logs.filter(g=>g.opp===p.opp),stat,L,side))}</b><small>H2H</small></div>
       <div class="kpi"><b style="color:${col(a.l5)}">${pct(a.l5)}</b><small>L5</small></div>
       <div class="kpi"><b style="color:${col(a.l10)}">${pct(a.l10)}</b><small>L10</small></div>
       <div class="kpi"><b style="color:${col(a.l20)}">${pct(a.l20)}</b><small>L20</small></div>
@@ -1773,7 +1781,7 @@ const SLUG = {sixers:'PHI',hornets:'CHA',knicks:'NY',cavaliers:'CLE',kings_nba:'
   rockets:'HOU',jazz:'UTAH',wizards:'WSH',raptors:'TOR',pistons:'DET',thunder:'OKC',hawks:'ATL'};
 const STALE_H = 6, CK = 'mnp-bcache', EVERY = 5*60*1000;                // oltre 6 ore: "quote vecchie"; nuova acquisizione cercata ogni 5 minuti
 const Q = {st:'loading', err:'', acq:null, rows:[], cached:false, busy:false, checked:0};
-const PP = window.PP = {ents:[], byId:new Map(), byFk:new Map(), byPl:new Map(), stats:{}, dirty:true, sig:null, cardMax:40, mk:'pts'};
+const PP = window.PP = {ents:[], byId:new Map(), byFk:new Map(), byPl:new Map(), stats:{}, dirty:true, sig:null, cardMax:40, mk:'pts', f:{book:'', pos:'', minl:0, omin:0, omax:0}};
 let BF = []; try{ BF = JSON.parse(localStorage.getItem('mnp-bfavs')||'[]'); }catch(e){ BF = []; }
 const saveBF = () => { try{ localStorage.setItem('mnp-bfavs', JSON.stringify(BF)); }catch(e){} };
 const when = ms => new Date(ms).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
@@ -1955,33 +1963,47 @@ function projOf(L){ const e = L.e; if(!e.p || L.period!=='full') return null; co
 /* ---------- 5) vista a schede (Props) ---------- */
 function entRows(){
   ensure();
-  const q = state.q.trim().toLowerCase(), mk = PP.mk;
-  return PP.ents.filter(e=>(state.game===null || e.gi===state.game)
-    && (!q || e.name.toLowerCase().includes(q) || (e.team||'').toLowerCase().includes(q) || (e.team&&teamName(e.team).toLowerCase().includes(q)) || e.label.toLowerCase().includes(q))
-    && (!mk || e.byMk.has(mk)) && (!state.realOnly || e.lines.some(L=>L.leg && L.leg.kind==='manuale')));
+  const q = state.q.trim().toLowerCase(), mk = PP.mk, f = PP.f;
+  return PP.ents.filter(e=>{
+    if(state.game!==null && e.gi!==state.game) return false;
+    if(q && !(e.name.toLowerCase().includes(q) || (e.team||'').toLowerCase().includes(q) || (e.team&&teamName(e.team).toLowerCase().includes(q)) || e.label.toLowerCase().includes(q))) return false;
+    if(!e.byMk.has(mk)) return false;
+    if(state.realOnly && !e.lines.some(L=>L.leg && L.leg.kind==='manuale')) return false;
+    if(f.pos && !(e.p && e.p.pos===f.pos)) return false;
+    const L = refLine(e,mk);
+    if(f.book && !L.offers[f.book]) return false;
+    if(f.minl && (hitN(L,'l10').pct ?? -1) < f.minl) return false;
+    if((f.omin || f.omax) && (!L.nb || (f.omin && L.bestDec < f.omin) || (f.omax && L.bestDec > f.omax))) return false;
+    return true; });
 }
 const ABBR = {eplay24:'ePlay24', lottomatica:'Lottom.', williamhill_it:'W.Hill'};
-function bars(L){   // ultime 10 partite, dalla più vecchia alla più recente: verde = sopra la linea, rosso = sotto, grigio = nessun dato
-  const p = L.e.p; if(!p || L.period!=='full' || !p.logs.length) return '<span class="mb none">nessuno storico</span>';
-  const v = p.logs.slice(0,10).reverse().map(g=>g[L.mk]), mx = Math.max(L.line*1.15, ...v.filter(x=>x!=null), 1);
-  return `<span class="mb" role="img" aria-label="Ultime ${v.length} partite contro la linea ${fmt(L.line,1)}">${v.map(x=>x==null?'<i class="na" style="height:14%"></i>':`<i class="${passes(x,L.line,'over')?'':'ko'}" style="height:${Math.max(8,Math.round(x/mx*100))}%"></i>`).join('')}</span>`;
+const ord = n => n+'ª';
+function tiles(L){   // 2026 / H2H / DvP / L5 / L10 / L20, sempre Over sulla linea della riga
+  const p = L.e.p, mt = p && L.period==='full' ? matchup(p, L.mk, 'over') : null;
+  const t = (lab, h) => `<div class="tile"><small>${lab}</small><b style="color:${col(h.pct)}">${h.pct==null?'–':h.pct+'%'}</b></div>`;
+  return `<div class="tiles">${t('Stag.',hitN(L,'sea'))}${t('H2H',hitN(L,'h2h'))}<div class="tile"><small>DvP</small><b style="color:${mt?(mt.rankMost<=10?'var(--over)':mt.rankMost>=21?'var(--under)':'var(--text)'):'var(--muted)'}">${mt?ord(mt.rankMost):'–'}</b></div>${t('L5',hitN(L,'l5'))}${t('L10',hitN(L,'l10'))}${t('L20',hitN(L,'l20'))}</div>`;
 }
 function row(e){
-  const m = PP.mk, L = refLine(e,m), nl = (e.byMk.get(m)||[]).filter(x=>x.period==='full').length, h = hitN(L,'l10'), pj = projOf(L);
+  const m = PP.mk, L = refLine(e,m), nl = (e.byMk.get(m)||[]).filter(x=>x.period==='full').length, pj = projOf(L);
   const tag = e.ident==='verificata' || e.ident==='espn' ? '' : ' '+identTag(e);
+  const ed = pj && !pj.bin ? pj.proj-L.line : null;
   return `<article class="pr" data-bx="open" data-e="${esc(e.id)}" data-mk="${esc(m)}" tabindex="0" role="button" aria-label="Apri il dettaglio di ${esc(e.name)}">
-    <div style="min-width:0"><div class="nm">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}<span class="tp">${e.team?esc(e.team)+(e.p&&e.p.pos?', '+esc(e.p.pos):''):esc(e.label)}</span>${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div>
-      <div class="ln">${esc(mkLabel(m))} · Over <b>${lineTxt2(L)}</b>${nl>1?`<em>+${nl-1} linee</em>`:''}${e.start?' · '+itTime(e.start):''}</div></div>
-    <span class="hr"><small>HIT RATE</small><b style="color:${col(h.pct)}">${h.pct==null?'–':h.pct+'%'}</b>${pj&&!pj.bin?`<i style="color:${pj.proj>=L.line?'var(--over)':'var(--under)'}">${pj.proj>=L.line?'+':''}${fmt(pj.proj-L.line)}</i>`:''}</span>
-    ${bars(L)}
+    <div class="top"><div style="min-width:0;flex:1"><div class="nm">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}<span class="tp">${e.team?esc(e.team)+(e.p&&e.p.pos?', '+esc(e.p.pos):''):esc(e.label)}</span>${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div>
+      <div class="ln">Over <b>${lineTxt2(L)}</b> ${esc(mkLabel(m))}${nl>1?`<em>+${nl-1} linee</em>`:''}${e.start?' · '+itTime(e.start):''}</div></div>
+      <div class="kv"><small>QUOTA</small><b>${L.nb?fmt(L.bestDec,2):'–'}</b></div>
+      <div class="kv"><small>EDGE</small><b style="color:${ed==null?'var(--muted)':ed>=0?'var(--over)':'var(--under)'}">${ed==null?'–':(ed>=0?'+':'')+fmt(ed)}</b></div></div>
+    ${L.e.p ? tiles(L) : ''}
     <div class="bk3">${L.nb ? BK.map(b=>{ const o = L.offers[b]; return o ? `<span>${ABBR[b]} <b class="${o.some(x=>x.dec===L.bestDec)?'best':''}">${o.slice().sort((x,y)=>y.dec-x.dec).map(x=>fmt(x.dec,2)).join(' · ')}</b></span>` : `<span class="na">${ABBR[b]} —</span>`; }).join('')
-      : `<span>Nessuna quota PropLine · ${otherTxt(L)}</span>`}</div></article>`;
+      : `<span>Nessuna quota PropLine · ${otherTxt(L)}</span>`}${L.e.p ? '' : '<span class="na">nessuno storico collegato</span>'}</div></article>`;
 }
 PP.renderCards = function(){
   const rows = entRows(), s = $('ppSort').value;
-  const m = PP.mk, key = e => { const L = refLine(e,m); return s==='hit' ? hitN(L,'l10').pct ?? -1 : s==='edge' ? (projOf(L) ? projOf(L).proj-L.line : -99) : s==='best' ? L.bestDec : L.nb; };
+  const m = PP.mk, key = e => { const L = refLine(e,m), pj = projOf(L), mt = e.p && L.period==='full' ? matchup(e.p, m, 'over') : null;
+    return {sea:()=>hitN(L,'sea').pct ?? -1, h2h:()=>hitN(L,'h2h').pct ?? -1, l5:()=>hitN(L,'l5').pct ?? -1, l10:()=>hitN(L,'l10').pct ?? -1, l20:()=>hitN(L,'l20').pct ?? -1,
+      dvp:()=>mt ? -mt.rankMost : -99, grade:()=>mt ? mt.score : -1, edge:()=>pj&&!pj.bin ? pj.proj-L.line : -99, proj:()=>pj&&!pj.bin ? pj.proj : -1, best:()=>L.bestDec, offers:()=>L.nb*1000+e.n}[s](); };
   rows.sort((x,y)=> s==='name' ? x.name.localeCompare(y.name) : s==='game' ? ((x.start||0)-(y.start||0))||x.name.localeCompare(y.name) : (key(y)-key(x))||x.name.localeCompare(y.name));
   $('count').textContent = rows.length + ' giocatori';
+  { const n = Object.values(PP.f).filter(Boolean).length; $('ppFiltN').textContent = n; $('ppFiltN').classList.toggle('hidden', !n); }
   document.querySelectorAll('#ppTabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.m===PP.mk); b.setAttribute('aria-selected', b.dataset.m===PP.mk); });
   const el = $('list'), n = Math.min(PP.cardMax, rows.length);
   el.innerHTML = '<div class="ppMeta bxMeta" style="margin-bottom:10px"></div>' + (!rows.length ? `<div class="empty" style="margin-top:12px">Nessun giocatore con questi filtri.</div>`
@@ -2128,6 +2150,14 @@ document.addEventListener('click', e=>{
   if(a==='reload'){ if(Q.st!=='ready'){ Q.st = 'loading'; drawMeta(); } refresh(true); }
 }, true);
 document.addEventListener('change', e=>{ if(e.target.id==='ppSort'){ PP.cardMax = 40; PP.renderCards(); } });
+document.addEventListener('input', e=>{ const t = e.target, f = PP.f;
+  if(!/^pp(Book|Pos|MinL|OMin|OMax)$/.test(t.id)) return;
+  if(t.id==='ppBook') f.book = t.value; else if(t.id==='ppPos') f.pos = t.value; else if(t.id==='ppMinL') f.minl = +t.value || 0; else if(t.id==='ppOMin') f.omin = +t.value || 0; else f.omax = +t.value || 0;
+  PP.cardMax = 40; PP.renderCards(); });
+document.addEventListener('click', e=>{
+  if(e.target.closest('#ppFiltBtn')){ const p = $('ppFilt'); p.classList.toggle('hidden'); $('ppFiltBtn').setAttribute('aria-expanded', !p.classList.contains('hidden')); }
+  if(e.target.closest('#ppReset')){ PP.f = {book:'', pos:'', minl:0, omin:0, omax:0}; ['ppBook','ppPos'].forEach(i=>$(i).value=''); $('ppMinL').value = 0; $('ppOMin').value = ''; $('ppOMax').value = ''; PP.renderCards(); }
+});
 document.addEventListener('keydown', e=>{ if((e.key==='Enter' || e.key===' ') && e.target.matches && e.target.matches('[data-bx=open][tabindex]')){ e.preventDefault(); PP.open(e.target.dataset.e, e.target.dataset.mk); } });
 $('tab-board').addEventListener('input', e=>{
   const t = e.target, b = BOARD2, m = {bq:'q', bgame:'game', bplayer:'player', bstat:'stat', bbook:'book'};
