@@ -1,7 +1,18 @@
 {
  "giornata": "2026-12-21",
- "aggiornato": "2026-12-21T15:01:49.732Z",
+ "aggiornato": "2026-12-21T20:01:47.943Z",
  "picks": [
+  {
+   "name": "Karl-Anthony Towns",
+   "team": "NY",
+   "opp": "CLE",
+   "s": "ast",
+   "X": 3.5,
+   "odd": 1.83,
+   "pr": 0.572,
+   "iso": "2026-12-22T00:00Z",
+   "pct": 4
+  },
   {
    "name": "Cedric Coward",
    "team": "MEM",
@@ -14,24 +25,13 @@
    "pct": 4
   },
   {
-   "name": "Karl-Anthony Towns",
-   "team": "NY",
-   "opp": "CLE",
-   "s": "ast",
-   "X": 3.5,
-   "odd": 1.83,
-   "pr": 0.568,
-   "iso": "2026-12-22T00:00Z",
-   "pct": 4
-  },
-  {
-   "name": "James Harden",
-   "team": "CLE",
-   "opp": "NY",
+   "name": "Darius Acuff Jr.",
+   "team": "SAC",
+   "opp": "ORL",
    "s": "ast",
    "X": 6.5,
-   "odd": 1.89,
-   "pr": 0.53,
+   "odd": 1.94,
+   "pr": 0.525,
    "iso": "2026-12-22T00:00Z",
    "pct": 2
   }

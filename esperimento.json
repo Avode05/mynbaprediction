@@ -12,8 +12,24 @@
    "mercato": 51.9,
    "bookmaker": 3,
    "puntata": 7,
-   "registrata": "2026-12-21T15:01:49.732Z",
-   "dati": "2026-12-21T15:01:37.307Z",
+   "registrata": "2026-12-21T20:01:47.943Z",
+   "dati": "2026-12-21T20:01:35.936Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-21",
+   "giocatore": "Karl-Anthony Towns",
+   "squadra": "NY",
+   "avversario": "CLE",
+   "stat": "ast",
+   "linea": 3.5,
+   "quota": 1.83,
+   "prob": 57.2,
+   "mercato": 51.1,
+   "bookmaker": 6,
+   "puntata": 6,
+   "registrata": "2026-12-21T20:01:47.943Z",
+   "dati": "2026-12-21T20:01:35.936Z",
    "esito": "attesa"
   },
   {
@@ -521,8 +537,8 @@
   },
   "2026-12-21": {
    "primaPartita": "2026-12-22T00:00:00.000Z",
-   "registrata": "2026-12-21T15:01:49.732Z",
-   "giocate": 1
+   "registrata": "2026-12-21T20:01:47.943Z",
+   "giocate": 2
   }
  },
  "regole": {
@@ -553,11 +569,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-21T15:01:49.732Z",
+  "aggiornato": "2026-12-21T20:01:47.943Z",
   "decise": 23,
   "vinte": 11,
   "annullate": 1,
-  "inAttesa": 1,
+  "inAttesa": 2,
   "percVinte": 47.83,
   "intervallo": [
    27.41,
