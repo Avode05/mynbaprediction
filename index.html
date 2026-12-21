@@ -346,6 +346,7 @@
   .pcs{width:100%;display:block;margin-top:6px}.gxTop{display:flex;gap:22px;margin-top:10px}.gxTop small,.gxSum small,.pc small{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}.gxTop b{font-size:24px}
   .gxPer{display:flex;gap:8px;margin:4px 0 8px;flex-wrap:wrap}.pc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 11px;text-align:center}.pc b{font-size:15px;color:var(--over)}.pc i{display:block;font-style:normal;font-size:10.5px;color:var(--muted)}
   .gxSum{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.gxSum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center}.gxSum b{font-size:16px}
+  .court{width:100%;max-width:520px;display:block;margin:8px auto;border-radius:10px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:2px 0 8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   .gxh{margin:16px 0 6px;font-size:14px}.gxsum{cursor:pointer;font-size:12.5px;color:var(--muted);padding:6px 0}tr.me td{background:rgba(255,122,26,.14)}
   .lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
   .pillbar{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin-top:10px}
@@ -1574,6 +1575,7 @@ function renderSheet(){
         <div class="seg">${[5,10,20,82].map(k=>`<button class="${state.f.n===k?'on n':''}" data-fset="n:${k}" style="padding:4px 10px">${k===82?'Max':'L'+k}</button>`).join('')}</div></div>
       ${chartSVG(p, a.logs, stat, N, side, L)}
       ${gameDetail(p, stat, L, side)}
+      ${GX.shotHTML(sheetCtx, p)}
     </div>
     <div class="kpis">
       <div class="kpi"><b style="color:${col(rate(p.logs.filter(g=>g.season===CUR_SEASON),stat,L,side))}">${pct(rate(p.logs.filter(g=>g.season===CUR_SEASON),stat,L,side))}</b><small>Stag.</small></div>
@@ -2247,7 +2249,8 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && Date.
 /* ---------- ESPN per partita: play-by-play, boxscore, tiri (Prop Progress, Shot Chart, Matchup) ---------- */
 (function(){
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/';
-const GX = window.GX = {stack:[], mem:new Map(), pend:new Map(), CK:'mnp-gx', CAP:40};
+const GX = window.GX = {stack:[], mem:new Map(), pend:new Map(), CK:'mnp-gx2', CAP:40};
+try{ localStorage.removeItem('mnp-gx'); }catch(e){}   // formato precedente, senza tipo di tiro
 const BAD = -1e8;                      // ESPN usa -214748340 per "nessuna coordinata" (tiri liberi)
 const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
 const lenOf = p => p<=4 ? 720 : 300, baseOf = p => p<=4 ? (p-1)*720 : 2880+(p-5)*300;
@@ -2273,7 +2276,8 @@ function compact(j, eid){
     ends[per] = [p.awayScore, p.homeScore];
     if(p.shootingPlay && a){
       const c = p.coordinate || {}, ok = c.x > BAD && c.y > BAD, n = p.pointsAttempted, m = !!p.scoringPlay;
-      ev.push([t, per, a, tm, (m?'m':'x')+(n===1?'f':n), ok?c.x:null, ok?c.y:null]);
+      const tx = p.type.text, ty = /dunk/i.test(tx)?'D':/layup|finger roll/i.test(tx)?'L':/hook/i.test(tx)?'H':/tip/i.test(tx)?'T':'J';
+      ev.push([t, per, a, tm, (m?'m':'x')+(n===1?'f':n), ok?c.x:null, ok?c.y:null, ty]);
       if(m && n>=2 && p.participants[1] && p.participants[1].athlete) ev.push([t, per, p.participants[1].athlete.id, tm, 'a', null, null]);
     } else if(/Rebound/i.test(p.type.text) && a) ev.push([t, per, a, tm, 'r', null, null]);
   }
@@ -2404,6 +2408,137 @@ document.addEventListener('click', e=>{
   else if(k==='retry'){ sheetCtx.err = null; renderSheet(); }
   else if(GX.act) GX.act(k, a);
 }, true);
+})();
+</script>
+<script>
+/* ---------- Shot Chart: zone calcolate dalle coordinate ESPN (canestro in x=25, y=0; calibrato su 866 tiri reali) ---------- */
+(function(){
+const GX = window.GX, ESPN = GX.ESPN, J = GX.J;
+const ZN = {ra:'Area ristretta', paint:'Pitturato', mid:'Media distanza', cl:'Angolo sinistro', cr:'Angolo destro', atb:'Tripla (arco)'};
+const TYN = {J:'Tiri in sospensione', L:'Layup', D:'Schiacciate', H:'Ganci', T:'Tap-in'};
+const NSPLIT = {l5:5, l10:10, l20:20, sea:99, h2h:99}, DEFCAP = 10;
+const isShot = k => /^[mx][23]$/.test(k);
+const zoneOf = (x, y, t) => { const dx = x-25; if(t===3) return y<=9 ? (dx<0 ? 'cl' : 'cr') : 'atb'; if(Math.hypot(dx, y)<=4) return 'ra'; return (Math.abs(dx)<=8 && y<=13.75) ? 'paint' : 'mid'; };
+GX.zoneOf = zoneOf;
+
+/* calendario squadra (partite concluse) per la difesa avversaria */
+const sch = new Map();
+GX.sched = tid => { tid = String(tid); const c = sch.get(tid); if(c && Date.now()-c.at < 6e5) return c.p;
+  const p = J(ESPN+'teams/'+tid+'/schedule').then(j=>(j.events||[]).filter(e=>e.competitions[0].status.type.completed).map(e=>{ const cs = e.competitions[0].competitors, me = cs.find(c=>c.id===tid)||cs[0], ot = cs.find(c=>c!==me)||cs[1];
+    return {id:e.id, date:e.date, home:me.homeAway==='home', opp:ot.team.abbreviation, pf:+(me.score&&me.score.value), pa:+(ot.score&&ot.score.value), win:!!me.winner}; }).sort((a,b)=>a.date<b.date?-1:1));
+  sch.set(tid, {p, at:Date.now()}); p.catch(()=>sch.delete(tid)); return p; };
+
+const mineIds = (p, sp) => (sp==='sea' ? p.logs.filter(g=>g.season===CUR_SEASON) : sp==='h2h' ? p.logs.filter(g=>g.opp===p.opp) : p.logs.slice(0, NSPLIT[sp])).map(g=>g.id);
+const oppIds = (list, sp) => list.slice(-Math.min(NSPLIT[sp], DEFCAP)).map(x=>x.id);
+const needOpp = sc => sc.mode!=='player';
+const ready = (c, p) => { const sc = c.sc, ids = mineIds(p, sc.split); if(!ids.length) return true;
+  if(!ids.every(i=>GX.mem.has(i))) return false;
+  if(needOpp(sc)){ if(!sc.oppList) return false; return oppIds(sc.oppList, sc.split).every(i=>GX.mem.has(i)); } return true; };
+
+GX.loadShots = async function(c, p){
+  const sc = c.sc; if(sc.busy) return; sc.busy = true; sc.err = null; sc.auto = true; sc.prog = [0, 1];
+  const redraw = () => { if(sheetCtx===c){ const t = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = t; } };
+  try{
+    if(needOpp(sc) && !sc.oppList){ const tm = TEAMS[p.opp]; if(!tm) throw new Error('avversario sconosciuto'); sc.oppList = await GX.sched(tm.id); }
+    const ids = [...new Set([...mineIds(p, sc.split), ...(needOpp(sc) ? oppIds(sc.oppList, sc.split) : [])])].filter(i=>!GX.mem.has(i));
+    const r = await GX.many(ids, (n, t)=>{ sc.prog = [n, t]; redraw(); });
+    if(r.bad.length){ sc.err = `${r.bad.length} partite non scaricabili da ESPN: le escludo dal calcolo.`; sc.partial = true; }
+  }catch(e){ sc.err = 'Errore ESPN: '+(e.message||e); sc.partial = false; }
+  sc.busy = false; sc.prog = null; redraw();
+};
+
+function tally(shots, per){
+  const z = {}; Object.keys(ZN).forEach(k=>z[k] = [0, 0]); const ty = {}; Object.keys(TYN).forEach(k=>ty[k] = [0, 0]); let far = 0, noc = 0;
+  for(const e of shots){
+    if(per && (per===5 ? e[1]<5 : e[1]!==per)) continue;
+    if(e[6]==null){ noc++; continue; } if(e[6]>47){ far++; continue; }
+    const t = +e[4][1], k = zoneOf(e[5], e[6], t), m = e[4][0]==='m' ? 1 : 0;
+    z[k][1]++; z[k][0] += m; const q = ty[e[7]] || ty.J; q[1]++; q[0] += m;
+  }
+  const tot = Object.values(z).reduce((a, v)=>[a[0]+v[0], a[1]+v[1]], [0, 0]);
+  return {z, ty, tot, far, noc};
+}
+function collect(c, p){
+  const sc = c.sc, mine = [], ref = [], allowed = [], seen = new Set(), oppId = TEAMS[p.opp] && TEAMS[p.opp].id, per = sc.per;
+  const sel = e => isShot(e[4]);
+  let games = 0, aidMiss = 0;
+  for(const eid of mineIds(p, sc.split)){ const g = GX.mem.get(eid); if(!g) continue; games++; const row = GX.aid(g, p.name); if(!row) aidMiss++; seen.add(eid);
+    for(const e of g.ev) if(sel(e)){ ref.push(e); if(row && e[2]===row.id) mine.push(e); } }
+  let og = 0;
+  if(needOpp(sc) && sc.oppList) for(const eid of oppIds(sc.oppList, sc.split)){ const g = GX.mem.get(eid); if(!g) continue; og++;
+    for(const e of g.ev) if(sel(e)){ if(!seen.has(eid)) ref.push(e); if(e[3]!==oppId) allowed.push(e); } }
+  return {mine, ref, allowed, games, og, aidMiss, T:{mine:tally(mine, per), ref:tally(ref, per), allowed:tally(allowed, per)}};
+}
+
+/* --- campo SVG (1 unità = 1 piede; svgY = 33 - y) --- */
+const Y = y => 33-y;
+function court(zones, dots, lab){
+  const fill = k => zones[k] || 'rgba(148,163,184,.06)';
+  const arc = `M3 38.25 V ${Y(8.95)} A 23.75 23.75 0 0 1 47 ${Y(8.95)} V 38.25`;
+  let s = `<svg viewBox="0 0 50 38.25" class="court" role="img" aria-label="Campo da basket con le zone di tiro"><rect width="50" height="38.25" fill="${fill('atb')}"/>
+    <rect x="0" y="${Y(9)}" width="3" height="${38.25-Y(9)}" fill="${fill('cl')}"/><rect x="47" y="${Y(9)}" width="3" height="${38.25-Y(9)}" fill="${fill('cr')}"/>
+    <path d="${arc} Z" fill="${fill('mid')}"/><rect x="17" y="${Y(13.75)}" width="16" height="${38.25-Y(13.75)}" fill="${fill('paint')}"/><circle cx="25" cy="33" r="4" fill="${fill('ra')}"/>
+    <g fill="none" stroke="#cbd5e1" stroke-opacity=".45" stroke-width=".25"><rect width="50" height="38.25"/><rect x="17" y="${Y(13.75)}" width="16" height="${38.25-Y(13.75)}"/><circle cx="25" cy="${Y(13.75)}" r="6"/><circle cx="25" cy="33" r="4"/><path d="${arc}"/><line x1="22" x2="28" y1="${Y(-1.25)}" y2="${Y(-1.25)}"/></g><circle cx="25" cy="33" r=".75" fill="none" stroke="#ff7a1a" stroke-width=".3"/>`;
+  for(const d of dots) s += d[2] ? `<circle cx="${d[0]}" cy="${Y(d[1])}" r=".6" fill="#22c55e" fill-opacity=".85"/>` : `<path d="M${d[0]-.5} ${Y(d[1])-.5} l1 1 m0 -1 l-1 1" stroke="#ef4444" stroke-width=".28" stroke-opacity=".85" fill="none"/>`;
+  const pos = {ra:[25, 36.4], paint:[25, 22.8], mid:[25, 13.6], cl:[1.5, 30], cr:[48.5, 30], atb:[25, 5.2]};
+  for(const k of Object.keys(pos)) if(lab[k]!=null) s += `<text x="${pos[k][0]}" y="${pos[k][1]}" font-size="${k==='cl'||k==='cr'?1.7:2.6}" font-weight="700" text-anchor="middle" fill="#fff" stroke="#0b0f17" stroke-width=".45" paint-order="stroke">${lab[k]}</text>`;
+  return s + '</svg>';
+}
+const pctv = ([m, a]) => a ? m/a*100 : null, P = v => v==null ? '–' : Math.round(v)+'%';
+const COL = {g:'rgba(34,197,94,.34)', r:'rgba(239,68,68,.34)', n:'rgba(148,163,184,.16)'};
+const shade = (d, ok) => !ok ? 'rgba(148,163,184,.06)' : d >= 5 ? COL.g : d <= -5 ? COL.r : COL.n;
+
+GX.shotHTML = function(c, p){
+  const sc = c.sc || (c.sc = {mode:'player', split:'l10', per:0, auto:false});
+  const ids = mineIds(p, sc.split), pill = (k, arr, cur, lab) => `<div class="pillbar">${arr.map(([v, t])=>`<button class="${v===cur?'on':''}" data-gx="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  const head = `<h3 class="gxh">Shot Chart</h3>${pill('smode', [['player','Player'], ['edge','Edge'], ['defense','Defense']], sc.mode)}
+    ${pill('ssplit', [['sea','Stagione'], ['l5','L5'], ['l10','L10'], ['l20','L20'], ['h2h','H2H']], sc.split)}
+    <label class="sub">Periodo <select data-gxsel="per">${[[0,'Tutti'],[1,'Q1'],[2,'Q2'],[3,'Q3'],[4,'Q4'],[5,'OT']].map(([v,t])=>`<option value="${v}" ${+sc.per===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+  if(!ids.length) return head + `<div class="bxMeta">Nessuna partita nel filtro ${sc.split==='h2h'?'(nessun precedente contro '+esc(p.opp)+')':''}.</div>`;
+  if(!ready(c, p) && !sc.partial){
+    const need = ids.filter(i=>!GX.mem.has(i)).length + (needOpp(sc) ? (sc.oppList ? oppIds(sc.oppList, sc.split).filter(i=>!GX.mem.has(i)).length : DEFCAP) : 0);
+    if(sc.busy) return head + `<div class="bxMeta">⏳ Scarico le partite da ESPN: ${sc.prog?sc.prog[0]+'/'+sc.prog[1]:'…'}</div>`;
+    if(sc.auto && !sc.err){ setTimeout(()=>GX.loadShots(c, p), 0); return head + '<div class="bxMeta">⏳ Preparo il download…</div>'; }
+    return head + `<div class="bxMeta">${sc.err?`⚠️ ${esc(sc.err)}<br>`:''}Servono circa <b>${need}</b> partite da ESPN (~${(need*0.47).toFixed(1)} MB la prima volta, poi restano in cache sul telefono).<br><button class="btn" data-gx="sload">${sc.err?'Riprova':'Carica Shot Chart'}</button></div>`;
+  }
+  const D = collect(c, p);
+  if(!D.games) return head + `<div class="bxMeta">${sc.err?`⚠️ ${esc(sc.err)}<br>`:''}Nessuna partita disponibile.<br><button class="btn" data-gx="sload">Riprova</button></div>`;
+  const per = +sc.per, m = sc.mode, a = D.T.mine, f = D.T.allowed, r = D.T.ref;
+  const rows = Object.keys(ZN).map(k=>{
+    let cell, ref, diff, n;
+    if(m==='player'){ cell = a.z[k]; ref = pctv(r.z[k]); n = cell[1]; diff = pctv(cell)==null||ref==null ? null : pctv(cell)-ref; }
+    else if(m==='edge'){ cell = a.z[k]; ref = pctv(f.z[k]); n = Math.min(cell[1], f.z[k][1]); diff = pctv(cell)==null||ref==null ? null : pctv(cell)-ref; }
+    else { cell = f.z[k]; ref = pctv(r.z[k]); n = cell[1]; diff = pctv(cell)==null||ref==null ? null : pctv(cell)-ref; }
+    return {k, cell, ref, diff, ok:n>=3 && diff!=null};
+  });
+  const zones = {}, lab = {}; rows.forEach(x=>{ zones[x.k] = shade(x.diff, x.ok); lab[x.k] = m==='edge' ? (x.diff==null?'–':(x.diff>=0?'+':'')+Math.round(x.diff)) : P(pctv(x.cell)); });
+  const dots = m==='defense' ? [] : D.mine.filter(e=>(!per || (per===5?e[1]>=5:e[1]===per)) && e[6]!=null && e[6]<=32).map(e=>[e[5], e[6], e[4][0]==='m']);
+  const tm = m==='defense' ? f : a, who = m==='defense' ? `${esc(p.opp)} (tiri concessi)` : esc(p.name);
+  const tot = tm.tot, tyRows = Object.keys(TYN).filter(k=>tm.ty[k][1]).map(k=>`<tr><td>${TYN[k]}</td><td>${tm.ty[k][0]}/${tm.ty[k][1]}</td><td>${P(pctv(tm.ty[k]))}</td></tr>`).join('');
+  const refLab = m==='edge' ? `Difesa ${esc(p.opp)}` : 'Media campione';
+  const fewDef = (m!=='player') && (D.og < 3);
+  return head + `
+    <p class="sub" style="margin:6px 0 0">${who} · ${m==='defense'?D.og+' partite di '+esc(p.opp):D.games+' partite'+(m==='edge'?' + '+D.og+' di '+esc(p.opp):'')} · ${tot[1]} tiri · FG ${tot[1]?Math.round(tot[0]/tot[1]*100):'–'}% (${tot[0]}/${tot[1]})</p>
+    ${court(zones, dots, lab)}
+    <div class="legend"><span><i style="background:#22c55e"></i>${m==='defense'?'concede più della media':'sopra il riferimento'}</span><span><i style="background:#94a3b8"></i>in linea (±5 pt) o campione &lt;3 tiri</span><span><i style="background:#ef4444"></i>${m==='defense'?'concede meno della media':'sotto il riferimento'}</span></div>
+    <div class="bxWrap"><table class="bxT"><thead><tr><th>Zona</th><th>${m==='defense'?'Concessi':'Tiri'}</th><th>FG%</th><th>${refLab}</th><th>Diff.</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${ZN[x.k]}</td><td>${x.cell[0]}/${x.cell[1]}</td><td>${P(pctv(x.cell))}</td><td>${P(x.ref)}</td><td style="color:${x.ok?(x.diff>=5?'var(--over)':x.diff<=-5?'var(--under)':'var(--text)'):'var(--muted)'}">${x.diff==null?'–':(x.diff>=0?'+':'')+Math.round(x.diff)}</td></tr>`).join('')}</tbody></table></div>
+    ${tyRows?`<div class="bxWrap" style="margin-top:8px"><table class="bxT"><thead><tr><th>Tipo di tiro</th><th>Tiri</th><th>FG%</th></tr></thead><tbody>${tyRows}</tbody></table></div>`:''}
+    <p class="sub" style="margin-top:6px">Fonte: ESPN play-by-play (coordinate reali dei tiri dal campo; liberi esclusi). Zone calcolate dalle coordinate: ${D.mine.length} tiri del giocatore nel campione${a.far||f.far?`, ${a.far+f.far} tiri da oltre metà campo non disegnati e non contati`:''}${a.noc+f.noc?`, ${a.noc+f.noc} senza coordinate`:''}.
+    ${m==='edge'?` Edge = FG% del giocatore − FG% concesso da ${esc(p.opp)} nelle sue ultime ${D.og} partite concluse (massimo ${DEFCAP}).`:m==='defense'?` Difesa = FG% concesso da ${esc(p.opp)} nelle sue ultime ${D.og} partite concluse (massimo ${DEFCAP}) contro la media del campione.`:' Riferimento = media di tutti i tiri delle partite caricate.'}
+    ${fewDef?' <b>Campione difensivo molto piccolo.</b>':''} Non ho il rank 1–30 per zona: servirebbero i tiri di tutte le squadre.${D.aidMiss?` ${D.aidMiss} partite senza identificazione univoca del giocatore: escluse.`:''}</p>${sc.err?`<p class="sub" style="color:#ffd7a8">${esc(sc.err)}</p>`:''}`;
+};
+
+/* azioni e select del pannello */
+const _act = GX.act;
+GX.act = (k, a) => {
+  const c = sheetCtx; if(!c || !c.sc && k!=='sload') { if(_act) _act(k, a); return; }
+  const keep = () => { const t = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = t; };
+  if(k==='sload'){ GX.loadShots(c, c.p); keep(); }
+  else if(k==='smode'){ c.sc.mode = a.dataset.v; c.sc.err = null; c.sc.partial = false; keep(); }
+  else if(k==='ssplit'){ c.sc.split = a.dataset.v; c.sc.err = null; c.sc.partial = false; keep(); }
+  else if(_act) _act(k, a);
+};
+document.addEventListener('change', e=>{ const s = e.target.closest('[data-gxsel=per]'); if(s && sheetCtx && sheetCtx.sc){ sheetCtx.sc.per = +s.value; const t = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = t; } });
 })();
 </script>
 </body>
