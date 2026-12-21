@@ -351,6 +351,7 @@
   .mrow{display:grid;grid-template-columns:1fr 70px 34px;gap:8px;align-items:center;margin:9px 0}.ml b{display:block;font-size:13px}.mb{height:8px;background:var(--card2);border-radius:6px;overflow:hidden}.mb i{display:block;height:100%}.mr{font-size:14px;text-align:right}
   .inj{padding:7px 0;border-bottom:1px solid var(--line)}.inj b{font-size:13.5px}.tsel{max-width:44vw;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:12px}
   .gxh{margin:16px 0 6px;font-size:14px}.gxsum{cursor:pointer;font-size:12.5px;color:var(--muted);padding:6px 0}tr.me td{background:rgba(255,122,26,.14)}
+  .favn{margin-top:4px;color:#ffd7a8;line-height:1.45}
   .lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
   .pillbar{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin-top:10px}
   .pillbar::-webkit-scrollbar{display:none}
@@ -1557,7 +1558,7 @@ function renderSheet(){
     <div class="shh">
       <button class="rb" data-close aria-label="Chiudi">←</button>
       <div class="t"><b>${esc(p.name)}</b><small class="lk" data-bx="team" data-t="${esc(p.team)}">${esc(teamName(p.team))} ›</small></div>
-      <button class="rb favBtn ${isFav?'on':''}" data-fav aria-label="Preferito">${isFav?'★':'☆'}</button>
+      <span style="display:flex;gap:6px"><button class="rb favBtn ${PP.isWL(p.name)?'on':''}" data-bx="wl" data-n="${esc(p.name)}" aria-label="Segui il giocatore" title="Segui il giocatore">👁</button><button class="rb favBtn ${isFav?'on':''}" data-fav aria-label="Preferito" title="Salva questa prop">${isFav?'★':'☆'}</button></span>
     </div>
     <div class="pillbar">${Object.entries(STATS).filter(([k])=>p.lines[k]!==undefined).map(([k,s])=>`<button class="${k===stat?'on':''}" data-ss="${k}">${s.label}</button>`).join('')}</div>
     <div class="stg">
@@ -2240,21 +2241,41 @@ PP.open = function(id, mk){
 };
 
 /* ---------- 8) Preferiti: quote salvate (chiavi mnp-bfavs invariate) ---------- */
+const WK = 'mnp-wl';   // giocatori seguiti (nuova chiave: mnp-favs e mnp-bfavs restano invariate)
+const lsWL = () => { try{ const x = JSON.parse(localStorage.getItem(WK)||'[]'); return Array.isArray(x) ? x : []; }catch(e){ return []; } };
+const isWL = n => lsWL().some(w=>w.n===n);
+function toggleWL(n){ let w = lsWL(); if(w.some(x=>x.n===n)) w = w.filter(x=>x.n!==n); else { const e = PP.entOf(n); w.push({n, t:e&&e.team||'', pid:e&&e.pl?e.pl.key:null, at:Date.now()}); } try{ localStorage.setItem(WK, JSON.stringify(w)); }catch(e){} }
+PP.isWL = isWL;
+/* confronto tra l'offerta salvata e quella corrente: si segnala, non si cancella mai il preferito */
+function favNotes(f, L){
+  if(!f.snap || !f.snap.offers) return [];
+  if(Q.st!=='ready') return ['quote correnti non ancora caricate: mostro solo l\'ultima salvata'];
+  const out = [];
+  for(const bk of BK){ const was = f.snap.offers[bk]; if(!was || !was.length) continue; const wtxt = was.map(x=>fmt(x[1], 2)).join(' · '), now = L && L.offers[bk];
+    if(!now) out.push(BOOKS[bk] + ': non più disponibile (salvata a ' + wtxt + ')');
+    else { const ids = new Set(now.map(x=>x.id)), same = was.every(x=>ids.has(x[0])); out.push(BOOKS[bk] + ': ' + (same ? 'stessa offerta' : 'offerta aggiornata') + ', ora ' + now.map(x=>fmt(x.dec, 2)).join(' · ') + ' (salvata a ' + wtxt + ')'); } }
+  return out;
+}
 function drawFavs(){
   const box = document.getElementById('bkFavs'); if(!box) return;
-  if(!BF.length){ box.innerHTML = ''; return; }
+  const wl = lsWL(); if(!BF.length && !wl.length){ box.innerHTML = ''; return; }
   ensure();
-  box.innerHTML = `<h2>Quote salvate</h2><div class="box">${BF.map(f=>{
+  const wlH = wl.length ? '<h2>Giocatori seguiti</h2><div class="box">' + wl.map(w=>{ const e = PP.entOf(w.n);
+    return '<div class="bxFav"><div ' + (e ? 'data-bx="open" data-e="' + esc(e.id) + '" data-mk="" role="button" tabindex="0" style="cursor:pointer;flex:1"' : 'style="flex:1"') + '><b>' + esc(w.n) + '</b> <span class="sub">' + esc(w.t||'') + (e ? '' : ' · non nelle partite caricate') + '</span></div><button class="favBtn on" data-bx="wl" data-n="' + esc(w.n) + '" aria-label="Smetti di seguire ' + esc(w.n) + '">★</button></div>'; }).join('') + '</div>' : '';
+  const bfH = BF.length ? '<h2>Quote salvate</h2><div class="box">' + BF.map(f=>{
     const L = PP.byFk.get(f.k), e = L && L.e;
-    const q = L && L.nb ? BK.map(b=>`${BOOKS[b]} ${L.offers[b]?L.offers[b].map(x=>fmt(x.dec,2)).join(' · '):'—'}`).join(' · ') : (Q.st==='ready' ? 'nessuna quota nell\'ultima acquisizione' : 'quote non ancora caricate');
-    return `<div class="bxFav"><div ${e?`data-bx="open" data-e="${esc(e.id)}" data-mk="${esc(L.mk)}" role="button" tabindex="0" style="cursor:pointer;flex:1"`:'style="flex:1"'}><b>${esc(f.name)}</b> · ${esc(mkLabel(PL_MK[f.market]||f.market))} ${f.line+.5}+<div class="sub">${esc(e?e.label:(f.event||''))} · ${q}</div></div>
-      <button class="favBtn on" data-bx="unfav" data-k="${esc(f.k)}" aria-label="Rimuovi dai preferiti: ${esc(f.name)}">★</button></div>`; }).join('')}</div>`;
+    const q = L && L.nb ? BK.map(bk=>BOOKS[bk] + ' ' + (L.offers[bk] ? L.offers[bk].map(x=>fmt(x.dec, 2)).join(' · ') : '—')).join(' · ') : (Q.st==='ready' ? 'nessuna quota nell\'ultima acquisizione' : 'quote non ancora caricate');
+    const notes = favNotes(f, L);
+    return '<div class="bxFav"><div ' + (e ? 'data-bx="open" data-e="' + esc(e.id) + '" data-mk="' + esc(L.mk) + '" role="button" tabindex="0" style="cursor:pointer;flex:1"' : 'style="flex:1"') + '><b>' + esc(f.name) + '</b> · ' + esc(mkLabel(PL_MK[f.market]||f.market)) + ' ' + (f.line+.5) + '+<div class="sub">' + esc(e ? e.label : (f.event||'')) + ' · ' + q + '</div>'
+      + (notes.length ? '<div class="sub favn">' + notes.map(esc).join('<br>') + (f.snap ? '<br>Salvata il ' + new Date(f.snap.at).toLocaleString('it-IT', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '') + '</div>' : '') + '</div>'
+      + '<button class="favBtn on" data-bx="unfav" data-k="' + esc(f.k) + '" aria-label="Rimuovi dai preferiti: ' + esc(f.name) + '">★</button></div>'; }).join('') + '</div>' : '';
+  box.innerHTML = wlH + bfH;
 }
 PP.drawFavs = drawFavs;
 function toggleFav(L){
   if(L.fk){
     const i = BF.findIndex(f=>f.k===L.fk);
-    if(i>=0) BF.splice(i,1); else BF.push({k:L.fk, name:L.e.name, market:MK_PL[L.mk], line:L.line, event:L.e.pl.event});
+    if(i>=0) BF.splice(i,1); else BF.push({k:L.fk, name:L.e.name, market:MK_PL[L.mk], line:L.line, event:L.e.pl.event, pid:L.e.pl.key, snap:{at:Date.now(), offers:Object.fromEntries(BK.filter(bk=>L.offers[bk]).map(bk=>[bk, L.offers[bk].map(x=>[x.id, x.dec])]))}});
     saveBF();
   } else if(L.e.p){
     const k = L.e.p.name+'|'+L.mk; favs = favs.includes(k) ? favs.filter(x=>x!==k) : [...favs, k]; saveFavs();
@@ -2268,6 +2289,7 @@ document.addEventListener('click', e=>{
   if(a==='open'){ PP.open(b.dataset.e, b.dataset.mk); return; }
   if(a==='fav'){ e.stopPropagation(); ensure(); const en = PP.byId.get(b.dataset.e); const L = en && en.idx.get(b.dataset.lk); if(!L) return;
     toggleFav(L); const sc = sheetCtx ? $('sheet').scrollTop : 0; rerenderAll(); drawFavs(); if(sheetCtx) $('sheet').scrollTop = sc; return; }
+  if(a==='wl'){ e.stopPropagation(); toggleWL(b.dataset.n); if(sheetCtx && sheetCtx.p && !sheetCtx.game && !sheetCtx.matchup && !sheetCtx.team){ const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; } drawFavs(); return; }
   if(a==='unfav'){ BF = BF.filter(f=>f.k!==b.dataset.k); saveBF(); rerenderAll(); drawFavs(); return; }
   if(a==='team'){ e.stopPropagation(); PP.openTeam(b.dataset.t); return; }
   if(a==='tmk' || a==='tds' || a==='tmore'){ const T = PP.team; if(a==='tmk'){ T.mk = b.dataset.m; T.max = 20; } else if(a==='tds') T.ds = b.dataset.s; else T.max += 20; const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; drawMeta(); return; }
