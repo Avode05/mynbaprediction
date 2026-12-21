@@ -342,6 +342,25 @@
   .bxT td.ln{white-space:nowrap}.bxT td.na{color:var(--muted)}.bxT b.best{color:var(--over)}.bxT .sep{color:var(--muted)}.bxT .sr{position:absolute;left:-9999px}
   .bxFav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.bxFav:last-child{border-bottom:0}.bxFav .sub{color:var(--muted);font-size:12px}
   .sr{position:absolute;left:-9999px}
+  .pillbar{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin-top:10px}
+  .pillbar::-webkit-scrollbar{display:none}
+  .pillbar button{flex:1 0 auto;padding:8px 13px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .pillbar button.on{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+  .prl{margin-top:10px;border-top:1px solid var(--line)}
+  .pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+  .pr:hover{background:rgba(255,255,255,.025)}.pr:focus-visible{outline:2px solid var(--accent)}
+  .pr .nm{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pr .nm .tp{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.3px;margin-left:4px}
+  .pr .nm .star{color:var(--accent)}
+  .pr .ln{font-size:14px;color:var(--muted);margin-top:3px}.pr .ln b{color:var(--text)}.pr .ln em{font-style:normal;font-size:11.5px;margin-left:6px;color:var(--blue)}
+  .pr .hr{text-align:center;min-width:54px}.pr .hr small{display:block;font-size:10px;letter-spacing:.5px;color:var(--muted);font-weight:700}.pr .hr b{font-size:19px}.pr .hr i{display:block;font-style:normal;font-size:10.5px;font-weight:700}
+  .mb{display:flex;align-items:flex-end;gap:3px;height:38px;width:84px}.mb i{flex:1;border-radius:1.5px;background:var(--over)}.mb i.ko{background:var(--under)}.mb i.na{background:var(--muted);opacity:.55}.mb.none{align-items:center;justify-content:center;color:var(--muted);font-size:11px;width:84px}
+  .pr .bk3{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted)}.pr .bk3 b{color:var(--text);font-variant-numeric:tabular-nums}.pr .bk3 b.best{color:var(--over)}.pr .bk3 .na{opacity:.6}
+  .shh{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;text-align:center}.shh .t{min-width:0}.shh .t b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shh .t small{color:var(--muted);font-size:12.5px}
+  .rb{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:18px;color:var(--text)}
+  .stg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin-top:16px}.stg small{display:block;font-size:11px;letter-spacing:.4px;color:var(--muted);font-weight:700;text-transform:uppercase}.stg b{font-size:19px}
+  .stg .mt{grid-row:1/3;grid-column:3;display:grid;place-items:center;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px}
+  .kpis{border-radius:999px}
   #tab-props[data-v=players] .lg,#tab-props:not([data-v=players]) .pp{display:none}
   .ppc{cursor:pointer}.ppc:focus-visible{outline:2px solid var(--accent)}
   .ppm{display:grid;grid-template-columns:54px 46px repeat(3,minmax(0,1fr));gap:4px 6px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
@@ -398,10 +417,10 @@
     <h2>Player props</h2>
     <div class="controls">
       <div class="chips lg" id="statChips"></div>
+      <div class="pillbar pp" id="ppTabs" role="tablist" aria-label="Mercato"><button role="tab" data-bx="mk" data-m="pts" class="on">Punti</button><button role="tab" data-bx="mk" data-m="reb" class="">Rimbalzi</button><button role="tab" data-bx="mk" data-m="ast" class="">Assist</button><button role="tab" data-bx="mk" data-m="pra" class="">P+R+A</button><button role="tab" data-bx="mk" data-m="pa" class="">P+A</button><button role="tab" data-bx="mk" data-m="pr" class="">P+R</button><button role="tab" data-bx="mk" data-m="ra" class="">R+A</button></div>
       <div class="row">
         <input class="search" id="search" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off">
-        <select id="ppMk" class="pp" aria-label="Mercato"><option value="">Tutti i mercati</option><option value="pts">Punti</option><option value="reb">Rimbalzi</option><option value="ast">Assist</option><option value="pra">Punti+Rimb.+Assist</option><option value="pa">Punti+Assist</option><option value="pr">Punti+Rimb.</option><option value="ra">Rimb.+Assist</option></select>
-        <select id="ppSort" class="pp" aria-label="Ordina"><option value="offers">Più offerte</option><option value="best">Quota migliore</option><option value="game">Orario partita</option><option value="name">Nome</option></select>
+                <select id="ppSort" class="pp" aria-label="Ordina"><option value="offers">Più offerte</option><option value="hit">Hit rate L10</option><option value="edge">Margine modello</option><option value="best">Quota migliore</option><option value="game">Orario partita</option><option value="name">Nome</option></select>
         <select id="sort" class="lg" aria-label="Ordina">
           <option value="match" selected>Ordina: Matchup</option>
           <option value="proj">Proiezione (probabilità)</option>
@@ -1509,20 +1528,25 @@ function renderSheet(){
   const bin = STATS[stat].bin;
   const nf = activeFilters().length + Object.keys(state.onoff).length;
   $('sheet').innerHTML = `
-    <div class="sh">
-      <div class="av" style="background:${tc}33;border:2px solid ${tc}">${initials(p.name)}</div>
-      <div style="min-width:0"><div style="font-weight:800;font-size:18px">${esc(p.name)}</div>
-      <div style="color:var(--muted);font-size:13px">${esc(teamName(p.team))} · ${POS1[p.pos]||''} · ${p.home?'vs':'@'} ${p.opp} · ore ${p.time}${p.doubt?' · <span class="tag dub">IN DUBBIO</span>':''}</div></div>
-      <button class="favBtn ${isFav?'on':''}" data-fav aria-label="Preferito" style="margin-left:auto">${isFav?'★':'☆'}</button>
-      <button class="x" data-close aria-label="Chiudi" style="margin-left:0">✕</button>
+    <div class="shh">
+      <button class="rb" data-close aria-label="Chiudi">←</button>
+      <div class="t"><b>${esc(p.name)}</b><small>${esc(teamName(p.team))}</small></div>
+      <button class="rb favBtn ${isFav?'on':''}" data-fav aria-label="Preferito">${isFav?'★':'☆'}</button>
     </div>
-    <div class="chips" style="margin-top:14px">${Object.entries(STATS).filter(([k])=>p.lines[k]!==undefined).map(([k,s])=>`<button class="chip sm ${k===stat?'on':''}" data-ss="${k}">${s.label}</button>`).join('')}</div>
+    <div class="pillbar">${Object.entries(STATS).filter(([k])=>p.lines[k]!==undefined).map(([k,s])=>`<button class="${k===stat?'on':''}" data-ss="${k}">${s.label}</button>`).join('')}</div>
+    <div class="stg">
+      <div><small>Media L10</small><b>${a.a10==null?'–':fmt(a.a10)}</b></div>
+      <div><small>Linea</small><b>${lineTxt(p,stat)}</b></div>
+      <div class="mt">${a.m?`${gradeHTML(a.m.score)}<small>Matchup</small>`:'<small>Matchup –</small>'}</div>
+      <div><small>Hit rate</small><b style="color:${col(a.l10)}">${pct(a.l10)}</b></div>
+      <div><small>Avversario</small><b style="font-size:15px">${p.home?'vs':'@'} ${p.opp} · ${p.time}</b></div>
+    </div>
+    <div style="color:var(--muted);font-size:12px;margin-top:8px">${POS1[p.pos]||''} ${p.doubt?'· <span class="tag dub">IN DUBBIO</span>':''}</div>
     <div class="row" style="margin-top:10px">
       <div class="seg"><button class="o ${side==='over'?'on':''}" data-sd="over">${bin?'SÌ':'OVER'}${od('over')}</button>${state.overOnly?'':`<button class="u ${side==='under'?'on':''}" data-sd="under">${bin?'NO':'UNDER'}${od('under')}</button>`}</div>
       <span style="font-size:12px;color:var(--muted)">${lineTag(p,stat)} linea <b style="color:var(--text);font-size:15px">${lineTxt(p,stat)}</b></span>
     </div>
     ${summaryHTML(p, stat, side, a)}
-    ${PP.quotesHTML(PP.entOf(p.name))}
     <div class="row" style="margin-top:12px">
       <button class="btn ${sheetCtx.fopen||nf?'on':''}" data-fopen="sheet">⚙️ Filtri ${nf?`<span class="dot">${nf}</span>`:''}</button>
       <span style="font-size:12px;color:var(--muted)">${a.n} partite dopo i filtri</span>
@@ -1543,6 +1567,7 @@ function renderSheet(){
       <div class="kpi"><b style="color:${col(a.l20)}">${pct(a.l20)}</b><small>L20</small></div>
       <div class="kpi"><b style="color:${col(rate(a.logs,stat,L,side))}">${pct(rate(a.logs,stat,L,side))}</b><small>Tutte (${a.n})</small></div>
     </div>
+    ${PP.quotesHTML(PP.entOf(p.name))}
     ${projBox(p, stat, side, a)}
     ${matchupBox(p, stat, side)}
     ${similarBox(p, stat, side)}
@@ -1748,7 +1773,7 @@ const SLUG = {sixers:'PHI',hornets:'CHA',knicks:'NY',cavaliers:'CLE',kings_nba:'
   rockets:'HOU',jazz:'UTAH',wizards:'WSH',raptors:'TOR',pistons:'DET',thunder:'OKC',hawks:'ATL'};
 const STALE_H = 6, CK = 'mnp-bcache', EVERY = 5*60*1000;                // oltre 6 ore: "quote vecchie"; nuova acquisizione cercata ogni 5 minuti
 const Q = {st:'loading', err:'', acq:null, rows:[], cached:false, busy:false, checked:0};
-const PP = window.PP = {ents:[], byId:new Map(), byFk:new Map(), byPl:new Map(), stats:{}, dirty:true, sig:null, cardMax:40, mk:''};
+const PP = window.PP = {ents:[], byId:new Map(), byFk:new Map(), byPl:new Map(), stats:{}, dirty:true, sig:null, cardMax:40, mk:'pts'};
 let BF = []; try{ BF = JSON.parse(localStorage.getItem('mnp-bfavs')||'[]'); }catch(e){ BF = []; }
 const saveBF = () => { try{ localStorage.setItem('mnp-bfavs', JSON.stringify(BF)); }catch(e){} };
 const when = ms => new Date(ms).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
@@ -1935,33 +1960,32 @@ function entRows(){
     && (!q || e.name.toLowerCase().includes(q) || (e.team||'').toLowerCase().includes(q) || (e.team&&teamName(e.team).toLowerCase().includes(q)) || e.label.toLowerCase().includes(q))
     && (!mk || e.byMk.has(mk)) && (!state.realOnly || e.lines.some(L=>L.leg && L.leg.kind==='manuale')));
 }
-function card(e){
-  const mks = PP.mk ? [PP.mk] : ORDER.filter(m=>{ const r = refLine(e,m); return r && (r.nb || (r.leg && r.leg.kind!=='stima')); });
-  const show = mks.length ? mks : ORDER.filter(m=>e.byMk.has(m)).slice(0,3);
-  const tc = e.team ? teamColor(e.team) : '#8b97b3', pill = e.p && e.p.doubt ? ' <span class="tag dub">IN DUBBIO</span>' : '';
-  const rows = show.map(m=>{ const L = refLine(e,m); if(!L) return '';
-    const nl = (e.byMk.get(m)||[]).filter(x=>x.period==='full').length, h = hit10(L);
-    return `<div class="ppm"><span class="mk">${esc(STATS[m].short)}${h.pct==null?'':`<small style="color:${col(h.pct)}">L10 ${h.pct}%</small>`}</span><span class="rl"><b>${lineTxt2(L)}</b>${nl>1?`<small>+${nl-1} linee</small>`:''}</span>${L.nb ? BK.map(b=>{ const o = L.offers[b];
-        return o ? `<span class="q ${o.some(x=>x.dec===L.bestDec)?'best':''}">${o.slice().sort((x,y)=>y.dec-x.dec).map(x=>fmt(x.dec,2)).join(' · ')}</span>` : '<span class="q na" title="Nessuna quota">—</span>'; }).join('')
-      : `<span class="q3">${otherTxt(L)}</span>`}</div>`; }).join('');
-  return `<article class="prop ppc" data-bx="open" data-e="${esc(e.id)}" tabindex="0" role="button" aria-label="Apri il dettaglio di ${esc(e.name)}">
-    <div class="ph"><div class="av" style="background:${tc}33;border:2px solid ${tc}">${initials(e.name)}</div>
-      <div class="pn"><div class="n">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}${pill}</div>
-        <div class="m">${e.team?`${e.team} ${e.home?'vs':'@'} ${e.opp}`:esc(e.label)}${e.p&&POS1[e.p.pos]?' · '+POS1[e.p.pos]:''}${e.start?' · ore '+itTime(e.start):''}</div></div>
-      <div class="lineBox"><div class="s">${e.n?'OFFERTE':'LINEE'}</div><div class="l">${e.n || e.lines.filter(L=>L.period==='full').length}</div></div></div>
-    <div class="ppm hd"><span>Mercato</span><span>Linea</span>${BK.map(b=>`<span>${esc(BOOKS[b].replace('William Hill','W.Hill').replace('Lottomatica','Lottom.'))}</span>`).join('')}</div>
-    ${rows || '<div class="sub" style="padding:6px 0">Nessuna linea per il mercato scelto.</div>'}
-    <div class="foot"><span>${identTag(e)} ${e.n?`<span class="tag book">PROPLINE ${Q.acq?esc(hhmm(Q.acq.fetched_at*1000)):''}</span>`:'<span class="tag est">NESSUNA QUOTA PROPLINE</span>'}</span>
-      <span>${e.nb?`${e.nb} linee con quote`:''}</span></div></article>`;
+const ABBR = {eplay24:'ePlay24', lottomatica:'Lottom.', williamhill_it:'W.Hill'};
+function bars(L){   // ultime 10 partite, dalla più vecchia alla più recente: verde = sopra la linea, rosso = sotto, grigio = nessun dato
+  const p = L.e.p; if(!p || L.period!=='full' || !p.logs.length) return '<span class="mb none">nessuno storico</span>';
+  const v = p.logs.slice(0,10).reverse().map(g=>g[L.mk]), mx = Math.max(L.line*1.15, ...v.filter(x=>x!=null), 1);
+  return `<span class="mb" role="img" aria-label="Ultime ${v.length} partite contro la linea ${fmt(L.line,1)}">${v.map(x=>x==null?'<i class="na" style="height:14%"></i>':`<i class="${passes(x,L.line,'over')?'':'ko'}" style="height:${Math.max(8,Math.round(x/mx*100))}%"></i>`).join('')}</span>`;
+}
+function row(e){
+  const m = PP.mk, L = refLine(e,m), nl = (e.byMk.get(m)||[]).filter(x=>x.period==='full').length, h = hitN(L,'l10'), pj = projOf(L);
+  const tag = e.ident==='verificata' || e.ident==='espn' ? '' : ' '+identTag(e);
+  return `<article class="pr" data-bx="open" data-e="${esc(e.id)}" data-mk="${esc(m)}" tabindex="0" role="button" aria-label="Apri il dettaglio di ${esc(e.name)}">
+    <div style="min-width:0"><div class="nm">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}<span class="tp">${e.team?esc(e.team)+(e.p&&e.p.pos?', '+esc(e.p.pos):''):esc(e.label)}</span>${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div>
+      <div class="ln">${esc(mkLabel(m))} · Over <b>${lineTxt2(L)}</b>${nl>1?`<em>+${nl-1} linee</em>`:''}${e.start?' · '+itTime(e.start):''}</div></div>
+    <span class="hr"><small>HIT RATE</small><b style="color:${col(h.pct)}">${h.pct==null?'–':h.pct+'%'}</b>${pj&&!pj.bin?`<i style="color:${pj.proj>=L.line?'var(--over)':'var(--under)'}">${pj.proj>=L.line?'+':''}${fmt(pj.proj-L.line)}</i>`:''}</span>
+    ${bars(L)}
+    <div class="bk3">${L.nb ? BK.map(b=>{ const o = L.offers[b]; return o ? `<span>${ABBR[b]} <b class="${o.some(x=>x.dec===L.bestDec)?'best':''}">${o.slice().sort((x,y)=>y.dec-x.dec).map(x=>fmt(x.dec,2)).join(' · ')}</b></span>` : `<span class="na">${ABBR[b]} —</span>`; }).join('')
+      : `<span>Nessuna quota PropLine · ${otherTxt(L)}</span>`}</div></article>`;
 }
 PP.renderCards = function(){
   const rows = entRows(), s = $('ppSort').value;
-  rows.sort((x,y)=> s==='name' ? x.name.localeCompare(y.name) : s==='game' ? ((x.start||0)-(y.start||0))||x.name.localeCompare(y.name)
-    : s==='best' ? y.bestDec-x.bestDec||x.name.localeCompare(y.name) : (y.n-x.n)||x.name.localeCompare(y.name));
+  const m = PP.mk, key = e => { const L = refLine(e,m); return s==='hit' ? hitN(L,'l10').pct ?? -1 : s==='edge' ? (projOf(L) ? projOf(L).proj-L.line : -99) : s==='best' ? L.bestDec : L.nb; };
+  rows.sort((x,y)=> s==='name' ? x.name.localeCompare(y.name) : s==='game' ? ((x.start||0)-(y.start||0))||x.name.localeCompare(y.name) : (key(y)-key(x))||x.name.localeCompare(y.name));
   $('count').textContent = rows.length + ' giocatori';
+  document.querySelectorAll('#ppTabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.m===PP.mk); b.setAttribute('aria-selected', b.dataset.m===PP.mk); });
   const el = $('list'), n = Math.min(PP.cardMax, rows.length);
   el.innerHTML = '<div class="ppMeta bxMeta" style="margin-bottom:10px"></div>' + (!rows.length ? `<div class="empty" style="margin-top:12px">Nessun giocatore con questi filtri.</div>`
-    : `<div class="list">${rows.slice(0,n).map(card).join('')}</div>${rows.length>n?`<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="cmore">Mostra altri ${Math.min(40,rows.length-n)} (${n} di ${rows.length})</button>`:''}`);
+    : `<div class="prl">${rows.slice(0,n).map(row).join('')}</div>${rows.length>n?`<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="cmore">Mostra altri ${Math.min(40,rows.length-n)} (${n} di ${rows.length})</button>`:''}`);
   drawMeta();
 };
 
@@ -2024,7 +2048,7 @@ PP.renderBoard = function(){
     if(ma!==mc) return ma ? 1 : -1;   // valori mancanti (nessuna quota, nessuno storico) sempre in fondo, in entrambi i versi
     return ((typeof a==='string' ? a.localeCompare(c) : a-c) * b.dir) || x.e.name.localeCompare(y.e.name) || x.line-y.line; });
   const sev = BK.reduce((o,k)=>(o[k]=rows.reduce((s,L)=>s+(L.offers[k]?L.offers[k].length:0),0),o),{});
-  $('bcount').textContent = `${rows.length} linee · ${Object.values(sev).reduce((a,c)=>a+c,0)} offerte`;
+  $('bcount').textContent = b.book ? `${rows.length} linee · ${sev[b.book]} offerte ${BOOKS[b.book]}` : `${rows.length} linee · ${Object.values(sev).reduce((a,c)=>a+c,0)} offerte`;   // con un bookmaker scelto si contano solo le sue offerte
   const th = (l,k) => `<th data-bth="${k}" class="${k===b.sort?'sorted':''}">${l}${k===b.sort?(b.dir<0?' ↓':' ↑'):''}</th>`;
   const head = `<div class="ppMeta bxMeta" style="margin-bottom:10px"></div>`;
   if(!rows.length){ $('boardList').innerHTML = head + '<div class="empty" style="margin-top:12px">Nessuna linea con questi filtri.</div>'; drawMeta(); return; }
@@ -2059,9 +2083,7 @@ PP.quotesHTML = function(e){
     <p class="sub" style="margin-top:8px">Fonti e date:<br>${src.join('<br>')}</p></section>`;
 };
 PP.entSheet = function(e){   // giocatore senza statistiche storiche collegate: stessa intestazione, stesse quote
-  return `<div class="sh"><div class="av" style="background:#8b97b333;border:2px solid #8b97b3">${initials(e.name)}</div>
-    <div style="min-width:0"><div style="font-weight:800;font-size:18px">${esc(e.name)}</div><div style="color:var(--muted);font-size:13px">${esc(e.label)}${e.start?' · ore '+itTime(e.start):''}</div></div>
-    <button class="x" data-close aria-label="Chiudi" style="margin-left:auto">✕</button></div>${PP.quotesHTML(e)}
+  return `<div class="shh"><button class="rb" data-close aria-label="Chiudi">←</button><div class="t"><b>${esc(e.name)}</b><small>${esc(e.label)}${e.start?' · ore '+itTime(e.start):''}</small></div><span></span></div>${PP.quotesHTML(e)}
     <p style="color:var(--muted);font-size:11.5px;margin-top:14px">Quote dei bookmaker via PropLine, a scopo informativo. 18+</p>`;
 };
 PP.open = function(id, mk){
@@ -2100,11 +2122,12 @@ document.addEventListener('click', e=>{
   if(a==='fav'){ e.stopPropagation(); ensure(); const en = PP.byId.get(b.dataset.e); const L = en && en.idx.get(b.dataset.lk); if(!L) return;
     toggleFav(L); const sc = sheetCtx ? $('sheet').scrollTop : 0; rerenderAll(); drawFavs(); if(sheetCtx) $('sheet').scrollTop = sc; return; }
   if(a==='unfav'){ BF = BF.filter(f=>f.k!==b.dataset.k); saveBF(); rerenderAll(); drawFavs(); return; }
+  if(a==='mk'){ PP.mk = b.dataset.m; PP.cardMax = 40; PP.renderCards(); return; }
   if(a==='cmore'){ PP.cardMax += 40; PP.renderCards(); return; }
   if(a==='bmore'){ const from = BOARD2.limit; BOARD2.limit += +b.dataset.n || 150; const tb = document.querySelector('#boardList tbody'); if(tb) tb.insertAdjacentHTML('beforeend', PP.bRows.slice(from, BOARD2.limit).map(boardRow).join('')); moreBtns(); return; }
   if(a==='reload'){ if(Q.st!=='ready'){ Q.st = 'loading'; drawMeta(); } refresh(true); }
 }, true);
-document.addEventListener('change', e=>{ if(e.target.id==='ppSort' || e.target.id==='ppMk'){ PP.mk = $('ppMk').value; PP.cardMax = 40; PP.renderCards(); } });
+document.addEventListener('change', e=>{ if(e.target.id==='ppSort'){ PP.cardMax = 40; PP.renderCards(); } });
 document.addEventListener('keydown', e=>{ if((e.key==='Enter' || e.key===' ') && e.target.matches && e.target.matches('[data-bx=open][tabindex]')){ e.preventDefault(); PP.open(e.target.dataset.e, e.target.dataset.mk); } });
 $('tab-board').addEventListener('input', e=>{
   const t = e.target, b = BOARD2, m = {bq:'q', bgame:'game', bplayer:'player', bstat:'stat', bbook:'book'};
