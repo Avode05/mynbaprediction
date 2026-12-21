@@ -1,5 +1,28 @@
 {
  "giornata": "2026-12-21",
- "aggiornato": "2026-12-21T08:31:44.215Z",
- "picks": []
+ "aggiornato": "2026-12-21T09:02:36.823Z",
+ "picks": [
+  {
+   "name": "Karl-Anthony Towns",
+   "team": "NY",
+   "opp": "CLE",
+   "s": "ast",
+   "X": 3.5,
+   "odd": 1.82,
+   "pr": 0.574,
+   "iso": "2026-12-22T00:00Z",
+   "pct": 4
+  },
+  {
+   "name": "Cedric Coward",
+   "team": "MEM",
+   "opp": "NO",
+   "s": "reb",
+   "X": 7.5,
+   "odd": 1.8,
+   "pr": 0.575,
+   "iso": "2026-12-22T01:00Z",
+   "pct": 4
+  }
+ ]
 }

@@ -1,6 +1,38 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-21",
+   "giocatore": "Cedric Coward",
+   "squadra": "MEM",
+   "avversario": "NO",
+   "stat": "reb",
+   "linea": 7.5,
+   "quota": 1.8,
+   "prob": 57.5,
+   "mercato": 51.9,
+   "bookmaker": 3,
+   "puntata": 7,
+   "registrata": "2026-12-21T09:02:36.823Z",
+   "dati": "2026-12-21T09:01:59.692Z",
+   "esito": "attesa"
+  },
+  {
+   "giornata": "2026-12-21",
+   "giocatore": "Karl-Anthony Towns",
+   "squadra": "NY",
+   "avversario": "CLE",
+   "stat": "ast",
+   "linea": 3.5,
+   "quota": 1.82,
+   "prob": 57.4,
+   "mercato": 51.5,
+   "bookmaker": 5,
+   "puntata": 7,
+   "registrata": "2026-12-21T09:02:36.823Z",
+   "dati": "2026-12-21T09:01:59.692Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-20",
    "giocatore": "Day'Ron Sharpe",
    "squadra": "BKN",
@@ -505,8 +537,8 @@
   },
   "2026-12-21": {
    "primaPartita": "2026-12-22T00:00:00.000Z",
-   "registrata": "2026-12-21T08:31:44.215Z",
-   "giocate": 0
+   "registrata": "2026-12-21T09:02:36.823Z",
+   "giocate": 2
   }
  },
  "regole": {
@@ -537,11 +569,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-21T08:31:44.215Z",
+  "aggiornato": "2026-12-21T09:02:36.823Z",
   "decise": 23,
   "vinte": 11,
   "annullate": 1,
-  "inAttesa": 0,
+  "inAttesa": 2,
   "percVinte": 47.83,
   "intervallo": [
    27.41,
