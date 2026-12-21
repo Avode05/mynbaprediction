@@ -67,6 +67,7 @@
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .search{flex:1;min-width:140px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);outline:none}
   .search:focus{border-color:var(--accent)}
+  @media(max-width:560px){.row>.search{flex:1 1 100%}}   /* telefono: il campo ha la sua riga, il placeholder non si tronca */
   select{padding:10px;border-radius:10px;background:var(--card);color:var(--text);border:1px solid var(--line);max-width:100%}
   select:focus-visible,.search:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
@@ -349,7 +350,8 @@
   .court{width:100%;max-width:520px;display:block;margin:8px auto;border-radius:10px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:2px 0 8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   .mhead{display:flex;gap:12px;align-items:center;margin:12px 0}.tbadge{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.25);color:#fff;font-weight:800;font-size:13px;cursor:pointer;flex:none}.mname{font-size:19px;font-weight:800}
   .mrow{display:grid;grid-template-columns:1fr 70px 34px;gap:8px;align-items:center;margin:9px 0}.ml b{display:block;font-size:13px}.mb{height:8px;background:var(--card2);border-radius:6px;overflow:hidden}.mb i{display:block;height:100%}.mr{font-size:14px;text-align:right}
-  .inj{padding:7px 0;border-bottom:1px solid var(--line)}.inj b{font-size:13.5px}.tsel{max-width:44vw;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:12px}
+  .inj{padding:7px 0;border-bottom:1px solid var(--line)}.inj b{font-size:13.5px}.tlogo{vertical-align:middle;object-fit:contain}.tgrid{margin:8px 0}.tgrid summary{cursor:pointer;font-size:12px;color:var(--muted)}.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:8px}.tgb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:10.5px;cursor:pointer;min-height:44px}.tgb.on{border-color:var(--accent);color:var(--accent)}
+  .tsel{max-width:44vw;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:12px}
   .gxh{margin:16px 0 6px;font-size:14px}.gxsum{cursor:pointer;font-size:12.5px;color:var(--muted);padding:6px 0}tr.me td{background:rgba(255,122,26,.14)}
   .favn{margin-top:4px;color:#ffd7a8;line-height:1.45}
   .lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
@@ -450,7 +452,7 @@
       <div class="chips lg" id="statChips"></div>
       <div class="pillbar pp" id="ppTabs" role="tablist" aria-label="Mercato"><button role="tab" data-bx="mk" data-m="pts" class="on">Punti</button><button role="tab" data-bx="mk" data-m="reb" class="">Rimbalzi</button><button role="tab" data-bx="mk" data-m="ast" class="">Assist</button><button role="tab" data-bx="mk" data-m="pra" class="">P+R+A</button><button role="tab" data-bx="mk" data-m="pa" class="">P+A</button><button role="tab" data-bx="mk" data-m="pr" class="">P+R</button><button role="tab" data-bx="mk" data-m="ra" class="">R+A</button><button role="tab" data-bx="mk" data-m="fg3" class="">Triple</button><button role="tab" data-bx="mk" data-m="stl" class="">Recuperi</button><button role="tab" data-bx="mk" data-m="blk" class="">Stoppate</button><button role="tab" data-bx="mk" data-m="stocks" class="">S+B</button><button role="tab" data-bx="mk" data-m="dd" class="">Doppia doppia</button><button role="tab" data-bx="mk" data-m="td" class="">Tripla doppia</button></div>
       <div class="row">
-        <input class="search" id="search" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off">
+        <input class="search" id="search" type="search" placeholder="Cerca giocatori o squadre…" autocomplete="off" enterkeyhint="search">
                 <select id="ppSort" class="pp" aria-label="Ordina"><option value="offers">Più bookmaker</option><option value="sea">Stagione</option><option value="h2h">Head to head</option><option value="dvp">Difesa vs ruolo</option><option value="l5">Ultime 5</option><option value="l10">Ultime 10</option><option value="l20">Ultime 20</option><option value="grade">Voto matchup</option><option value="edge">Margine modello</option><option value="proj">Proiezione</option><option value="best">Quota migliore</option><option value="game">Orario partita</option><option value="name">Nome</option></select>
         <button class="btn pp" id="ppFiltBtn" aria-expanded="false">⚙️ Filtri <span class="dot hidden" id="ppFiltN"></span></button>
         <select id="sort" class="lg" aria-label="Ordina">
@@ -499,7 +501,7 @@
     <p class="secHint">Tutte le props <span class="dlOf">della prossima giornata</span> in una tabella: hit rate sulle ultime 5, 10 e 20 partite, stagione e scontri diretti, senza filtri, proiezione stimata (produzione per minuto × minuti attesi × difesa) e voto del matchup. Tocca una riga per l'analisi completa. Over/Under segue la scheda Props.</p>
     <div class="controls">
       <div class="row">
-        <input class="search" id="bq" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off">
+        <input class="search" id="bq" type="search" placeholder="Cerca giocatori o squadre…" autocomplete="off" enterkeyhint="search">
         <select id="bgame" aria-label="Partita"></select>
         <select id="bplayer" aria-label="Giocatore"></select>
         <select id="bstat" aria-label="Mercato"></select>
@@ -1025,7 +1027,7 @@ function renderList(){
   const rows = visibleRows();
   rows.sort((x,y)=> ((y.a[state.sort]??-1)-(x.a[state.sort]??-1)) || (y.a.conf-x.a.conf));
   $('count').textContent = rows.length + ' props';
-  let msg = 'Nessun giocatore trovato.';
+  let msg = 'Nessun risultato corrispondente ai filtri selezionati.';
   if(state.realOnly && !DATA.some(p=>!isEst(p,state.stat))) msg = `Non hai ancora inserito linee per "${STATS[state.stat].label}".`;
   else if(activeFilters().length || Object.keys(state.onoff).length) msg = 'Nessuna partita rispetta tutti i filtri.<br>Prova a toglierne qualcuno.';
   if(!rows.length) $('list').innerHTML = `<div class="empty" style="margin-top:12px">${msg}</div>`;
@@ -1610,11 +1612,26 @@ function summaryHTML(p, stat, side, a){
   return `<div class="summary"><div><small>Hit rate (${N>=82?'Max':N} partite)</small><b class="big" style="color:${col(a.hn)}">${pct(a.hn)} <span style="font-size:13px;color:var(--muted)">(${a.hits}/${N})</span></b>
     ${imp!==null?`<div class="imp">Le quote implicano ${fmt(side==='over'?imp:100-imp)}% ${side==='over'?'Over':'Under'}</div>`:''}</div>${cells}</div>`;
 }
+/* Aggiorna il foglio sostituendo solo i nodi cambiati. Un rendering in background (avanzamento Shot Chart, risposte ESPN) rifaceva tutto il foglio
+   decine di volte: il pulsante premuto spariva tra pressione e rilascio e il clic andava perso. Con i nodi invariati lasciati al loro posto il clic arriva. */
+function putSheet(html){
+  const t = document.createElement('template'); t.innerHTML = html;
+  const sync = (a, b) => {
+    const A = [...a.childNodes], B = [...b.childNodes];
+    B.forEach((y, i) => { const x = A[i];
+      if(!x) a.appendChild(y);
+      else if(x.isEqualNode(y)) return;
+      else if(x.nodeType===1 && y.nodeType===1 && !/^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName) && x.cloneNode(false).isEqualNode(y.cloneNode(false))) sync(x, y);
+      else a.replaceChild(y, x); });
+    for(let i = A.length-1; i >= B.length; i--) a.removeChild(A[i]);
+  };
+  sync($('sheet'), t.content);
+}
 function renderSheet(){
-  if(sheetCtx.game){ $('sheet').innerHTML = GX.gameSheet(sheetCtx); return; }
-  if(sheetCtx.matchup){ $('sheet').innerHTML = GX.matchupSheet(sheetCtx); return; }
-  if(sheetCtx.team){ $('sheet').innerHTML = PP.teamSheet(sheetCtx.team); return; }
-  if(sheetCtx.ent){ const en = PP.byId.get(sheetCtx.ent); if(!en) return closeSheet(); $('sheet').innerHTML = PP.entSheet(en); return; }
+  if(sheetCtx.game){ putSheet(GX.gameSheet(sheetCtx)); return; }
+  if(sheetCtx.matchup){ putSheet(GX.matchupSheet(sheetCtx)); return; }
+  if(sheetCtx.team){ putSheet(PP.teamSheet(sheetCtx.team)); return; }
+  if(sheetCtx.ent){ const en = PP.byId.get(sheetCtx.ent); if(!en) return closeSheet(); putSheet(PP.entSheet(en)); return; }
   const {p: p0, stat, side} = sheetCtx, tc = teamColor(p0.team), W = wideCols();
   const adj = sheetCtx.adj!=null && !STATS[stat].bin ? sheetCtx.adj : null, L0 = p0.lines[stat], L = adj ?? L0;
   const p = adj==null ? p0 : Object.assign(Object.create(p0), {lines:{...p0.lines, [stat]:adj}});   // soglia di analisi: ricalcola hit rate e grafico, non tocca la quota del bookmaker
@@ -1702,7 +1719,7 @@ function renderSheet(){
       <td class="v" style="color:${passes(g[stat],L,side)?'var(--over)':'var(--under)'}">${STATS[stat].bin?(g[stat]?'Sì':'No'):fv(g[stat])}</td></tr>`).join('')}</tbody></table>
     <p style="color:var(--muted);font-size:11.5px;margin-top:14px">Analisi statistica, non un consiglio di scommessa. 18+</p>`;
   const asd = $('sheet').querySelector('.shAside'), asTop = asd ? asd.scrollTop : 0;   // il pannello filtri non deve tornare in cima a ogni clic
-  $('sheet').innerHTML = W ? `<div class="shGrid ${sheetCtx.fhide?'noaside':''}"><div class="shMain">${html}</div>${sheetCtx.fhide?'':`<aside class="shAside" aria-label="Filtri"><h3 class="gxh" style="margin-top:0">Filtri</h3>${filtersHTML(p0)}${TEAMS[p.team] && TEAMS[p.team].played ? `<div class="fsec"><h4>Compagni · CON / SENZA</h4><div class="mates">${mateChips(p.team, p.name)}</div><p class="hint">1 tocco = con · 2 = senza · 3 = rimuovi. OUT = fuori dall'ultimo elenco infortuni ESPN. Il dato CON/SENZA viene dal boxscore (ha giocato / non ha giocato).</p></div>` : ''}</aside>`}</div>` : html;
+  putSheet(W ? `<div class="shGrid ${sheetCtx.fhide?'noaside':''}"><div class="shMain">${html}</div>${sheetCtx.fhide?'':`<aside class="shAside" aria-label="Filtri"><h3 class="gxh" style="margin-top:0">Filtri</h3>${filtersHTML(p0)}${TEAMS[p.team] && TEAMS[p.team].played ? `<div class="fsec"><h4>Compagni · CON / SENZA</h4><div class="mates">${mateChips(p.team, p.name)}</div><p class="hint">1 tocco = con · 2 = senza · 3 = rimuovi. OUT = fuori dall'ultimo elenco infortuni ESPN. Il dato CON/SENZA viene dal boxscore (ha giocato / non ha giocato).</p></div>` : ''}</aside>`}</div>` : html);
   { const a2 = $('sheet').querySelector('.shAside'); if(a2) a2.scrollTop = asTop; }
 }
 function ovOptions(p, stat){
@@ -1862,14 +1879,19 @@ loadData().then(real=>{
     const usD = dl(firstTip-5*36e5,{timeZone:'UTC'}), usS = usD.replace(/(\w{3})\w*$/,'$1');
     DL = {of:`della giornata NBA del ${usS}`, on:`nella giornata NBA del ${usS}`, On:`Nella giornata NBA del ${usS}`};
     const lastLog = Math.max(0,...DATA.flatMap(p=>p.logs.map(g=>+g.date)));
+    const cnt = {api:0, est:0, man:0};   // conteggio reale delle linee presenti, per provenienza; le linee 1° quarto dei bookmaker hanno la loro riga (bl)
+    for(const p of DATA) for(const s of Object.keys(p.lines)){ if(p.man && p.man[s]) cnt.man++; else if(p.est && p.est[s]) cnt.est++; else if(!(STATS[s] && STATS[s].q1)) cnt.api++; }
     const when = t => new Date(t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
     b.className = old ? 'demo' : 'demo live';
     b.innerHTML = (old ? '⚠️ <b>Dati storici non aggiornati</b>' : '✅ <b>Dati reali</b>') + ` · aggiornati ${when(upd)} (${ageH<1?'meno di 1 ora':ageH<48?fmt(ageH,1)+' ore':Math.round(ageH/24)+' giorni'} fa)<br>`+
       `📅 Partite NBA del ${usD} (in Italia dalle ${itTime(firstTip)} del ${dl(firstTip,{timeZone:'Europe/Rome'})}) · statistiche: box score ESPN fino al ${dl(lastLog)}<br>`+
       (old ? '<b>Probabilità, proiezioni e linee non sono state ricalcolate</b>: non sono previsioni aggiornate.'
-        : (nReal ? `📊 ${nReal} linee reali dei bookmaker (The Odds API); le altre sono stime del modello.` : '✏️ Le linee sono stime del modello: tocca un giocatore per inserire quella del tuo bookmaker.')
+        : (cnt.api ? `📊 Linee del modello: <b>${fmt(cnt.api,0)}</b> reali dei bookmaker (The Odds API, lette con i dati del ${when(upd)}) · <b>${fmt(cnt.est,0)}</b> stime del modello${cnt.man?` · ${cnt.man} tue linee`:''}.` : `✏️ Le linee sono stime del modello (${fmt(cnt.est,0)})${cnt.man?` e ${cnt.man} tue linee`:''}: tocca un giocatore per inserire quella del tuo bookmaker.`)
+          + (nReal && nReal!==cnt.api ? ` <span class="sub">(il file dichiara ${nReal} linee reali: conto quelle presenti, ${cnt.api})</span>` : '')
           + (bl ? ` 1° quarto: ${esc(bl.book)}, letto il ${when(Date.parse(bl.at))}.` : '')
+          + '<span id="bnPl"></span>'
           + (started ? '<br>⚠️ Alcune partite sono già iniziate: probabilità e linee sono pre-partita.' : ''));
+    if(window.PP) PP.drawBn();
   } else {
     DL = {of:'dei dati di esempio', on:'nei dati di esempio', On:'Nei dati di esempio'};
     b.className = 'demo';
@@ -1902,7 +1924,17 @@ const ORDER = ['pts','reb','ast','pra','pa','pr','ra'];                 // i set
 const SLUG = {sixers:'PHI',hornets:'CHA',knicks:'NY',cavaliers:'CLE',kings_nba:'SAC',kings:'SAC',magic:'ORL',trail_blazers:'POR',nets:'BKN',bulls:'CHI',heat:'MIA',suns_nba:'PHX',suns:'PHX',
   timberwolves:'MIN',grizzlies:'MEM',pelicans:'NO',bucks:'MIL',spurs:'SA',pacers:'IND',lakers:'LAL',nuggets:'DEN',clippers:'LAC',celtics:'BOS',warriors:'GS',mavericks:'DAL',
   rockets:'HOU',jazz:'UTAH',wizards:'WSH',raptors:'TOR',pistons:'DET',thunder:'OKC',hawks:'ATL'};
-const STALE_H = 6, CK = 'mnp-bcache', EVERY = 5*60*1000;                // oltre 6 ore: "quote vecchie"; nuova acquisizione cercata ogni 5 minuti
+/* errori tecnici -> frasi comprensibili; il dettaglio tecnico va solo in console (niente token, chiavi o header: qui non ci sono mai) */
+window.humanErr = (e, what) => {
+  try{ console.warn('[MyNbaPrediction]', what||'', e && e.message || e, e && e.status||''); }catch(_){}
+  const m = String(e && e.message || e || ''), s = e && e.status || +((/HTTP (\d{3})/.exec(m)||[])[1]) || 0;
+  if((e && e.name==='AbortError') || /timeout|non risponde|timed out/i.test(m)) return 'La richiesta sta impiegando troppo tempo. Riprova.';
+  if(s===502 || s===503 || s===504 || s===429) return 'Servizio temporaneamente non disponibile. Riprova.';
+  if(s>=400) return 'Il servizio ha risposto con un errore. Riprova tra poco.';
+  if(/Failed to fetch|NetworkError|Load failed|network|fetch/i.test(m) || (typeof navigator!=='undefined' && navigator.onLine===false)) return 'Impossibile raggiungere il servizio. Controlla la connessione.';
+  return 'Si è verificato un problema imprevisto. Riprova.';
+};
+const STALE_H = 6, CK = 'mnp-bcache', EVERY = 5*60*1000;               // oltre 6 ore: "quote vecchie"; nuova acquisizione cercata ogni 5 minuti
 const Q = {st:'loading', err:'', acq:null, rows:[], cached:false, busy:false, checked:0};
 const PP = window.PP = {ents:[], byId:new Map(), byFk:new Map(), byPl:new Map(), stats:{}, dirty:true, sig:null, cardMax:40, mk:'pts', f:{book:'', pos:'', minl:0, omin:0, omax:0, split:'l10', lmin:0, lmax:0, dvp:'', team:''}};
 const DEFF = {book:'', pos:'', minl:0, omin:0, omax:0, split:'l10', lmin:0, lmax:0, dvp:'', team:''};
@@ -1961,7 +1993,7 @@ async function refresh(force){
     }
     Q.cached = false; Q.err = '';
   }catch(e){
-    Q.err = e && e.partial ? 'Lettura incompleta.' : e && e.status ? `Il backend ha risposto con errore ${e.status}.` : 'Backend non raggiungibile.';
+    Q.err = e && e.partial ? 'Lettura incompleta: riprova tra poco.' : window.humanErr(e, 'quote PropLine (Worker)');
     if(Q.rows.length) Q.cached = true; else Q.st = 'error';   // con dati già in mano si continuano a mostrare, dichiarando che non sono aggiornati
   }finally{
     Q.busy = false; Q.checked = Date.now();
@@ -2001,9 +2033,14 @@ function build(){
     let e = byPl.get(pk);
     if(!e){
       const ev = evi(r.event), nm = r.player_name || r.player;
-      const c = ev.gi>=0 ? (byGame.get(ev.gi)||[]).filter(x=>norm(x.name)===norm(nm)) : [];
+      const inGame = ev.gi>=0 ? (byGame.get(ev.gi)||[]) : [];
+      let c = inGame.filter(x=>norm(x.name)===norm(nm)), ext = false;
+      /* nessun nome identico: si accetta solo lo stesso nome+cognome con un nome intermedio in più da una parte ("Brook Lopez" / "Brook Robert Lopez"),
+         se nella stessa partita c'è un solo candidato e nessun omonimo; qualunque altra somiglianza resta "non verificata" */
+      if(!c.length){ const b = norm(nm).split(' ');
+        c = inGame.filter(x=>{ const a = norm(x.name).split(' '); return a.length>=2 && b.length>a.length && a[0]===b[0] && a[a.length-1]===b[b.length-1]; }); ext = c.length>0; }
       let ident = 'non_associata';
-      if(c.length===1 && !claimed.has(c[0].id)){ e = c[0]; claimed.add(e.id); e.ident = 'verificata'; }
+      if(c.length===1 && !claimed.has(c[0].id)){ e = c[0]; claimed.add(e.id); e.ident = 'verificata'; e.idExt = ext; }
       else {
         if(c.length) ident = 'ambigua';
         e = mkEnt({id:'P:'+pk, name:nm, team:null, opp:null, home:null, gi:ev.gi>=0?ev.gi:null, start:ev.start, A:ev.A||ev.an, H:ev.H||ev.hn, ident});
@@ -2035,7 +2072,7 @@ PP.refLine = (e, m) => refLine(e, m); PP.hitN = (L, k) => hitN(L, k);   // espos
 PP.entOf = name => { ensure(); return PP.ents.find(e=>e.p && e.p.name===name) || null; };
 
 /* ---------- 3) stato e avvisi (uguali in Schede, Bacheca e dettaglio) ---------- */
-const identTag = e => e.ident==='verificata' ? '<span class="tag book" title="Stesso nome, nella stessa partita: quote PropLine e statistiche storiche collegate">IDENTITÀ VERIFICATA</span>'
+const identTag = e => e.ident==='verificata' ? `<span class="tag book" title="${e.idExt ? 'Stesso nome e cognome (PropLine riporta un secondo nome in più), stessa partita, nessun omonimo: quote PropLine e statistiche storiche collegate' : 'Stesso nome, nella stessa partita: quote PropLine e statistiche storiche collegate'}">IDENTITÀ VERIFICATA</span>`
   : e.ident==='ambigua' ? '<span class="tag dub" title="Più giocatori storici con lo stesso nome nella partita: dati tenuti separati">IDENTITÀ AMBIGUA</span>'
   : e.ident==='non_associata' ? '<span class="tag dub" title="Nessun giocatore storico con lo stesso nome nella partita: solo quote PropLine, senza statistiche">IDENTITÀ NON VERIFICATA</span>' : '';
 function metaHtml(){
@@ -2056,7 +2093,17 @@ function metaHtml(){
     ${ageH>STALE_H?`<br>⚠️ <b>Quote vecchie</b>: lette più di ${STALE_H} ore fa, possono essere cambiate o ritirate.`:''}
     ${started?`<br>⚠️ ${started} partite su ${evs.length} sono già iniziate: le loro quote prematch non valgono più.`:''}`};
 }
-function drawMeta(){ const x = metaHtml(); document.querySelectorAll('.ppMeta').forEach(m=>{ m.className = 'ppMeta '+x.cls; m.innerHTML = x.html; }); }
+/* riga PropLine del banner in alto: solo ciò che è verificato nell'ultima acquisizione, mai mescolato con The Odds API */
+function bnHtml(){
+  const a = Q.acq; if(Q.st==='loading') return '<br>📈 Quote PropLine: caricamento…';
+  if(Q.st==='error') return '<br>📈 Quote PropLine: non disponibili in questo momento.';
+  if(Q.st==='empty' || !a) return '<br>📈 Quote PropLine: nessuna acquisizione disponibile.';
+  ensure(); const st = PP.stats || {}, ageH = (Date.now()/1000 - a.fetched_at)/3600;
+  return `<br>📈 Quote PropLine (ePlay24, Lottomatica, William Hill): <b>${st.quoteLines||0}</b> linee e <b>${st.offers||0}</b> offerte, acquisite il ${esc(when(a.fetched_at*1000))} (Roma)${ageH>STALE_H?' · <b>vecchie</b>':''}${Q.cached&&Q.err?' · ultima copia salvata':''}. Fonte distinta da The Odds API.`;
+}
+function drawBn(){ const el = document.getElementById('bnPl'); if(el) el.innerHTML = bnHtml(); }
+PP.drawBn = drawBn;
+function drawMeta(){ const x = metaHtml(); document.querySelectorAll('.ppMeta').forEach(m=>{ m.className = 'ppMeta '+x.cls; m.innerHTML = x.html; }); drawBn(); }
 
 /* ---------- 4) pezzi di interfaccia condivisi ---------- */
 const isFavL = L => L.fk ? BF.some(f=>f.k===L.fk) : !!(L.e.p && L.period==='full' && favs.includes(L.e.p.name+'|'+L.mk));
@@ -2148,7 +2195,7 @@ function emptyWhy(){
   if(g!==null){ const sv = state.game; state.game = null; const n = entRows().length; state.game = sv;
     if(n) return `Nessun giocatore con questi filtri <b>nella partita selezionata</b>.<br>In tutte le partite ce ne sono <b>${n}</b>.<br><button class="btn" style="margin-top:10px" data-bx="allgames">Cerca in tutte le partite</button>`; }
   if(q && PP.ents.some(e=>e.name.toLowerCase().includes(q.toLowerCase()))) return `Nessun risultato per “${esc(q)}” nel mercato <b>${esc(mkLabel(PP.mk))}</b> con i filtri attivi: prova un altro mercato o azzera i filtri.`;
-  return 'Nessun giocatore con questi filtri.';
+  return 'Nessun risultato corrispondente ai filtri selezionati.';
 }
 PP.renderCards = function(){
   const rows = entRows(), s = $('ppSort').value;
@@ -2283,7 +2330,10 @@ PP.quotesHTML = function(e){
     <p class="sub" style="margin-top:8px">Fonti e date:<br>${src.join('<br>')}</p></section>`;
 };
 PP.entSheet = function(e){   // giocatore senza statistiche storiche collegate: stessa intestazione, stesse quote
-  return `<div class="shh"><button class="rb" data-close aria-label="Chiudi">←</button><div class="t"><b>${esc(e.name)}</b><small>${esc(e.label)}${e.start?' · ore '+itTime(e.start):''}</small></div><span></span></div>${PP.quotesHTML(e)}
+  const tm = [e.A, e.H].filter(t=>typeof TEAMS!=='undefined' && TEAMS[t]);
+  const nav = `<div class="ppMeta bxMsg" style="margin:8px 0"><b>${e.ident==='ambigua'?'Identità ambigua':'Identità non verificata'}</b>: ${e.ident==='ambigua'?'nella partita ci sono più giocatori storici con questo nome e non ne scelgo uno a caso':'tra i giocatori storici monitorati per questa partita non c\'è nessuno con questo nome (l\'app ne segue solo alcuni per squadra)'}, quindi non mostro statistiche che potrebbero non essere sue. Restano le quote PropLine.
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${e.gi!=null?`<button class="btn" data-bx="entgame" data-gi="${e.gi}">Vedi la partita ${esc(e.label)}</button>`:''}${tm.map(t=>`<button class="btn" data-bx="team" data-t="${esc(t)}">Pagina ${esc(t)}</button>`).join('')}<button class="btn" data-bx="entsearch" data-n="${esc(e.name)}">Cerca “${esc(e.name)}”</button></div></div>`;
+  return `<div class="shh"><button class="rb" data-close aria-label="Chiudi">←</button><div class="t"><b>${esc(e.name)}</b><small>${esc(e.label)}${e.start?' · ore '+itTime(e.start):''}</small></div><span></span></div>${nav}${PP.quotesHTML(e)}
     <p style="color:var(--muted);font-size:11.5px;margin-top:14px">Quote dei bookmaker via PropLine, a scopo informativo. 18+</p>`;
 };
 /* ---------- pagina squadra: stessa raccolta PP (giocatori, linee, quote) + difesa dell'avversario ---------- */
@@ -2327,7 +2377,8 @@ PP.teamSheet = function(t){
   ensure();
   const any = PP.ents.find(e=>e.team===t && e.gi!=null), g = any && GAMES[any.gi], opp = any && any.opp;
   const lines = teamLines(t), shown = lines.slice(0, T.max), tp = topPerformers(t);
-  return `<div class="shh"><button class="rb" data-close aria-label="Chiudi">←</button><div class="t"><b>${esc(GX.tname(t))}</b><small>${g?`${any.home?'vs':'@'} ${esc(opp)} · ore ${esc(g[2])}`:''}</small></div>${GX.teamSelect(t)}</div>
+  return `<div class="shh"><button class="rb" data-close aria-label="Chiudi">←</button><div class="t"><b>${GX.logo(t, 22)} ${esc(GX.tname(t))}</b><small>${g?`${any.home?'vs':'@'} ${esc(opp)} · ore ${esc(g[2])}`:'Nessuna partita nella giornata selezionata'}</small></div>${GX.teamSelect(t)}</div>
+    ${GX.teamGrid(t)}
     <div class="ppMeta"></div>
     ${GX.teamExtra(t)}
     <h2 style="margin-top:14px">Top performer</h2>
@@ -2427,6 +2478,10 @@ document.addEventListener('click', e=>{
   if(a==='team'){ e.stopPropagation(); PP.openTeam(b.dataset.t); return; }
   if(a==='tmk' || a==='tds' || a==='tmore'){ const T = PP.team; if(a==='tmk'){ T.mk = b.dataset.m; T.max = 20; } else if(a==='tds') T.ds = b.dataset.s; else T.max += 20; const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; drawMeta(); return; }
   if(a==='mk'){ PP.mk = b.dataset.m; PP.cardMax = 40; PP.renderCards(); return; }
+  if(a==='entgame' || a==='entsearch'){ const cl = $('sheet').querySelector('[data-close]'); if(cl) cl.click();
+    if(a==='entgame'){ state.game = +b.dataset.gi; state.q = ''; $('search').value = ''; }
+    else { state.game = null; state.q = b.dataset.n; $('search').value = b.dataset.n; }
+    goTab('props'); renderGames(); PP.cardMax = 40; renderList(); return; }
   if(a==='allgames'){ state.game = null; renderGames(); PP.cardMax = 40; renderList(); return; }
   if(a==='cmore'){ PP.cardMax += 40; PP.renderCards(); return; }
   if(a==='bmore'){ const from = BOARD2.limit; BOARD2.limit += +b.dataset.n || 150; const tb = document.querySelector('#boardList tbody'); if(tb) tb.insertAdjacentHTML('beforeend', PP.bRows.slice(from, BOARD2.limit).map(boardRow).join('')); moreBtns(); return; }
@@ -2588,7 +2643,7 @@ const shh = (c, sub) => `<div class="shh"><button class="rb" data-gx="back" aria
 GX.gameSheet = function(c){
   const g = GX.mem.get(c.eid);
   if(!g){
-    if(!c.err && !GX.pend.has(c.eid)) GX.game(c.eid).then(()=>{ if(sheetCtx===c) renderSheet(); }, e=>{ c.err = e.message||String(e); if(sheetCtx===c) renderSheet(); });
+    if(!c.err && !GX.pend.has(c.eid)) GX.game(c.eid).then(()=>{ if(sheetCtx===c) renderSheet(); }, e=>{ c.err = humanErr(e, 'partita ESPN'); if(sheetCtx===c) renderSheet(); });
     return shh(c, c.err ? 'errore' : 'caricamento…') + (c.err ? `<div class="bxMeta err">⚠️ Partita non scaricabile da ESPN (${esc(c.err)}). I dati del grafico storico restano validi.<br><button class="btn" data-gx="retry">Riprova</button></div>` : '<div class="bxMeta">⏳ Carico play-by-play e boxscore da ESPN…</div>');
   }
   const row = c.p ? GX.aid(g, c.p.name) : null, stat = GS.some(s=>s[0]===c.stat) ? c.stat : 'pts', L = c.p && c.p.lines && c.p.lines[stat];
@@ -2669,7 +2724,7 @@ GX.loadShots = async function(c, p){
     const ids = [...new Set([...(sc.mode==='defense' ? [] : mineIds(p, sc.split)), ...(needOpp(sc) ? oppIds(sc.oppList, sc.split) : [])])].filter(i=>!GX.mem.has(i));
     const r = await GX.many(ids, (n, t)=>{ sc.prog = [n, t]; redraw(); });
     if(r.bad.length){ sc.err = `${r.bad.length} partite non scaricabili da ESPN: le escludo dal calcolo.`; sc.partial = true; }
-  }catch(e){ sc.err = 'Errore ESPN: '+(e.message||e); sc.partial = false; }
+  }catch(e){ sc.err = humanErr(e, 'Shot Chart ESPN'); sc.partial = false; }
   sc.busy = false; sc.prog = null; redraw();
 };
 
@@ -2778,7 +2833,7 @@ GX.get = (key, fn) => {
   const c = sheetCtx; let m = memo.get(key);
   if(m && (m.err ? Date.now()-m.at > 3e4 : Date.now()-m.at > 6e5)) m = null;
   if(!m){ m = {at:Date.now(), v:null, err:null}; memo.set(key, m);
-    fn().then(v=>{ m.v = v; }, e=>{ m.err = e.message || String(e); }).then(()=>{ if(c && sheetCtx===c){ const t = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = t; } }); }
+    fn().then(v=>{ m.v = v; }, e=>{ m.err = humanErr(e, 'ESPN '+key); }).then(()=>{ if(c && sheetCtx===c){ const t = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = t; } }); }
   return m;
 };
 const loadStand = () => J('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings').then(j=>{
@@ -2788,8 +2843,14 @@ const loadStand = () => J('https://site.api.espn.com/apis/v2/sports/basketball/n
 const loadInj = () => J(ESPN+'injuries').then(j=>{ const o = {}; for(const t of j.injuries) o[t.id] = t.injuries.map(i=>({n:i.athlete.displayName, st:i.status, c:i.shortComment||'', d:i.date})); o._at = j.timestamp; return o; });
 const sched = tid => GX.get('sch'+tid, () => GX.sched(tid));
 const stand = () => { const m = memo.get('stand'); return m && m.v; };
-const tidOf = ab => (TEAMS[ab] && TEAMS[ab].id) || (stand() && stand()[ab] && stand()[ab].id);
-GX.tname = ab => TEAMS[ab] ? teamName(ab) : ((stand() && stand()[ab] && stand()[ab].name) || ab);
+/* le 30 franchigie NBA attuali (sigla ESPN, id ESPN, nome): elenco fisso, indipendente dal calendario e dalla rete */
+const NBA30 = {ATL:[1,'Atlanta Hawks'],BOS:[2,'Boston Celtics'],BKN:[17,'Brooklyn Nets'],CHA:[30,'Charlotte Hornets'],CHI:[4,'Chicago Bulls'],CLE:[5,'Cleveland Cavaliers'],DAL:[6,'Dallas Mavericks'],DEN:[7,'Denver Nuggets'],DET:[8,'Detroit Pistons'],GS:[9,'Golden State Warriors'],
+  HOU:[10,'Houston Rockets'],IND:[11,'Indiana Pacers'],LAC:[12,'LA Clippers'],LAL:[13,'Los Angeles Lakers'],MEM:[29,'Memphis Grizzlies'],MIA:[14,'Miami Heat'],MIL:[15,'Milwaukee Bucks'],MIN:[16,'Minnesota Timberwolves'],NO:[3,'New Orleans Pelicans'],NY:[18,'New York Knicks'],
+  OKC:[25,'Oklahoma City Thunder'],ORL:[19,'Orlando Magic'],PHI:[20,'Philadelphia 76ers'],PHX:[21,'Phoenix Suns'],POR:[22,'Portland Trail Blazers'],SAC:[23,'Sacramento Kings'],SA:[24,'San Antonio Spurs'],TOR:[28,'Toronto Raptors'],UTAH:[26,'Utah Jazz'],WSH:[27,'Washington Wizards']};
+GX.NBA30 = NBA30;
+const tidOf = ab => (TEAMS[ab] && TEAMS[ab].id) || (stand() && stand()[ab] && stand()[ab].id) || (NBA30[ab] && String(NBA30[ab][0]));
+GX.tname = ab => TEAMS[ab] ? teamName(ab) : ((stand() && stand()[ab] && stand()[ab].name) || (NBA30[ab] && NBA30[ab][1]) || ab);
+GX.logo = (ab, s = 22) => `<img class="tlogo" width="${s}" height="${s}" alt="" loading="lazy" src="https://a.espncdn.com/i/teamlogos/nba/500/${String(ab).toLowerCase()}.png" onerror="this.style.visibility='hidden'">`;
 
 const standLine = (ab) => { const m = GX.get('stand', loadStand); if(!m.v) return m.err ? `<span class="sub">classifica non disponibile (${esc(m.err)})</span>` : '<span class="sub">classifica…</span>';
   const s = m.v[ab]; return s ? `<b>${s.seed}ª</b> ${esc(s.conf)} · ${s.w}-${s.l} · serie ${esc(s.streak)} · ultime 10: ${esc(s.l10)} · ${esc(s.pf)} fatti / ${esc(s.pa)} subiti (${esc(s.diff)})` : '<span class="sub">squadra non presente in classifica</span>'; };
@@ -2804,8 +2865,12 @@ const injList = (ab) => { const tid = tidOf(ab); const m = GX.get('inj', loadInj
 
 /* Team Page: blocco aggiuntivo e selettore delle 30 squadre */
 GX.teamExtra = t => `<div class="bxMeta" style="margin-top:10px">${standLine(t)}</div><h2 style="margin-top:14px">Ultime partite</h2>${recent(t)}<h2 style="margin-top:18px">Infortuni e disponibilità</h2>${injList(t)}`;
-GX.teamSelect = t => { GX.get('stand', loadStand); const all = [...new Set([...ABBRS(), ...Object.keys(stand() || {})])].sort((a, b)=>GX.tname(a).localeCompare(GX.tname(b)));
-  return `<select class="tsel" data-gxsel="team" aria-label="Cambia squadra">${all.map(a=>`<option value="${a}" ${a===t?'selected':''}>${esc(GX.tname(a))}</option>`).join('')}</select>`; };
+const allTeams = () => Object.keys(NBA30).sort((a, b)=>GX.tname(a).localeCompare(GX.tname(b)));   // sempre le 30 franchigie (ESPN e calendario non cambiano l'elenco)
+GX.teamSelect = t => { GX.get('stand', loadStand);
+  return `<select class="tsel" data-gxsel="team" aria-label="Cambia squadra">${allTeams().map(a=>`<option value="${a}" ${a===t?'selected':''}>${esc(GX.tname(a))} (${a})</option>`).join('')}</select>`; };
+GX.teamGrid = t => `<details class="tgrid"><summary>Tutte le 30 squadre</summary><div class="tg">${allTeams().map(a=>`<button class="tgb ${a===t?'on':''}" data-gxteam="${a}" title="${esc(GX.tname(a))}" aria-label="${esc(GX.tname(a))}">${GX.logo(a, 26)}<span>${a}</span></button>`).join('')}</div></details>`;
+document.addEventListener('click', e=>{ const b = e.target.closest('[data-gxteam]'); if(!b || !sheetCtx || !sheetCtx.team) return;
+  sheetCtx.team = b.dataset.gxteam; PP.team.mk = ''; PP.team.max = 20; renderSheet(); $('sheet').scrollTop = 0; });
 
 /* Matchup Page */
 const MS = [['pts','Punti'], ['reb','Rimbalzi'], ['ast','Assist'], ['fg3','Triple'], ['pra','P+R+A']];
@@ -2910,7 +2975,7 @@ GX.paLoad = async () => {
       const rows = Object.entries(by).filter(([, a])=>a.length >= n).map(([t, a])=>[t, a.sort((x, y)=>y[0]-x[0]).slice(0, n).reduce((q, x)=>q+x[1], 0)/n]).sort((x, y)=>y[1]-x[1]);
       tf[n] = Object.fromEntries(rows.map(([t, v], i)=>[t, [v, i+1, rows.length]])); }
     GX.pa = tf;
-  }catch(e){ GX.paErr = e.message || String(e); }
+  }catch(e){ GX.paErr = humanErr(e, 'Prop Progress ESPN'); }
   paBusy = false; rerenderAll();
 };
 GX.paRank = (n, t) => GX.pa && GX.pa[n] && GX.pa[n][t];
