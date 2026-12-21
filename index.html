@@ -359,13 +359,13 @@
 </header>
 
 <main class="wrap">
-  <div class="demo" id="demoBanner">⚠️ <b>Dati di esempio</b>: statistiche e linee sono generate a caso per mostrare come funziona l'app. Non usarle per scommettere.</div>
+  <div class="demo" id="demoBanner">⏳ Caricamento dei dati…</div>
 
   <!-- CONSIGLI AI -->
   <section id="tab-ai">
     <div id="liveBox"></div>
-    <h2>🤖 Le giocate di oggi, solo Over</h2>
-    <p class="secHint">L'assistente analizza tutte le props di stasera e sceglie per ogni giocatore la soglia di Over più alta che resta molto probabile. Scrivi la linea e la quota del tuo bookmaker per verificare se conviene.</p>
+    <h2>🤖 Le giocate <span class="dlOf">della prossima giornata</span>, solo Over</h2>
+    <p class="secHint">L'assistente analizza tutte le props <span class="dlOf">della prossima giornata</span> e sceglie per ogni giocatore la soglia di Over più alta che resta molto probabile. Scrivi la linea e la quota del tuo bookmaker per verificare se conviene.</p>
     <div id="aiList" class="aiList"></div>
     <div id="aiMulti" style="margin-top:12px"></div>
     <p class="secHint" id="aiInfo" style="margin-top:12px"></p>
@@ -376,7 +376,7 @@
   <!-- MATCH ANALYST -->
   <section id="tab-ma" class="hidden">
     <h2>🧠 Match analyst</h2>
-    <p class="secHint">Una scheda per ogni partita di stasera, costruita dai dati delle ultime settimane (box score degli ultimi 45 giorni): come giocano le due squadre, pregi e difetti in attacco e in difesa, dove attaccarle, dove si decide la partita, punteggio stimato e giocatori che possono incidere. È un'analisi statistica, senza video: i giudizi sono indicativi.</p>
+    <p class="secHint">Una scheda per ogni partita <span class="dlOf">della prossima giornata</span>, costruita dai dati delle ultime settimane (box score degli ultimi 45 giorni): come giocano le due squadre, pregi e difetti in attacco e in difesa, dove attaccarle, dove si decide la partita, punteggio stimato e giocatori che possono incidere. È un'analisi statistica, senza video: i giudizi sono indicativi.</p>
     <div id="maList"></div>
   </section>
 
@@ -389,7 +389,7 @@
     </div>
     <div class="bxLegacy">
     <p class="secHint"><span class="tag est">STORICO</span> Da qui in giù: analisi statistica sui box score e linee stimate o inserite da te. Non sono le quote del riquadro qui sopra.</p>
-    <h2 id="legH">Partite di oggi</h2>
+    <h2 id="legH">Partite <span class="dlOf">della prossima giornata</span></h2>
     <div class="games" id="games"></div>
 
     <h2>Player props</h2>
@@ -431,7 +431,7 @@
   <!-- BACHECA: tutte le props di stasera, tutte le statistiche -->
   <section id="tab-board" class="hidden">
     <h2>Bacheca</h2>
-    <p class="secHint">Tutte le props di stasera in una tabella: hit rate sulle ultime 5, 10 e 20 partite, stagione e scontri diretti, senza filtri, proiezione stimata (produzione per minuto × minuti attesi × difesa) e voto del matchup. Tocca una riga per l'analisi completa. Over/Under segue la scheda Props.</p>
+    <p class="secHint">Tutte le props <span class="dlOf">della prossima giornata</span> in una tabella: hit rate sulle ultime 5, 10 e 20 partite, stagione e scontri diretti, senza filtri, proiezione stimata (produzione per minuto × minuti attesi × difesa) e voto del matchup. Tocca una riga per l'analisi completa. Over/Under segue la scheda Props.</p>
     <div class="controls">
       <div class="row">
         <input class="search" id="bq" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off">
@@ -458,13 +458,13 @@
   <section id="tab-info" class="hidden">
     <h2>Come funziona</h2>
     <div class="info"><h3>Hit rate</h3><p>La percentuale di partite in cui il giocatore è andato sopra (OVER) o sotto (UNDER) la linea. L5/L10/L20 = ultime 5, 10, 20 partite. Verde 70%+, giallo 50-69%, rosso sotto 50%.</p></div>
-    <div class="info"><h3>⚙️ Filtri</h3><p>Valgono per tutta l'app (lista, scheda, proiezioni): stagione, numero di partite, minuti giocati, solo contro l'avversario di stasera (H2H), casa/trasferta, vittorie/sconfitte, back-to-back e partite contro avversari con una classifica simile (es. squadre con ritmo simile a quello dell'avversario di stasera). Con "Salva come predefiniti" li ritrovi alla prossima apertura.</p></div>
+    <div class="info"><h3>⚙️ Filtri</h3><p>Valgono per tutta l'app (lista, scheda, proiezioni): stagione, numero di partite, minuti giocati, solo contro l'avversario della partita (H2H), casa/trasferta, vittorie/sconfitte, back-to-back e partite contro avversari con una classifica simile (es. squadre con ritmo simile a quello dell'avversario della partita). Con "Salva come predefiniti" li ritrovi alla prossima apertura.</p></div>
     <div class="info"><h3>Classifiche avversario (#)</h3><p>Calcolate sulle partite NBA degli ultimi 45 giorni. <b>#1 è sempre la più favorevole all'OVER</b> di chi affronta quella squadra: ritmo più alto, difesa peggiore, più punti/rimbalzi/assist concessi. Verde = 1-10, rosso = 21-30.</p></div>
     <div class="info"><h3>🎯 Matchup (0-100 e voto)</h3><p>Quanto l'avversario concede in quella statistica al ruolo del giocatore (guardie, ali, centri) rispetto alle altre 29 squadre. Per l'UNDER la scala si inverte. Il voto a lettere (A+ … F) è la stessa cosa in forma di pagella.</p></div>
     <div class="info"><h3>📈 Proiezioni</h3><p>Produzione per minuto nelle ultime 20 partite filtrate (le recenti pesano di più) × minuti attesi × correzione per la difesa avversaria (massimo ±12%). La probabilità viene dalla variabilità del giocatore. Per doppia doppia e tripla doppia la probabilità è la frequenza recente.</p></div>
-    <div class="info"><h3>🆚 Giocatori simili</h3><p>Le ultime guardie, ali o centri che hanno affrontato l'avversario di stasera, confrontati con la loro media: scarto medio, scarto % e quante volte hanno fatto meglio della loro media.</p></div>
+    <div class="info"><h3>🆚 Giocatori simili</h3><p>Le ultime guardie, ali o centri che hanno affrontato l'avversario della partita, confrontati con la loro media: scarto medio, scarto % e quante volte hanno fatto meglio della loro media.</p></div>
     <div class="info"><h3>👥 Con / Senza compagni</h3><p>Scegli uno o più compagni: CON (era in campo) o SENZA (non ha giocato). Tutto viene ricalcolato solo sulle partite che rispettano le condizioni.</p></div>
-    <div class="info"><h3>🔗 Props correlate</h3><p>Nella scheda giocatore: nelle partite giocate insieme, quanto spesso un altro giocatore di stasera è andato Over la sua linea quando questo giocatore ha superato la sua, confrontato con quanto succede di solito. Servono almeno 5 partite. È una tendenza, non una causa.</p></div>
+    <div class="info"><h3>🔗 Props correlate</h3><p>Nella scheda giocatore: nelle partite giocate insieme, quanto spesso un altro giocatore della partita è andato Over la sua linea quando questo giocatore ha superato la sua, confrontato con quanto succede di solito. Servono almeno 5 partite. È una tendenza, non una causa.</p></div>
     <div class="info"><h3>🔴 Live</h3><p>Durante le partite, in cima alla scheda AI: i Consigli AI e i tuoi preferiti con il valore attuale, la barra verso la linea e quanto manca. Dati ESPN, aggiornati ogni minuto mentre una partita è in corso.</p></div>
     <div class="info"><h3>Linee</h3><p><span class="tag man">MIA LINEA</span> inserita da te · <span class="tag book">BOOKMAKER</span> scaricata automaticamente · <span class="tag est">STIMATA</span> calcolata dalle medie. Le quote che inserisci servono anche per la probabilità implicita.</p></div>
     <div class="info"><h3>Cosa non c'è (dati non gratuiti)</h3><p>Passaggi effettuati, assist potenziali, occasioni di rimbalzo, tipi di gioco (pick-and-roll, zone di tiro) e linee storiche dei bookmaker partita per partita: richiedono dati di tracking a pagamento.</p></div>
@@ -610,6 +610,7 @@ function buildDemo(){
 
 /* ---------------- Caricamento dati veri ---------------- */
 let DATA = [], META = null, DEF = null;
+let DL = {of:'della prossima giornata', on:'nella prossima giornata', On:'Nella prossima giornata'};   // etichetta del giorno: data effettiva dei dati, mai "oggi"
 const itTime = iso => new Date(iso).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
 async function loadData(){
   try{
@@ -846,7 +847,7 @@ function renderPanels(){
   if(state.panel){
     const teams = state.game===null ? Object.keys(TEAMS).filter(t=>TEAMS[t].played) : [GAMES[state.game][0], GAMES[state.game][1]];
     $('onoffPanel').innerHTML = `<p class="hint">Tocca un giocatore: 1 volta = <b style="color:#86efac">CON</b>, 2 volte = <b style="color:#fca5a5">SENZA</b>, 3 volte = nessun filtro. ${state.game===null?'Seleziona una partita in alto per vedere solo le sue due squadre.':''}</p>
-      <div class="row" style="margin-bottom:12px"><button class="btn" data-outs>🚑 Senza gli assenti di stasera</button><button class="btn" data-clearoo>Azzera</button></div>
+      <div class="row" style="margin-bottom:12px"><button class="btn" data-outs>🚑 Senza gli assenti della partita</button><button class="btn" data-clearoo>Azzera</button></div>
       ${teams.map(t=>`<div class="teamBlock"><h4>${esc(teamName(t))}</h4><div class="mates">${mateChips(t)}</div></div>`).join('')}`;
   }
 }
@@ -1005,7 +1006,7 @@ function renderMA(){
       <h4>Chi può incidere</h4>${players || '<p class="secHint">Nessun giocatore con props per questa partita.</p>'}
     </div></details>`;
   }).join('');
-  $('maList').innerHTML = (hasOff ? '' : '<p class="secHint">Attacco, record e punteggio stimato arrivano con il prossimo aggiornamento dei dati.</p>') + (html || '<div class="empty">Nessuna partita stasera.</div>');
+  $('maList').innerHTML = (hasOff ? '' : '<p class="secHint">Attacco, record e punteggio stimato arrivano con il prossimo aggiornamento dei dati.</p>') + (html || '<div class="empty">Nessuna partita '+DL.on+'.</div>');
 }
 
 /* ---------------- Bacheca ---------------- */
@@ -1075,7 +1076,7 @@ $('tab-board').addEventListener('click', e=>{
 function renderFavs(){
   const items = favs.map(k=>{const [n,s]=k.split('|');const p=DATA.find(x=>x.name===n);return p&&p.lines[s]!==undefined?{p,s}:null}).filter(Boolean);
   $('favList').innerHTML = items.length ? items.map(({p,s})=>propCard(p,s,state.side)).join('')
-    : `<div class="empty">Non hai preferiti per le partite di oggi.<br>Apri una prop e tocca ☆ per salvarla qui.</div>`;
+    : `<div class="empty">Non hai preferiti per le partite ${DL.of}.<br>Apri una prop e tocca ☆ per salvarla qui.</div>`;
 }
 
 /* ---------------- Home ---------------- */
@@ -1147,7 +1148,7 @@ function renderHome(){
     const c = r.side==='over' ? 'var(--over)' : 'var(--under)';
     return hrow(r.p, r.s, r.side, esc(r.text), `${lineTag(r.p,r.s)}${r.extra?` · +${r.extra} altri trend`:''}${r.m?` · Matchup ${gradeHTML(r.m.score)}`:''}`,
       `<div class="badge" style="background:${c}22;color:${c}">${r.big}<small>${r.unit}</small></div>`);
-  }).join('') : '<div class="empty">Nessun trend forte per le linee di stasera.</div>';
+  }).join('') : '<div class="empty">Nessun trend forte per le linee '+DL.of+'.</div>';
   $('moreTrends').classList.toggle('hidden', tr.length<=8 || state.moreTrends);
 
   const gm = goodMatchups(), nM = state.moreMatch ? 30 : 8;
@@ -1155,7 +1156,7 @@ function renderHome(){
     return hrow(r.p, r.s, r.side, `${fmt(r.p.lines[r.s])} ${STATS[r.s].low} · ${r.p.opp} concede ${fmt(m.avg)} ${POS_TO[r.p.pos]} (${m.rankMost}ª su ${m.n})`,
       `${lineTag(r.p,r.s)} · L10 <b style="color:${col(r.a.l10)}">${r.a.l10}%</b> · Fiducia <b style="color:${col(r.a.conf)}">${r.a.conf}</b>`,
       `<div class="badge" style="background:${mCol(m.score)}22;color:${mCol(m.score)}">${grade(m.score)}<small>MATCHUP ${m.score}</small></div>`);
-  }).join('') : '<div class="empty">Nessun matchup molto favorevole stasera.</div>';
+  }).join('') : '<div class="empty">Nessun matchup molto favorevole '+DL.on+'.</div>';
   $('moreMatch').classList.toggle('hidden', gm.length<=8 || state.moreMatch);
 
   const bp = bestProjections(), nP = state.moreProj ? 30 : 8;
@@ -1290,7 +1291,7 @@ function aiCard(x, i){
 }
 function renderAI(){
   const {picks, pool} = aiPicks();
-  if(!picks.length){ $('aiList').innerHTML = '<div class="empty">Oggi non ci sono giocate OVER con linea confermata da almeno 3 bookmaker e quota da 1,70 in su. Meglio non forzare.</div>'; $('aiMulti').innerHTML=''; return; }
+  if(!picks.length){ $('aiList').innerHTML = '<div class="empty">'+DL.On+' non ci sono giocate OVER con linea confermata da almeno 3 bookmaker e quota da 1,70 in su. Meglio non forzare.</div>'; $('aiMulti').innerHTML=''; return; }
   $('aiList').innerHTML = picks.map(aiCard).join('');
   const sizes = [...new Set([3, 5, picks.length].filter(n=>n>=2 && n<=picks.length))];
   const rows = sizes.map(n=>{ const pr = picks.slice(0,n).reduce((t,x)=>t*x.pr, 1), v = Math.round(pr*100);
@@ -1298,7 +1299,7 @@ function renderAI(){
   $('aiMulti').innerHTML = `<div class="aiCard" style="border-style:dashed"><b>Se le metti in multipla</b>
     <table style="margin-top:6px"><thead><tr><th style="text-align:left">Multipla</th><th>Prob. che vincano tutte</th><th>Quota minima</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="sub" style="margin-top:8px;color:var(--muted);font-size:13px;line-height:1.5">Più eventi metti insieme, più cala la probabilità che vincano tutti: anche giocate all'80% messe insieme in 10 vincono tutte circa 1 volta su 10. Le singole o le multiple corte sono più prudenti.</p></div>`;
-  $('aiInfo').textContent = `Analizzati ${DATA.length} giocatori e ${pool} soglie Over valide per le ${GAMES.length} partite di stasera.`;
+  $('aiInfo').textContent = `Analizzati ${DATA.length} giocatori e ${pool} soglie Over valide per le ${GAMES.length} partite ${DL.of}.`;
 }
 
 /* ---------------- Scheda giocatore ---------------- */
@@ -1332,7 +1333,7 @@ function chartSVG(p, logs, stat, n, side, L){
   const xi = pl+arr.length*bw+bw*.15, wi = bw*.7, ty = y(L);
   s += `<rect x="${xi}" y="${ty}" width="${wi}" height="${y(0)-ty}" rx="3" fill="none" stroke="#e8edf7" stroke-dasharray="4 3"/>`;
   s += `<text x="${xi+wi/2}" y="${(ty+y(0))/2+5}" fill="#e8edf7" font-size="14" font-weight="800" text-anchor="middle">?</text>`;
-  s += `<text x="${xi+wi/2}" y="${H-18}" fill="#ffb067" font-size="10" text-anchor="middle">${p.opp}</text><text x="${xi+wi/2}" y="${H-5}" fill="#ffb067" font-size="9" text-anchor="middle">oggi</text>`;
+  s += `<text x="${xi+wi/2}" y="${H-18}" fill="#ffb067" font-size="10" text-anchor="middle">${p.opp}</text><text x="${xi+wi/2}" y="${H-5}" fill="#ffb067" font-size="9" text-anchor="middle">gara</text>`;
   s += `<line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" stroke="#ff7a1a" stroke-width="2" stroke-dasharray="6 5"/>`;
   s += `<rect x="${pl+2}" y="${y(L)-9}" width="78" height="18" rx="9" fill="#0b0f17" stroke="#ff7a1a"/><text x="${pl+41}" y="${y(L)+4}" fill="#ff7a1a" font-size="11" font-weight="700" text-anchor="middle">Linea ${STATS[stat].bin?'0,5':fmt(L)}</text></svg>`;
   return s;
@@ -1464,7 +1465,7 @@ function corrBox(p, stat, side){
   if(!rows.length) return '';
   return `<h2>🔗 Props correlate</h2>
   <div class="box">
-    <p class="sub">Quando ${esc(p.name.split(' ').slice(-1)[0])} va ${sideTxt(side)} ${lineTxt(p,stat)} ${STATS[stat].short}, quanto spesso questi giocatori di stasera vanno Over la loro linea (partite giocate insieme).</p>
+    <p class="sub">Quando ${esc(p.name.split(' ').slice(-1)[0])} va ${sideTxt(side)} ${lineTxt(p,stat)} ${STATS[stat].short}, quanto spesso questi giocatori della partita vanno Over la loro linea (partite giocate insieme).</p>
     <table><thead><tr><th style="text-align:left">Giocatore</th><th>Over</th><th>In quelle partite</th><th>Di solito</th><th>Diff</th></tr></thead><tbody>
     ${rows.map(r=>{ const c = Math.round(r.cond*100), b = Math.round(r.base*100);
       return `<tr data-cp="${esc(r.q.name)}" data-cs="${r.s}" style="cursor:pointer"><td class="l">${esc(r.q.name)} <small>${r.q.team}</small></td><td>${fmt(r.X)} ${STATS[r.s].short}${isEst(r.q,r.s)?' <small>stim.</small>':''}</td>
@@ -1738,26 +1739,33 @@ $('sort').addEventListener('change', e=>{ state.sort=e.target.value; renderList(
 $('realOnly').addEventListener('change', e=>{ state.realOnly=e.target.checked; renderList(); });
 $('overOnly').addEventListener('change', e=>{ state.overOnly=e.target.checked; try{ localStorage.setItem('mnp-overonly', state.overOnly?'1':'0'); }catch(err){} applyOverOnly(); rerenderAll(); });
 
-let OLD_LEGACY = false;
 loadData().then(real=>{
   initManual();
   const b = $('demoBanner');
   if(real){
-    const nReal = META.odds && META.odds.realLines || 0;
-    const upd = Date.parse(META.updated), lastTip = Math.max(0,...DATA.map(p=>Date.parse(p.iso)||0));
-    const old = !(Date.now()-upd < 24*36e5) || lastTip < Date.now()-4*36e5;   // dati statistici >24 h, o partite già finite
-    const gday = lastTip ? new Date(lastTip-5*36e5).toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'UTC'}) : '';
+    const nReal = META.odds && META.odds.realLines || 0, bl = META.odds && META.odds.bookLines;
+    const upd = Date.parse(META.updated), tips = DATA.map(p=>Date.parse(p.iso)).filter(Boolean), firstTip = Math.min(...tips), lastTip = Math.max(...tips);
+    const ageH = (Date.now()-upd)/36e5, old = !(ageH<24) || lastTip < Date.now()-4*36e5, started = firstTip < Date.now();
+    const dl = (t,o) => new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'long',...o});
+    const usD = dl(firstTip-5*36e5,{timeZone:'UTC'}), usS = usD.replace(/(\w{3})\w*$/,'$1');
+    DL = {of:`della giornata NBA del ${usS}`, on:`nella giornata NBA del ${usS}`, On:`Nella giornata NBA del ${usS}`};
+    const lastLog = Math.max(0,...DATA.flatMap(p=>p.logs.map(g=>+g.date)));
+    const when = t => new Date(t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
     b.className = old ? 'demo' : 'demo live';
-    b.innerHTML = (old ? `⚠️ <b>Dati storici non aggiornati</b>` : `✅ <b>Dati reali</b>`) + ` · aggiornati ${new Date(META.updated).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<br>`+
-      (old ? `Le partite, le probabilità e le linee di Analyst, AI Prediction e Bacheca riguardano il ${gday}: <b>non sono state ricalcolate</b> e non sono quelle di oggi.`
-      : nReal ? `📊 ${nReal} linee dei bookmaker. Le altre sono stimate: tocca un giocatore per inserire la tua.`
-             : `✏️ Le linee sono stimate: tocca un giocatore per inserire quella del tuo bookmaker.`);
-    if(old){ OLD_LEGACY = true; }
+    b.innerHTML = (old ? '⚠️ <b>Dati storici non aggiornati</b>' : '✅ <b>Dati reali</b>') + ` · aggiornati ${when(upd)} (${ageH<1?'meno di 1 ora':ageH<48?fmt(ageH,1)+' ore':Math.round(ageH/24)+' giorni'} fa)<br>`+
+      `📅 Partite NBA del ${usD} (in Italia dalle ${itTime(firstTip)} del ${dl(firstTip,{timeZone:'Europe/Rome'})}) · statistiche: box score ESPN fino al ${dl(lastLog)}<br>`+
+      (old ? '<b>Probabilità, proiezioni e linee non sono state ricalcolate</b>: non sono previsioni aggiornate.'
+        : (nReal ? `📊 ${nReal} linee reali dei bookmaker (The Odds API); le altre sono stime del modello.` : '✏️ Le linee sono stime del modello: tocca un giocatore per inserire quella del tuo bookmaker.')
+          + (bl ? ` 1° quarto: ${esc(bl.book)}, letto il ${when(Date.parse(bl.at))}.` : '')
+          + (started ? '<br>⚠️ Alcune partite sono già iniziate: probabilità e linee sono pre-partita.' : ''));
+  } else {
+    DL = {of:'dei dati di esempio', on:'nei dati di esempio', On:'Nei dati di esempio'};
+    b.className = 'demo';
+    b.innerHTML = '⚠️ <b>DATI DI ESEMPIO (demo)</b>: i dati reali non si sono caricati, quindi statistiche e linee sono generate a caso. Non usarle per scommettere. Ricarica la pagina per riprovare.';
   }
+  document.querySelectorAll('.dlOf').forEach(e=>{ e.textContent = DL.of; });
   applyOverOnly();
   renderGames(); renderChips(); renderList(); renderAI();
-  if(OLD_LEGACY) document.querySelectorAll('#tab-ai h2, #tab-ai .secHint, #tab-ma .secHint, #legH').forEach(e=>{
-    e.innerHTML = e.innerHTML.replace(/di stasera/gi,'della giornata dei dati').replace(/stasera/gi,'nella giornata dei dati').replace(/Partite di oggi/g,'Partite dei dati caricati').replace(/giocate di oggi/g,'giocate dei dati caricati').replace(/di oggi/g,'del giorno dei dati'); });
   if(real) liveUpdate();
 });
 
