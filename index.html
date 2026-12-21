@@ -336,14 +336,24 @@
   .bxMeta{padding:9px 12px;border-radius:10px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.35);color:#86efac;font-size:12.5px;line-height:1.5}
   .bxMeta.old{background:rgba(234,179,8,.1);border-color:rgba(234,179,8,.35);color:#facc15}.bxMeta .sub{color:var(--muted)}
   .bxMsg{padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.45;margin:8px 0}.bxMsg.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);color:#fca5a5}
-  .bxLogin{display:flex;flex-direction:column;gap:8px;margin-top:8px}.bxLogin label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
-  .bxLogin input{padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--text)}
   .bxWrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}
   .bxT{width:100%;min-width:560px;border-collapse:collapse;font-size:13.5px}.bxT th{position:sticky;top:0;text-align:left;font-size:11px;letter-spacing:.3px;text-transform:uppercase;color:var(--muted);padding:8px 10px;background:var(--bg2);border-bottom:1px solid var(--line)}
   .bxT td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.bxT tr:last-child td{border-bottom:0}.bxT .sub{color:var(--muted);font-size:11.5px}
   .bxT td.ln{white-space:nowrap}.bxT td.na{color:var(--muted)}.bxT b.best{color:var(--over)}.bxT .sep{color:var(--muted)}.bxT .sr{position:absolute;left:-9999px}
   .bxFav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.bxFav:last-child{border-bottom:0}.bxFav .sub{color:var(--muted);font-size:12px}
-  .bxLegacy{margin-top:26px;padding-top:6px;border-top:1px solid var(--line)}
+  .sr{position:absolute;left:-9999px}
+  #tab-props[data-v=players] .lg,#tab-props:not([data-v=players]) .pp{display:none}
+  .ppc{cursor:pointer}.ppc:focus-visible{outline:2px solid var(--accent)}
+  .ppm{display:grid;grid-template-columns:54px 46px repeat(3,minmax(0,1fr));gap:4px 6px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+  .ppm.hd span:nth-child(n+3){text-align:center}
+  .ppm.hd{border-top:0;padding:10px 0 2px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:700}
+  .ppm .mk{font-weight:700}.ppm small{display:block;font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .ppm .rl b{font-size:14px}.ppm .q{font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.ppm .q.best{color:var(--over)}.ppm .q.na{color:var(--muted);font-weight:400}.ppm .q3{grid-column:3/-1;font-size:12px}
+  .ppc .foot{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+  .ppc .star{color:var(--accent)}
+  .ppt{margin-top:12px}.ppt h3{font-size:14px;margin:0 0 6px}.ppt h3 small{color:var(--muted);font-weight:500;font-size:11.5px}.ppt summary{cursor:pointer;color:var(--muted);font-size:13px}
+  .ppq{margin-top:6px;padding-top:4px;border-top:1px solid var(--line)}
+  .ptable td.na,.bxT td.na{color:var(--muted)}.ptable b.best{color:var(--over)}.ptable .sep{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -381,23 +391,18 @@
   </section>
 
   <!-- PROPS -->
-  <section id="tab-props" class="hidden">
-    <div id="bk">
-      <h2>Quote dei bookmaker italiani <span class="tag book">NUOVO · backend</span></h2>
-      <p class="secHint">Quote reali di ePlay24, Lottomatica e William Hill (via PropLine), salvate nel nostro database. Solo Full Game e soglie Over "N+". Si caricano e si aggiornano da sole: nessun accesso richiesto.</p>
-      <div id="bxBody"></div>
-    </div>
-    <div class="bxLegacy">
-    <p class="secHint"><span class="tag est">STORICO</span> Da qui in giù: analisi statistica sui box score e linee stimate o inserite da te. Non sono le quote del riquadro qui sopra.</p>
+  <section id="tab-props" class="hidden" data-v="players">
     <h2 id="legH">Partite <span class="dlOf">della prossima giornata</span></h2>
     <div class="games" id="games"></div>
 
     <h2>Player props</h2>
     <div class="controls">
-      <div class="chips" id="statChips"></div>
+      <div class="chips lg" id="statChips"></div>
       <div class="row">
         <input class="search" id="search" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off">
-        <select id="sort" aria-label="Ordina">
+        <select id="ppMk" class="pp" aria-label="Mercato"><option value="">Tutti i mercati</option><option value="pts">Punti</option><option value="reb">Rimbalzi</option><option value="ast">Assist</option><option value="pra">Punti+Rimb.+Assist</option><option value="pa">Punti+Assist</option><option value="pr">Punti+Rimb.</option><option value="ra">Rimb.+Assist</option></select>
+        <select id="ppSort" class="pp" aria-label="Ordina"><option value="offers">Più offerte</option><option value="best">Quota migliore</option><option value="game">Orario partita</option><option value="name">Nome</option></select>
+        <select id="sort" class="lg" aria-label="Ordina">
           <option value="match" selected>Ordina: Matchup</option>
           <option value="proj">Proiezione (probabilità)</option>
           <option value="conf">Fiducia</option>
@@ -409,23 +414,22 @@
         </select>
       </div>
       <div class="row">
-        <div class="seg" id="side">
+        <div class="seg lg" id="side">
           <button class="o on" data-side="over">OVER</button>
           <button class="u" data-side="under">UNDER</button>
         </div>
-        <button class="btn" id="filtBtn" data-fopen="list">⚙️ Filtri <span class="dot hidden" id="filtCount"></span></button>
-        <button class="btn" id="onoffBtn" data-onoff>👥 Con/Senza</button>
-        <div class="seg" id="viewSeg"><button class="on n" data-view="cards">Schede</button><button data-view="table">Tabella</button></div>
+        <button class="btn lg" id="filtBtn" data-fopen="list">⚙️ Filtri <span class="dot hidden" id="filtCount"></span></button>
+        <button class="btn lg" id="onoffBtn" data-onoff>👥 Con/Senza</button>
+        <div class="seg" id="viewSeg"><button class="on n" data-view="players">Giocatori</button><button data-view="cards">Per statistica</button><button data-view="table">Tabella</button></div>
         <div class="count" id="count"></div>
       </div>
-      <div class="row"><label class="toggle"><input type="checkbox" id="overOnly" checked> Solo OVER (bookmaker italiani)</label>
+      <div class="row"><label class="toggle lg"><input type="checkbox" id="overOnly" checked> Solo OVER (bookmaker italiani)</label>
         <label class="toggle"><input type="checkbox" id="realOnly"> Solo le linee che ho inserito</label></div>
-      <div class="activeF hidden" id="activeF"></div>
-      <div class="panel hidden" id="filterPanel"></div>
-      <div class="panel hidden" id="onoffPanel"></div>
+      <div class="activeF hidden lg" id="activeF"></div>
+      <div class="panel hidden lg" id="filterPanel"></div>
+      <div class="panel hidden lg" id="onoffPanel"></div>
     </div>
     <div id="list"></div>
-    </div>
   </section>
 
   <!-- BACHECA: tutte le props di stasera, tutte le statistiche -->
@@ -436,10 +440,13 @@
       <div class="row">
         <input class="search" id="bq" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off">
         <select id="bgame" aria-label="Partita"></select>
-        <select id="bstat" aria-label="Statistica"></select>
+        <select id="bplayer" aria-label="Giocatore"></select>
+        <select id="bstat" aria-label="Mercato"></select>
+        <select id="bbook" aria-label="Bookmaker"></select>
+        <select id="bsort" aria-label="Ordina"><option value="nb:-1">Più bookmaker</option><option value="best:-1">Quota migliore</option><option value="line:1">Linea crescente</option><option value="line:-1">Linea decrescente</option><option value="name:1">Nome</option><option value="l10:-1">Hit rate L10</option><option value="acq:-1">Acquisizione recente</option></select>
       </div>
       <div class="row">
-        <label class="toggle"><input type="checkbox" id="breal"> Solo linee dei bookmaker</label>
+        <label class="toggle"><input type="checkbox" id="breal" checked> Solo linee dei bookmaker</label>
         <label class="toggle">L10 minimo <input type="number" id="bminl" min="0" max="100" step="10" value="0" style="width:64px"> %</label>
         <div class="count" id="bcount"></div>
       </div>
@@ -467,6 +474,7 @@
     <div class="info"><h3>🔗 Props correlate</h3><p>Nella scheda giocatore: nelle partite giocate insieme, quanto spesso un altro giocatore della partita è andato Over la sua linea quando questo giocatore ha superato la sua, confrontato con quanto succede di solito. Servono almeno 5 partite. È una tendenza, non una causa.</p></div>
     <div class="info"><h3>🔴 Live</h3><p>Durante le partite, in cima alla scheda AI: i Consigli AI e i tuoi preferiti con il valore attuale, la barra verso la linea e quanto manca. Dati ESPN, aggiornati ogni minuto mentre una partita è in corso.</p></div>
     <div class="info"><h3>Linee</h3><p><span class="tag man">MIA LINEA</span> inserita da te · <span class="tag book">BOOKMAKER</span> scaricata automaticamente · <span class="tag est">STIMATA</span> calcolata dalle medie. Le quote che inserisci servono anche per la probabilità implicita.</p></div>
+    <div class="info"><h3>Quote dei bookmaker (Giocatori e Bacheca)</h3><p>Le schede <b>Giocatori</b> e la <b>Bacheca</b> sono due viste degli stessi dati: ogni riga è una linea di un giocatore con le quote Over di ePlay24, Lottomatica e William Hill (via PropLine, solo Full Game, soglie "N+" = linea N−0,5). Se lo stesso bookmaker ha più offerte sulla stessa linea le vedi tutte (es. 2,08 · 2,06). Tocca un giocatore o una riga per il dettaglio completo, con tutte le linee e le fonti con data. <span class="tag dub">IDENTITÀ NON VERIFICATA</span> = giocatore presente solo nelle quote PropLine: non c'è una corrispondenza sicura con le statistiche ESPN, quindi i dati restano separati. Le stime del modello e le linee storiche sono sempre etichettate e non sono quote.</p></div>
     <div class="info"><h3>Cosa non c'è (dati non gratuiti)</h3><p>Passaggi effettuati, assist potenziali, occasioni di rimbalzo, tipi di gioco (pick-and-roll, zone di tiro) e linee storiche dei bookmaker partita per partita: richiedono dati di tracking a pagamento.</p></div>
     <div class="info"><h3>Gioco responsabile</h3><p>MyNbaPrediction è uno strumento di analisi statistica, non un sito di scommesse. Il gioco è vietato ai minori di 18 anni e può causare dipendenza. Telefono Verde Nazionale gioco d'azzardo: <b>800 558 822</b>.</p></div>
   </section>
@@ -640,7 +648,7 @@ async function loadData(){
 /* ---------------- Stato ---------------- */
 const DEFAULT_F = {season:'all', n:10, minMin:0, maxMin:48, h2h:false, venue:'all', result:'all', rest:'all', opp:null};
 const state = {stat:'pts', side:'over', game:null, q:'', sort:'match', tab:'ai', overOnly:true, aiCheck:{}, onoff:{}, panel:false, fpanel:false,
-  realOnly:false, view:'cards', tsort:'match', tdir:-1, moreTrends:false, moreMatch:false, moreProj:false, f:{...DEFAULT_F}};
+  realOnly:false, view:'players', tsort:'match', tdir:-1, moreTrends:false, moreMatch:false, moreProj:false, f:{...DEFAULT_F}};
 try{ const sv = JSON.parse(localStorage.getItem('mnp-filters')||'null'); if(sv) state.f = {...DEFAULT_F, ...sv}; }catch(e){}
 try{ const oo = localStorage.getItem('mnp-overonly'); if(oo!==null) state.overOnly = oo==='1'; }catch(e){}
 function applyOverOnly(){
@@ -922,6 +930,8 @@ function tableHTML(rows){
   </tbody></table></div>`;
 }
 function renderList(){
+  $('tab-props').dataset.v = state.view==='players' ? 'players' : '';
+  if(state.view==='players') return PP.renderCards();   // vista unificata: giocatori + quote dalla raccolta PP
   const rows = visibleRows();
   rows.sort((x,y)=> ((y.a[state.sort]??-1)-(x.a[state.sort]??-1)) || (y.a.conf-x.a.conf));
   $('count').textContent = rows.length + ' props';
@@ -1010,73 +1020,17 @@ function renderMA(){
 }
 
 /* ---------------- Bacheca ---------------- */
-const BOARD = {q:'', game:'', stat:'', real:false, minl:0, sort:'l10', dir:-1, limit:150};
 function boardHit(logs, s, L, side){ // {pct, txt} sulle partite date
   if(!logs.length) return {pct:null, txt:'–'};
   const k = logs.filter(g=>passes(g[s],L,side)).length;
   return {pct:Math.round(k/logs.length*100), txt:k+'/'+logs.length};
 }
-function boardRows(){
-  const side = state.side, b = BOARD, q = b.q.trim().toLowerCase(), out = [];
-  for(const p of DATA){
-    if(b.game!=='' && p.gameId!==+b.game) continue;
-    if(q && !p.name.toLowerCase().includes(q) && !p.team.toLowerCase().includes(q) && !teamName(p.team).toLowerCase().includes(q)) continue;
-    for(const s of Object.keys(STATS)){
-      const L = p.lines[s];
-      if(L===undefined || (b.stat && s!==b.stat) || (b.real && isEst(p,s))) continue;
-      const lg = p.logs, h = n => boardHit(lg.slice(0,n), s, L, side);
-      const r = {p, s, L, l5:h(5), l10:h(10), l20:h(20), sea:boardHit(lg.filter(g=>g.season===CUR_SEASON), s, L, side),
-        h2h:boardHit(lg.filter(g=>g.opp===p.opp), s, L, side), a10:lg.length ? mean(lg.slice(0,10).map(g=>g[s])) : null,
-        m: matchup(p, s, side), pj: project(p, s, lg)};
-      if((r.l10.pct??-1) < b.minl) continue;
-      out.push(r);
-    }
-  }
-  return out;
-}
-function boardSortVal(r, k){
-  return {name:r.p.name, stat:STATS[r.s].label, line:r.L, l5:r.l5.pct??-1, l10:r.l10.pct??-1, l20:r.l20.pct??-1, sea:r.sea.pct??-1,
-    h2h:r.h2h.pct??-1, a10:r.a10??-1, match:r.m ? r.m.score : -1, pj:r.pj ? (state.side==='over' ? r.pj.pOver : r.pj.pUnder) : -1}[k];
-}
-function renderBoard(){
-  if(!$('bgame').options.length){
-    $('bgame').innerHTML = '<option value="">Tutte le partite</option>' + GAMES.map((g,i)=>`<option value="${i}">${g[0]} @ ${g[1]} · ${g[2]}</option>`).join('');
-    $('bstat').innerHTML = '<option value="">Tutte le statistiche</option>' + Object.keys(STATS).map(k=>`<option value="${k}">${STATS[k].label}</option>`).join('');
-  }
-  const b = BOARD, side = state.side, rows = boardRows();
-  rows.sort((x,y)=>{ const a=boardSortVal(x,b.sort), c=boardSortVal(y,b.sort); return (typeof a==='string' ? a.localeCompare(c) : a-c) * b.dir; });
-  $('bcount').textContent = rows.length + ' props';
-  if(!rows.length){ $('boardList').innerHTML = '<div class="empty" style="margin-top:12px">Nessuna prop con questi filtri.</div>'; return; }
-  const cols = [['Giocatore','name'],['Stat','stat'],['Linea','line'],['L5','l5'],['L10','l10'],['L20','l20'],['Stagione','sea'],['H2H','h2h'],['Media L10','a10'],['Proiezione','pj'],['Matchup','match']];
-  const cell = h => `<td style="color:${col(h.pct)};font-weight:800">${pct(h.pct)}<small style="display:block;color:var(--muted);font-weight:500">${h.txt}</small></td>`;
-  $('boardList').innerHTML = `<div class="tblWrap"><table class="ptable"><thead><tr>${cols.map(([l,k])=>`<th data-bth="${k}" class="${k===b.sort?'sorted':''}">${l}${k===b.sort?(b.dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>
-  ${rows.slice(0,b.limit).map(r=>{ const p=r.p, o=p.odds&&p.odds[r.s]||{}, oq = side==='over'?o.over:o.under;
-    return `<tr data-p="${esc(p.name)}" data-st="${r.s}">
-      <td class="pl"><b>${esc(p.name)}</b>${p.doubt?' <span class="tag dub">?</span>':''}<small>${p.team} ${p.home?'vs':'@'} ${p.opp} · ${p.time}</small></td>
-      <td>${STATS[r.s].label}</td>
-      <td><b>${side==='over'?'O':'U'} ${lineTxt(p,r.s)}</b>${oq?` <small>@ ${fmt(oq,2)}</small>`:''}<br>${lineTag(p,r.s)}</td>
-      ${cell(r.l5)}${cell(r.l10)}${cell(r.l20)}${cell(r.sea)}${cell(r.h2h)}
-      <td style="color:${r.a10!==null&&passes(r.a10,r.L,side)?'var(--over)':'var(--under)'}">${r.a10===null?'–':fmt(r.a10)}</td>
-      <td>${!r.pj?'–':(()=>{ const pr = side==='over'?r.pj.pOver:r.pj.pUnder, top = r.pj.bin ? `<b>${side==='over'?'SÌ':'NO'}</b>` : `<b>${fmt(r.pj.proj)}</b> <small style="color:${r.pj.diff>=0?'var(--over)':'var(--under)'}">${r.pj.diff>=0?'+':''}${fmt(r.pj.diff)}</small>`;
-        return `${top}<small style="display:block;color:${col(pr)}">prob. ${pr}%</small>`; })()}</td>
-      <td>${r.m?`${gradeHTML(r.m.score)}<small style="display:block;color:var(--muted)">#${r.m.rankMost} vs ${POS[p.pos]}</small>`:'–'}</td></tr>`; }).join('')}
-  </tbody></table></div>${rows.length>b.limit?`<button class="btn" id="bmore" style="width:100%;justify-content:center;margin-top:8px">Mostra altre (${rows.length-b.limit})</button>`:''}`;
-}
-$('tab-board').addEventListener('input', e=>{
-  const t = e.target, b = BOARD;
-  if(t.id==='bq') b.q = t.value; else if(t.id==='bgame') b.game = t.value; else if(t.id==='bstat') b.stat = t.value;
-  else if(t.id==='breal') b.real = t.checked; else if(t.id==='bminl') b.minl = +t.value || 0; else return;
-  b.limit = 150; renderBoard();
-});
-$('tab-board').addEventListener('click', e=>{
-  const th = e.target.closest('th[data-bth]');
-  if(th){ const k = th.dataset.bth; if(BOARD.sort===k) BOARD.dir*=-1; else { BOARD.sort=k; BOARD.dir = k==='name'||k==='stat'?1:-1; } renderBoard(); return; }
-  if(e.target.id==='bmore'){ BOARD.limit += 150; renderBoard(); }
-});
+function renderBoard(){ PP.renderBoard(); }   // la Bacheca è la vista tabellare della stessa raccolta PP delle schede giocatore
 function renderFavs(){
   const items = favs.map(k=>{const [n,s]=k.split('|');const p=DATA.find(x=>x.name===n);return p&&p.lines[s]!==undefined?{p,s}:null}).filter(Boolean);
   $('favList').innerHTML = items.length ? items.map(({p,s})=>propCard(p,s,state.side)).join('')
     : `<div class="empty">Non hai preferiti per le partite ${DL.of}.<br>Apri una prop e tocca ☆ per salvarla qui.</div>`;
+  if(window.PP) PP.drawFavs();
 }
 
 /* ---------------- Home ---------------- */
@@ -1545,6 +1499,7 @@ function summaryHTML(p, stat, side, a){
     ${imp!==null?`<div class="imp">Le quote implicano ${fmt(side==='over'?imp:100-imp)}% ${side==='over'?'Over':'Under'}</div>`:''}</div>${cells}</div>`;
 }
 function renderSheet(){
+  if(sheetCtx.ent){ const en = PP.byId.get(sheetCtx.ent); if(!en) return closeSheet(); $('sheet').innerHTML = PP.entSheet(en); return; }
   const {p, stat, side} = sheetCtx, L = p.lines[stat], tc = teamColor(p.team);
   const a = analyze(p, stat, side), N = a.N;
   const home = a.logs.filter(g=>g.home), away = a.logs.filter(g=>!g.home);
@@ -1567,6 +1522,7 @@ function renderSheet(){
       <span style="font-size:12px;color:var(--muted)">${lineTag(p,stat)} linea <b style="color:var(--text);font-size:15px">${lineTxt(p,stat)}</b></span>
     </div>
     ${summaryHTML(p, stat, side, a)}
+    ${PP.quotesHTML(PP.entOf(p.name))}
     <div class="row" style="margin-top:12px">
       <button class="btn ${sheetCtx.fopen||nf?'on':''}" data-fopen="sheet">⚙️ Filtri ${nf?`<span class="dot">${nf}</span>`:''}</button>
       <span style="font-size:12px;color:var(--muted)">${a.n} partite dopo i filtri</span>
@@ -1774,44 +1730,50 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 }
 </script>
 <script>
-/* ---------------- Quote dei bookmaker italiani (PropLine -> Worker -> D1) ----------------
-   Lettura PUBBLICA in sola lettura: nessun login, nessuna credenziale, nessun segreto in questo file (l'URL del Worker è pubblico).
-   All'apertura mostra subito l'ultima copia salvata nel browser (se c'è), poi scarica l'ultima acquisizione e la sostituisce. */
+/* ---------------- Raccolta unica Player Props (PP) ----------------
+   Un solo modello in memoria per le due viste (schede e Bacheca) e per il dettaglio giocatore:
+   - giocatori e linee storiche: data.json (ESPN, The Odds API, stime del modello, linee inserite a mano);
+   - quote PropLine di ePlay24, Lottomatica e William Hill: lettura PUBBLICA del Worker (nessun login, nessun segreto in questo file).
+   Ogni valore conserva la propria provenienza. Un'offerta PropLine ha sempre il suo outcome_id: offerte distinte dello stesso bookmaker
+   sulla stessa linea restano distinte. Giocatori storici e PropLine si associano solo con lo stesso nome normalizzato DENTRO la stessa partita
+   (squadre + orario); in caso di dubbio restano separati e marcati "identità non verificata". */
 (()=>{
 const API = 'https://mynbaprediction-api-test.mnp-backend.workers.dev';
-const BOOKS = {eplay24:'ePlay24', lottomatica:'Lottomatica', williamhill_it:'William Hill'};
-const MK = {player_points:'Punti', player_rebounds:'Rimbalzi', player_assists:'Assist', player_points_rebounds_assists:'Punti+Rimb.+Assist',
-  player_points_assists:'Punti+Assist', player_points_rebounds:'Punti+Rimb.', player_rebounds_assists:'Rimb.+Assist'};
-const STALE_H = 6, CK = 'mnp-bcache', EVERY = 5*60*1000;   // oltre 6 ore: avviso "quote vecchie"; controllo di nuove acquisizioni ogni 5 minuti
-const S = {st:'loading', err:'', acq:null, rows:[], cached:false, busy:false, checked:0, q:'', mk:'', ev:'', bk:'', sort:'player', fav:false, max:100};
+const BOOKS = {eplay24:'ePlay24', lottomatica:'Lottomatica', williamhill_it:'William Hill'}, BK = Object.keys(BOOKS);
+const PL_MK = {player_points:'pts', player_rebounds:'reb', player_assists:'ast', player_points_rebounds_assists:'pra', player_points_assists:'pa', player_points_rebounds:'pr', player_rebounds_assists:'ra'};
+const MK_PL = Object.fromEntries(Object.entries(PL_MK).map(([k,v])=>[v,k]));
+const ORDER = ['pts','reb','ast','pra','pa','pr','ra'];                 // i sette mercati PropLine, nell'ordine di presentazione
+const SLUG = {sixers:'PHI',hornets:'CHA',knicks:'NY',cavaliers:'CLE',kings_nba:'SAC',kings:'SAC',magic:'ORL',trail_blazers:'POR',nets:'BKN',bulls:'CHI',heat:'MIA',suns_nba:'PHX',suns:'PHX',
+  timberwolves:'MIN',grizzlies:'MEM',pelicans:'NO',bucks:'MIL',spurs:'SA',pacers:'IND',lakers:'LAL',nuggets:'DEN',clippers:'LAC',celtics:'BOS',warriors:'GS',mavericks:'DAL',
+  rockets:'HOU',jazz:'UTAH',wizards:'WSH',raptors:'TOR',pistons:'DET',thunder:'OKC',hawks:'ATL'};
+const STALE_H = 6, CK = 'mnp-bcache', EVERY = 5*60*1000;                // oltre 6 ore: "quote vecchie"; nuova acquisizione cercata ogni 5 minuti
+const Q = {st:'loading', err:'', acq:null, rows:[], cached:false, busy:false, checked:0};
+const PP = window.PP = {ents:[], byId:new Map(), byFk:new Map(), byPl:new Map(), stats:{}, dirty:true, sig:null, cardMax:40, mk:''};
 let BF = []; try{ BF = JSON.parse(localStorage.getItem('mnp-bfavs')||'[]'); }catch(e){ BF = []; }
 const saveBF = () => { try{ localStorage.setItem('mnp-bfavs', JSON.stringify(BF)); }catch(e){} };
-const isFav = k => BF.some(f=>f.k===k);
 const when = ms => new Date(ms).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
 const hhmm = ms => new Date(ms).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
-const team = k => String(k||'?').replace(/_nba$/,'').split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
 const dec = a => a==null ? null : Math.round((a>0 ? 1+a/100 : 1+100/-a)*10000)/10000;   // stessa formula del Worker
-const EV = {};
-function ev(key){   // la chiave evento porta id, squadre e inizio UTC: "<id>:<trasferta>-<casa>:<AAAAMMGGTHHMM>"
-  if(EV[key]) return EV[key];
-  const [id,t,st] = String(key).split(':'), [a,h] = String(t||'').split('-'), m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)$/.exec(st||'');
-  const start = m ? Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]) : null;
-  return EV[key] = {away:team(a), home:team(h), start, label:`${team(a)} @ ${team(h)}${start?' · '+when(start):''}`};
-}
-/* copia locale compatta (indici + array): ~11.000 offerte in poche centinaia di KB. Se il browser rifiuta la scrittura la copia semplicemente non c'è. */
+const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’`-]/g,' ').replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+const teamTxt = k => String(k||'?').replace(/_nba$/,'').split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+const mkLabel = mk => (STATS[mk] && STATS[mk].label) || mk;
+const lineTxt2 = L => STATS[L.mk] && STATS[L.mk].bin ? 'Sì' : fmt(L.line,1);
+const best = o => Math.max(...o.map(x=>x.dec));
+
+/* ---------- 1) quote dal Worker: copia locale compatta + aggiornamento ---------- */
 function saveCache(){
   try{
     const M = [new Map(),new Map(),new Map(),new Map()], ix = (m,v) => m.has(v) ? m.get(v) : (m.set(v,m.size), m.size-1);
-    const r = S.rows.map(x=>[ix(M[0],x.event),ix(M[1],x.bookmaker),ix(M[2],x.player+'\t'+(x.player_name||'')),ix(M[3],x.market),x.line,x.over.american,x.source_ts]);
-    localStorage.setItem(CK, JSON.stringify({a:S.acq, E:[...M[0].keys()], B:[...M[1].keys()], P:[...M[2].keys()], M:[...M[3].keys()], r}));
+    const r = Q.rows.map(x=>[ix(M[0],x.event),ix(M[1],x.bookmaker),ix(M[2],x.player+'\t'+(x.player_name||'')),ix(M[3],x.market),x.line,x.over.american,x.source_ts,x.outcome_id,x.period]);
+    localStorage.setItem(CK, JSON.stringify({v:3, a:Q.acq, E:[...M[0].keys()], B:[...M[1].keys()], P:[...M[2].keys()], M:[...M[3].keys()], r}));
   }catch(e){ try{ localStorage.removeItem(CK); }catch(_){} }
 }
 function loadCache(){
   try{
-    const c = JSON.parse(localStorage.getItem(CK)||'null'); if(!c || !c.a || !Array.isArray(c.r) || !c.r.length) return;
-    S.rows = c.r.map(([e,b,p,m,line,am,ts])=>{ const [pl,nm] = c.P[p].split('\t'); return {event:c.E[e], bookmaker:c.B[b], player:pl, player_name:nm||null, market:c.M[m], line, source_ts:ts, over:{american:am, decimal:dec(am)}}; });
-    S.acq = c.a; S.cached = true; S.st = 'ready';
-  }catch(e){ S.rows = []; S.acq = null; }
+    const c = JSON.parse(localStorage.getItem(CK)||'null'); if(!c || c.v!==3 || !c.a || !Array.isArray(c.r) || !c.r.length) return;
+    Q.rows = c.r.map(([e,b,p,m,line,am,ts,oid,per])=>{ const [pl,nm] = c.P[p].split('\t'); return {event:c.E[e], bookmaker:c.B[b], player:pl, player_name:nm||null, market:c.M[m], line, source_ts:ts, outcome_id:oid, period:per, over:{american:am, decimal:dec(am)}}; });
+    Q.acq = c.a; Q.cached = true; Q.st = 'ready';
+  }catch(e){ Q.rows = []; Q.acq = null; }
 }
 async function api(path){
   const c = new AbortController(), t = setTimeout(()=>c.abort(), 20000);
@@ -1819,15 +1781,15 @@ async function api(path){
   finally{ clearTimeout(t); }
 }
 async function refresh(force){
-  if(S.busy) return;
-  S.busy = true; const prevRows = S.rows, prevSt = S.st; if(S.cached && S.st==='ready') drawMeta();
+  if(Q.busy) return;
+  Q.busy = true; const prevRows = Q.rows, prevSt = Q.st; if(Q.cached && Q.st==='ready') drawMeta();
   try{
     for(let attempt = 0;; attempt++){
       const l = await api('/api/public/latest');
       if(!l.ok) throw {status:l.status};
       const a = l.j.acquisition;
-      if(!a){ S.rows = []; S.acq = null; S.st = 'empty'; try{ localStorage.removeItem(CK); }catch(e){} break; }
-      if(!force && S.acq && S.acq.acq_key===a.acq_key && S.rows.length===a.rows){ S.acq = a; S.st = 'ready'; break; }   // nessuna novità: niente riscaricamento
+      if(!a){ Q.rows = []; Q.acq = null; Q.st = 'empty'; try{ localStorage.removeItem(CK); }catch(e){} break; }
+      if(!force && Q.acq && Q.acq.acq_key===a.acq_key && Q.rows.length===a.rows){ Q.acq = a; Q.st = 'ready'; break; }   // nessuna novità: niente riscaricamento
       const rows = []; let cur = null, gone = false;
       do{
         const r = await api(`/api/public/obs?acq=${encodeURIComponent(a.acq_key)}&limit=1000${cur?`&cursor=${encodeURIComponent(cur)}`:''}`);
@@ -1837,125 +1799,329 @@ async function refresh(force){
       }while(cur);
       if(gone) continue;
       if(rows.length!==a.rows) throw {partial:true};   // diverso dal totale dichiarato alla chiusura: copia incompleta, non si usa
-      S.acq = a; S.rows = rows; S.st = rows.length ? 'ready' : 'empty'; saveCache(); break;
+      Q.acq = a; Q.rows = rows; Q.st = rows.length ? 'ready' : 'empty'; saveCache(); break;
     }
-    S.cached = false; S.err = '';
+    Q.cached = false; Q.err = '';
   }catch(e){
-    S.err = e && e.partial ? 'Lettura incompleta.' : e && e.status ? `Il backend ha risposto con errore ${e.status}.` : 'Backend non raggiungibile.';
-    if(S.rows.length) S.cached = true; else S.st = 'error';   // con dati già in mano si continua a mostrarli, dichiarando che non sono stati aggiornati
+    Q.err = e && e.partial ? 'Lettura incompleta.' : e && e.status ? `Il backend ha risposto con errore ${e.status}.` : 'Backend non raggiungibile.';
+    if(Q.rows.length) Q.cached = true; else Q.st = 'error';   // con dati già in mano si continuano a mostrare, dichiarando che non sono aggiornati
   }finally{
-    S.busy = false; S.checked = Date.now();
-    if(S.rows!==prevRows || S.st!==prevSt) draw(); else drawMeta();
-    drawFavs();
+    Q.busy = false; Q.checked = Date.now();
+    if(Q.rows!==prevRows || Q.st!==prevSt){ PP.dirty = true; if(typeof DATA!=='undefined' && DATA.length) rerenderAll(); }
+    drawMeta(); drawFavs();
   }
 }
-function groups(){
-  const m = new Map();
-  for(const r of S.rows){
-    if(S.mk && r.market!==S.mk) continue;
-    if(S.ev && r.event!==S.ev) continue;
-    const k = [r.player,r.market,r.line,r.event].join('|');
-    let g = m.get(k); if(!g){ g = {k, name:r.player_name||r.player, market:r.market, line:r.line, event:r.event, by:{}}; m.set(k,g); }
-    (g.by[r.bookmaker] ||= []).push(r);
+
+/* ---------- 2) il modello unico ---------- */
+function build(){
+  const legacy = typeof DATA!=='undefined' ? DATA : [], G = (typeof META!=='undefined' && META && META.games) || [];
+  const ents = [], byId = new Map(), byFk = new Map(), byPl = new Map(), byGame = new Map(), evCache = new Map();
+  const mkEnt = o => { const e = {p:null, pl:null, lines:[], idx:new Map(), byMk:new Map(), n:0, nb:0, bestDec:0, ...o}; ents.push(e); byId.set(e.id, e); return e; };
+  const line = (e, mk, period, v) => { const k = mk+'|'+period+'|'+v; let L = e.idx.get(k);
+    if(!L){ L = {e, mk, period, line:v, offers:{}, n:0, nb:0, leg:null, fk:null, _h:{}}; e.idx.set(k, L); e.lines.push(L); } return L; };
+  const bl = (typeof META!=='undefined' && META && META.odds && META.odds.bookLines) || null;
+  for(const p of legacy){
+    const A = p.home ? p.opp : p.team, H = p.home ? p.team : p.opp;
+    const e = mkEnt({id:'L:'+p.team+':'+norm(p.name), name:p.name, team:p.team, opp:p.opp, home:p.home, gi:p.gameId, start:Date.parse(p.iso), A, H, p, ident:'espn'});
+    (byGame.get(p.gameId) || byGame.set(p.gameId, []).get(p.gameId)).push(e);
+    for(const s of Object.keys(p.lines)){
+      const L = line(e, s, STATS[s] && STATS[s].q1 ? 'q1' : 'full', p.lines[s]), o = p.odds && p.odds[s] || {};
+      const man = !!(p.man && p.man[s]), est = !man && !!(p.est && p.est[s]);
+      L.leg = {kind: man ? 'manuale' : est ? 'stima' : (L.period==='q1' ? 'q1' : 'oddsapi'), over:o.over||null, under:o.under||null, books:o.books||null,
+        src: man ? 'La tua linea' : est ? 'Stima del modello' : (L.period==='q1' ? (bl ? bl.book : 'Bookmaker')+' (1° quarto)' : 'The Odds API'), at: !man && !est && L.period==='q1' && bl ? Date.parse(bl.at) : null};
+    }
   }
-  let a = [...m.values()];
-  if(S.bk) a = a.filter(g=>g.by[S.bk]);
-  if(S.q){ const q = S.q.toLowerCase(); a = a.filter(g=>g.name.toLowerCase().includes(q) || ev(g.event).label.toLowerCase().includes(q)); }
-  if(S.fav) a = a.filter(g=>isFav(g.k));
-  const best = g => Math.max(0,...Object.values(g.by).flat().map(r=>r.over.decimal||0)), nb = g => Object.keys(g.by).length;
-  const cmp = {player:(x,y)=>x.name.localeCompare(y.name)||x.market.localeCompare(y.market)||x.line-y.line,
-    line:(x,y)=>y.line-x.line||x.name.localeCompare(y.name), best:(x,y)=>best(y)-best(x), books:(x,y)=>nb(y)-nb(x)||x.name.localeCompare(y.name)}[S.sort];
-  return a.sort(cmp);
+  const evi = key => { let v = evCache.get(key); if(v) return v;
+    const [, t, st] = String(key).split(':'), [a, h] = String(t||'').split('-'), m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)$/.exec(st||'');
+    const start = m ? Date.UTC(+m[1], m[2]-1, +m[3], +m[4], +m[5]) : null, A = SLUG[a] || null, H = SLUG[h] || null;
+    const gi = A && H && start!=null ? G.findIndex(g=>g.away===A && g.home===H && Math.abs(Date.parse(g.time)-start) < 6*36e5) : -1;
+    v = {A, H, an:teamTxt(a), hn:teamTxt(h), start, gi}; evCache.set(key, v); return v; };
+  const claimed = new Set(); let ignored = 0;
+  for(const r of Q.rows){
+    const pk = r.event+'|'+r.player, mk = PL_MK[r.market];
+    if(!mk || r.period!=='full'){ ignored++; continue; }
+    let e = byPl.get(pk);
+    if(!e){
+      const ev = evi(r.event), nm = r.player_name || r.player;
+      const c = ev.gi>=0 ? (byGame.get(ev.gi)||[]).filter(x=>norm(x.name)===norm(nm)) : [];
+      let ident = 'non_associata';
+      if(c.length===1 && !claimed.has(c[0].id)){ e = c[0]; claimed.add(e.id); e.ident = 'verificata'; }
+      else {
+        if(c.length) ident = 'ambigua';
+        e = mkEnt({id:'P:'+pk, name:nm, team:null, opp:null, home:null, gi:ev.gi>=0?ev.gi:null, start:ev.start, A:ev.A||ev.an, H:ev.H||ev.hn, ident});
+      }
+      e.pl = {event:r.event, key:r.player}; byPl.set(pk, e);
+    }
+    const L = line(e, mk, 'full', r.line);
+    (L.offers[r.bookmaker] || (L.offers[r.bookmaker] = [])).push({id:r.outcome_id, am:r.over.american, dec:r.over.decimal, ts:r.source_ts});
+    L.n++; L.fk = [r.player, r.market, r.line, r.event].join('|'); byFk.set(L.fk, L);
+  }
+  let lines = 0, offers = 0;
+  for(const e of ents){
+    for(const L of e.lines){
+      const bs = Object.values(L.offers); L.nb = bs.length; L.bestDec = L.nb ? Math.max(...bs.map(best)) : 0;
+      e.n += L.n; if(L.nb) e.nb++; e.bestDec = Math.max(e.bestDec, L.bestDec); offers += L.n; lines++;
+      (e.byMk.get(L.mk) || e.byMk.set(L.mk, []).get(L.mk)).push(L);
+    }
+    for(const a of e.byMk.values()) a.sort((x,y)=>x.line-y.line);
+    e.label = `${e.A||'?'} @ ${e.H||'?'}`;
+  }
+  Object.assign(PP, {ents, byId, byFk, byPl, dirty:false,
+    stats:{players:ents.length, withQuotes:ents.filter(e=>e.n).length, lines, quoteLines:ents.reduce((s,e)=>s+e.lines.filter(L=>L.n).length,0), offers, source:Q.rows.length, ignored,
+      perBook:BK.reduce((o,b)=>(o[b]=ents.reduce((s,e)=>s+e.lines.reduce((t,L)=>t+(L.offers[b]?L.offers[b].length:0),0),0),o),{}),
+      ident:ents.reduce((o,e)=>(o[e.ident]=(o[e.ident]||0)+1,o),{})}});
 }
-const cell = (g,b) => {
-  const o = (g.by[b]||[]).slice().sort((x,y)=>y.over.decimal-x.over.decimal);
-  if(!o.length) return `<td class="na" title="Nessuna quota da ${BOOKS[b]}">—</td>`;
-  const top = Math.max(...Object.values(g.by).flat().map(r=>r.over.decimal));
-  return `<td>${o.map(r=>`<b class="${r.over.decimal===top?'best':''}" title="${esc(BOOKS[b])} · americana ${r.over.american>0?'+':''}${r.over.american}${r.source_ts?' · letta '+esc(when(r.source_ts*1000)):''}">${fmt(r.over.decimal,2)}</b>`).join(' <span class="sep">·</span> ')}</td>`;
-};
-function drawList(){
-  const box = document.getElementById('bxList'); if(!box) return;
-  const g = groups(), show = g.slice(0,S.max);
-  document.getElementById('bxCount').textContent = `${g.length} ${g.length===1?'linea':'linee'}`;
-  box.innerHTML = !g.length ? `<div class="empty">Nessuna linea con questi filtri.</div>` : `<div class="bxWrap"><table class="bxT">
-    <thead><tr><th>Giocatore</th><th>Linea</th>${Object.values(BOOKS).map(n=>`<th>${n}</th>`).join('')}<th><span class="sr">Preferito</span></th></tr></thead>
-    <tbody>${show.map(x=>`<tr><td><b>${esc(x.name)}</b><div class="sub">${esc(MK[x.market]||x.market)} · ${esc(ev(x.event).away)} @ ${esc(ev(x.event).home)}</div></td>
-      <td class="ln"><b>${x.line+.5}+</b><div class="sub">Over ${fmt(x.line,1)}</div></td>${Object.keys(BOOKS).map(b=>cell(x,b)).join('')}
-      <td><button class="favBtn ${isFav(x.k)?'on':''}" data-bx="fav" data-k="${esc(x.k)}" aria-label="Preferito: ${esc(x.name)} ${esc(MK[x.market]||x.market)} ${x.line+.5}+" aria-pressed="${isFav(x.k)}">${isFav(x.k)?'★':'☆'}</button></td></tr>`).join('')}</tbody></table></div>
-    ${g.length>show.length ? `<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="more">Mostra altre ${Math.min(100,g.length-show.length)} (${show.length} di ${g.length})</button>` : ''}`;
-}
+const ensure = () => { const sg = typeof DATA!=='undefined' ? DATA.length+JSON.stringify(typeof MAN!=='undefined'?MAN:'') : ''; if(PP.dirty || PP.sig!==sg){ build(); PP.sig = sg; } };
+PP.build = () => { PP.dirty = true; ensure(); };
+PP.entOf = name => { ensure(); return PP.ents.find(e=>e.p && e.p.name===name) || null; };
+
+/* ---------- 3) stato e avvisi (uguali in Schede, Bacheca e dettaglio) ---------- */
+const identTag = e => e.ident==='verificata' ? '<span class="tag book" title="Stesso nome, nella stessa partita: quote PropLine e statistiche storiche collegate">IDENTITÀ VERIFICATA</span>'
+  : e.ident==='ambigua' ? '<span class="tag dub" title="Più giocatori storici con lo stesso nome nella partita: dati tenuti separati">IDENTITÀ AMBIGUA</span>'
+  : e.ident==='non_associata' ? '<span class="tag dub" title="Nessun giocatore storico con lo stesso nome nella partita: solo quote PropLine, senza statistiche">IDENTITÀ NON VERIFICATA</span>' : '';
 function metaHtml(){
-  const a = S.acq, ageH = (Date.now()/1000 - a.fetched_at)/3600, real = a.provider==='propline';
-  const per = {}; for(const r of S.rows) per[r.bookmaker] = (per[r.bookmaker]||0)+1;
-  const evs = [...new Set(S.rows.map(r=>r.event))], started = evs.filter(e=>ev(e).start && ev(e).start < Date.now()).length;
-  const down = S.cached && S.err;
-  const warn = ageH>STALE_H || !real || down;
-  return {cls:'bxMeta '+(warn?'old':''), html:`
-      ${real&&!down?'✅':'⚠️'} <b>Acquisizione ${real?'PropLine':esc(a.provider)}</b> · ${esc(when(a.fetched_at*1000))} (Roma) · ${ageH<1?Math.max(1,Math.round(ageH*60))+' min':fmt(ageH,1)+' ore'} fa<br>
-      ${Object.entries(BOOKS).map(([k,n])=>`${n}: <b>${per[k]||0}</b>`).join(' · ')} · ${evs.length} partite · ${S.rows.length} offerte
-      ${!real?'<br>⚠️ Questa acquisizione NON viene da PropLine (dati di prova): non sono quote reali.':''}
-      ${down?`<br>⚠️ <b>${esc(S.err)}</b> Sto mostrando l'ultima copia salvata nel browser, acquisita il ${esc(when(a.fetched_at*1000))}: non è detto che sia aggiornata.`
-        : S.cached ? '<br>Copia salvata nel browser: controllo se ci sono quote più recenti…'
-        : S.checked ? `<br><span class="sub">Controllato alle ${esc(hhmm(S.checked))} · si aggiorna da solo ogni 5 minuti.</span>` : ''}
-      ${ageH>STALE_H?`<br>⚠️ <b>Quote vecchie</b>: lette più di ${STALE_H} ore fa, possono essere cambiate o ritirate.`:''}
-      ${started?`<br>⚠️ ${started} partite su ${evs.length} sono già iniziate: le loro quote prematch non valgono più.`:''}
-      <br><span class="sub">Solo Full Game, soglie Over "N+" (la riga "14+" equivale a Over 13,5). Una quota "—" significa nessuna offerta di quel bookmaker nella lettura, non quota zero.</span>`};
+  const a = Q.acq, st = PP.stats || {};
+  if(Q.st==='loading') return {cls:'bxMeta old', html:'⏳ Caricamento delle quote dei bookmaker…'};
+  if(Q.st==='error') return {cls:'bxMsg err', html:`⚠️ ${esc(Q.err)} Non ho quote salvate da mostrare: restano i dati storici. <button class="btn" data-bx="reload">Riprova</button>`};
+  if(Q.st==='empty' || !a) return {cls:'bxMeta old', html:'Nessuna quota disponibile nel backend. <button class="btn" data-bx="reload">Ricarica</button>'};
+  const ageH = (Date.now()/1000 - a.fetched_at)/3600, real = a.provider==='propline', down = Q.cached && Q.err;
+  const evs = [...new Set(Q.rows.map(r=>r.event))], started = evs.filter(k=>{ const t = (/:(\d{8}T\d{4})$/.exec(k)||[])[1]; if(!t) return false;
+    return Date.UTC(+t.slice(0,4), +t.slice(4,6)-1, +t.slice(6,8), +t.slice(9,11), +t.slice(11,13)) < Date.now(); }).length;
+  return {cls:'bxMeta '+((ageH>STALE_H || !real || down)?'old':''), html:`
+    ${real&&!down?'✅':'⚠️'} <b>Quote ${real?'PropLine':esc(a.provider)}</b> · ${esc(when(a.fetched_at*1000))} (Roma) · ${ageH<1?Math.max(1,Math.round(ageH*60))+' min':fmt(ageH,1)+' ore'} fa<br>
+    ${Object.entries(BOOKS).map(([k,n])=>`${n}: <b>${(st.perBook||{})[k]||0}</b>`).join(' · ')} · ${evs.length} partite · ${Q.rows.length} offerte
+    ${!real?'<br>⚠️ Questa acquisizione NON viene da PropLine (dati di prova): non sono quote reali.':''}
+    ${down?`<br>⚠️ <b>${esc(Q.err)}</b> Sto mostrando l'ultima copia salvata nel browser, acquisita il ${esc(when(a.fetched_at*1000))}: non è detto che sia aggiornata.`
+      : Q.cached ? '<br>Copia salvata nel browser: controllo se ci sono quote più recenti…'
+      : Q.checked ? `<br><span class="sub">Controllato alle ${esc(hhmm(Q.checked))} · si aggiorna da solo ogni 5 minuti.</span>` : ''}
+    ${ageH>STALE_H?`<br>⚠️ <b>Quote vecchie</b>: lette più di ${STALE_H} ore fa, possono essere cambiate o ritirate.`:''}
+    ${started?`<br>⚠️ ${started} partite su ${evs.length} sono già iniziate: le loro quote prematch non valgono più.`:''}`};
 }
-function drawMeta(){ const m = document.getElementById('bxMeta'); if(!m || !S.acq) return; const x = metaHtml(); m.className = x.cls; m.innerHTML = x.html; }
-function draw(){
-  const root = document.getElementById('bxBody'); if(!root) return;
-  if(S.st==='loading'){ root.innerHTML = `<div class="empty" role="status">Caricamento delle quote…</div>`; return; }
-  if(S.st==='error'){ root.innerHTML = `<div class="bxMsg err" role="alert">⚠️ ${esc(S.err)} Non ho nessuna copia salvata da mostrare. Le altre sezioni dell'app non dipendono dal backend e restano utilizzabili.</div>
-      <button class="btn" data-bx="reload">Riprova</button>`; return; }
-  if(S.st==='empty'){ root.innerHTML = `<div class="empty">Nessuna quota disponibile nel backend.</div><button class="btn" data-bx="reload">Ricarica</button>`; return; }
-  const sel = (id,label,opts,val) => `<select id="${id}" aria-label="${label}"><option value="">${label}</option>${opts.map(([v,t])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
-  const mks = [...new Set(S.rows.map(r=>r.market))].map(m=>[m,MK[m]||m]);
-  const evs = [...new Set(S.rows.map(r=>r.event))].sort((x,y)=>(ev(x).start||0)-(ev(y).start||0)).map(e=>[e,ev(e).label]);
-  const x = metaHtml();
-  root.innerHTML = `
-    <div id="bxMeta" class="${x.cls}">${x.html}</div>
-    <div class="controls" style="margin-top:10px">
-      <div class="row"><input class="search" id="bxQ" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off" aria-label="Cerca giocatore" value="${esc(S.q)}">
-        ${sel('bxSort','Ordina',[['player','Giocatore A–Z'],['line','Linea più alta'],['best','Quota migliore'],['books','Più bookmaker']],S.sort).replace('<option value="">Ordina</option>','')}</div>
-      <div class="row">${sel('bxMk','Tutti i mercati',mks,S.mk)}${sel('bxEv','Tutte le partite',evs,S.ev)}${sel('bxBk','Tutti i bookmaker',Object.entries(BOOKS),S.bk)}</div>
-      <div class="row"><label class="toggle"><input type="checkbox" id="bxFav" ${S.fav?'checked':''}> Solo preferiti</label>
-        <button class="btn" data-bx="reload">↻ Ricarica</button><div class="count" id="bxCount" role="status"></div></div>
-    </div>
-    <div id="bxList"></div>`;
-  drawList();
+function drawMeta(){ const x = metaHtml(); document.querySelectorAll('.ppMeta').forEach(m=>{ m.className = 'ppMeta '+x.cls; m.innerHTML = x.html; }); }
+
+/* ---------- 4) pezzi di interfaccia condivisi ---------- */
+const isFavL = L => L.fk ? BF.some(f=>f.k===L.fk) : !!(L.e.p && L.period==='full' && favs.includes(L.e.p.name+'|'+L.mk));
+const hasFavE = e => e.lines.some(isFavL);
+const starBtn = L => (L.fk || (L.e.p && L.period==='full')) ? `<button class="favBtn ${isFavL(L)?'on':''}" data-bx="fav" data-e="${esc(L.e.id)}" data-lk="${esc(L.mk+'|'+L.period+'|'+L.line)}" aria-label="Preferito: ${esc(L.e.name)} ${esc(mkLabel(L.mk))} ${lineTxt2(L)}" aria-pressed="${isFavL(L)}">${isFavL(L)?'★':'☆'}</button>` : '';
+function offerCell(L, b){
+  const o = L.offers[b];
+  if(!o) return `<td class="na" title="Nessuna quota da ${BOOKS[b]} su questa linea">—</td>`;
+  const top = L.bestDec;
+  return `<td>${o.slice().sort((x,y)=>y.dec-x.dec).map(x=>`<b class="${x.dec===top?'best':''}" title="${esc(BOOKS[b])} · outcome ${esc(x.id)} · americana ${x.am>0?'+':''}${x.am}${x.ts?' · letta '+esc(when(x.ts*1000)):''}">${fmt(x.dec,2)}</b>`).join(' <span class="sep">·</span> ')}</td>`;
 }
+const otherTxt = L => !L.leg ? '' : L.leg.kind==='stima' ? '<span class="tag est">STIMA MODELLO</span>' : L.leg.kind==='manuale' ? `<span class="tag man">MIA LINEA</span>${L.leg.over?` <b>${fmt(L.leg.over,2)}</b>`:''}`
+  : `<span class="tag book" title="${esc(L.leg.src)}${L.leg.at?' · letto '+esc(when(L.leg.at)):''}">${L.leg.kind==='q1'?'1Q':'ODDS API'}</span>${L.leg.over?` O <b>${fmt(L.leg.over,2)}</b>`:''}${L.leg.under?` U ${fmt(L.leg.under,2)}`:''}${L.leg.books?` <small>(${L.leg.books} book)</small>`:''}`;
+function refLine(e, mk){
+  const ls = (e.byMk.get(mk)||[]).filter(L=>L.period==='full'); if(!ls.length) return null;
+  const score = L => L.nb*100 - (L.nb ? Math.abs(Object.values(L.offers).map(best).reduce((s,x)=>s+x,0)/L.nb - 2)*10 : 0) + (L.leg && L.leg.kind!=='stima' ? 50 : 0);
+  return ls.reduce((a,b)=>score(b)>score(a)?b:a);
+}
+const HN = {l5:l=>l.slice(0,5), l10:l=>l.slice(0,10), l20:l=>l.slice(0,20)};
+function hitN(L, k){   // sempre Over, sulla linea della riga (non sulla linea storica del giocatore)
+  if(L._h[k]!==undefined) return L._h[k];
+  const p = L.e.p; if(!p || L.period!=='full') return L._h[k] = {pct:null, txt:'–'};
+  const lg = k==='sea' ? p.logs.filter(g=>g.season===CUR_SEASON) : k==='h2h' ? p.logs.filter(g=>g.opp===p.opp) : HN[k](p.logs);
+  return L._h[k] = boardHit(lg, L.mk, L.line, 'over');
+}
+const hit10 = L => hitN(L, 'l10');
+function projOf(L){ const e = L.e; if(!e.p || L.period!=='full') return null; const c = e._pj || (e._pj = {});
+  if(c[L.mk]===undefined){ const m = e.p.lines[L.mk]!==undefined ? project(e.p, L.mk, e.p.logs) : null; c[L.mk] = m; } return c[L.mk]; }
+
+/* ---------- 5) vista a schede (Props) ---------- */
+function entRows(){
+  ensure();
+  const q = state.q.trim().toLowerCase(), mk = PP.mk;
+  return PP.ents.filter(e=>(state.game===null || e.gi===state.game)
+    && (!q || e.name.toLowerCase().includes(q) || (e.team||'').toLowerCase().includes(q) || (e.team&&teamName(e.team).toLowerCase().includes(q)) || e.label.toLowerCase().includes(q))
+    && (!mk || e.byMk.has(mk)) && (!state.realOnly || e.lines.some(L=>L.leg && L.leg.kind==='manuale')));
+}
+function card(e){
+  const mks = PP.mk ? [PP.mk] : ORDER.filter(m=>{ const r = refLine(e,m); return r && (r.nb || (r.leg && r.leg.kind!=='stima')); });
+  const show = mks.length ? mks : ORDER.filter(m=>e.byMk.has(m)).slice(0,3);
+  const tc = e.team ? teamColor(e.team) : '#8b97b3', pill = e.p && e.p.doubt ? ' <span class="tag dub">IN DUBBIO</span>' : '';
+  const rows = show.map(m=>{ const L = refLine(e,m); if(!L) return '';
+    const nl = (e.byMk.get(m)||[]).filter(x=>x.period==='full').length, h = hit10(L);
+    return `<div class="ppm"><span class="mk">${esc(STATS[m].short)}${h.pct==null?'':`<small style="color:${col(h.pct)}">L10 ${h.pct}%</small>`}</span><span class="rl"><b>${lineTxt2(L)}</b>${nl>1?`<small>+${nl-1} linee</small>`:''}</span>${L.nb ? BK.map(b=>{ const o = L.offers[b];
+        return o ? `<span class="q ${o.some(x=>x.dec===L.bestDec)?'best':''}">${o.slice().sort((x,y)=>y.dec-x.dec).map(x=>fmt(x.dec,2)).join(' · ')}</span>` : '<span class="q na" title="Nessuna quota">—</span>'; }).join('')
+      : `<span class="q3">${otherTxt(L)}</span>`}</div>`; }).join('');
+  return `<article class="prop ppc" data-bx="open" data-e="${esc(e.id)}" tabindex="0" role="button" aria-label="Apri il dettaglio di ${esc(e.name)}">
+    <div class="ph"><div class="av" style="background:${tc}33;border:2px solid ${tc}">${initials(e.name)}</div>
+      <div class="pn"><div class="n">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}${pill}</div>
+        <div class="m">${e.team?`${e.team} ${e.home?'vs':'@'} ${e.opp}`:esc(e.label)}${e.p&&POS1[e.p.pos]?' · '+POS1[e.p.pos]:''}${e.start?' · ore '+itTime(e.start):''}</div></div>
+      <div class="lineBox"><div class="s">${e.n?'OFFERTE':'LINEE'}</div><div class="l">${e.n || e.lines.filter(L=>L.period==='full').length}</div></div></div>
+    <div class="ppm hd"><span>Mercato</span><span>Linea</span>${BK.map(b=>`<span>${esc(BOOKS[b].replace('William Hill','W.Hill').replace('Lottomatica','Lottom.'))}</span>`).join('')}</div>
+    ${rows || '<div class="sub" style="padding:6px 0">Nessuna linea per il mercato scelto.</div>'}
+    <div class="foot"><span>${identTag(e)} ${e.n?`<span class="tag book">PROPLINE ${Q.acq?esc(hhmm(Q.acq.fetched_at*1000)):''}</span>`:'<span class="tag est">NESSUNA QUOTA PROPLINE</span>'}</span>
+      <span>${e.nb?`${e.nb} linee con quote`:''}</span></div></article>`;
+}
+PP.renderCards = function(){
+  const rows = entRows(), s = $('ppSort').value;
+  rows.sort((x,y)=> s==='name' ? x.name.localeCompare(y.name) : s==='game' ? ((x.start||0)-(y.start||0))||x.name.localeCompare(y.name)
+    : s==='best' ? y.bestDec-x.bestDec||x.name.localeCompare(y.name) : (y.n-x.n)||x.name.localeCompare(y.name));
+  $('count').textContent = rows.length + ' giocatori';
+  const el = $('list'), n = Math.min(PP.cardMax, rows.length);
+  el.innerHTML = '<div class="ppMeta bxMeta" style="margin-bottom:10px"></div>' + (!rows.length ? `<div class="empty" style="margin-top:12px">Nessun giocatore con questi filtri.</div>`
+    : `<div class="list">${rows.slice(0,n).map(card).join('')}</div>${rows.length>n?`<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="cmore">Mostra altri ${Math.min(40,rows.length-n)} (${n} di ${rows.length})</button>`:''}`);
+  drawMeta();
+};
+
+/* ---------- 6) Bacheca: tabella della STESSA raccolta ---------- */
+const BOARD2 = {q:'', game:'', player:'', stat:'', book:'', real:true, minl:0, sort:'nb', dir:-1, limit:150};   // predefinito: solo righe con una linea di bookmaker (le stime del modello si vedono togliendo la spunta)
+PP.board = BOARD2;
+function moreBtns(){   // righe aggiunte in coda (non si ridisegna la tabella): la raccolta completa si sfoglia a blocchi
+  const left = PP.bRows.length - BOARD2.limit, box = $('bmoreBox'); if(!box) return;
+  box.innerHTML = left>0 ? `<div class="row" style="margin-top:8px"><button class="btn" data-bx="bmore" data-n="150" style="flex:1;justify-content:center">Mostra altre ${Math.min(150,left)} (${BOARD2.limit} di ${PP.bRows.length})</button>${left>150?`<button class="btn" data-bx="bmore" data-n="1000" style="flex:1;justify-content:center">+${Math.min(1000,left)}</button>`:''}</div>` : `<p class="sub" style="text-align:center;margin-top:8px">Tutte le ${PP.bRows.length} linee sono visibili.</p>`;
+}
+function boardLines(){
+  ensure(); const b = BOARD2, q = b.q.trim().toLowerCase(), out = [];
+  for(const e of PP.ents){
+    if(b.game!=='' && e.gi!==+b.game) continue;
+    if(b.player && e.id!==b.player) continue;
+    if(q && !(e.name.toLowerCase().includes(q) || (e.team||'').toLowerCase().includes(q) || (e.team && teamName(e.team).toLowerCase().includes(q)) || e.label.toLowerCase().includes(q))) continue;
+    for(const L of e.lines){
+      if(b.stat && L.mk!==b.stat) continue;
+      if(b.book && !L.offers[b.book]) continue;
+      if(b.real && !(L.n || (L.leg && L.leg.kind!=='stima'))) continue;
+      if(b.minl && (hitN(L,'l10').pct ?? -1) < b.minl) continue;
+      out.push(L);
+    }
+  }
+  return out;
+}
+const bookBest = (L,b) => L.offers[b] ? best(L.offers[b]) : -1;
+function boardSortVal(L, k){
+  const pj = k==='pj' ? projOf(L) : null;
+  return {name:L.e.name, mk:mkLabel(L.mk), line:L.line, ep:bookBest(L,'eplay24'), lo:bookBest(L,'lottomatica'), wh:bookBest(L,'williamhill_it'), nb:L.nb, best:L.bestDec,
+    l5:hitN(L,'l5').pct ?? -1, l10:hitN(L,'l10').pct ?? -1, l20:hitN(L,'l20').pct ?? -1, sea:hitN(L,'sea').pct ?? -1, h2h:hitN(L,'h2h').pct ?? -1,
+    a10:L.e.p&&L.period==='full' ? avgOf(L.e.p.logs.slice(0,10), L.mk) : -1, pj: pj ? pj.proj-L.line : -99, acq:L.n && Q.acq ? Q.acq.fetched_at : 0}[k];
+}
+const hc = h => `<td style="color:${col(h.pct)};font-weight:800">${pct(h.pct)}<small style="display:block;color:var(--muted);font-weight:500">${h.txt}</small></td>`;
+const boardRow = L => { const e = L.e, pj = projOf(L), p = e.p, ok = p && L.period==='full', mt = ok ? matchup(p, L.mk, 'over') : null, a10 = ok ? avgOf(p.logs.slice(0,10), L.mk) : null;
+    return `<tr data-bx="open" data-e="${esc(e.id)}" data-mk="${esc(L.mk)}" tabindex="0" style="cursor:pointer">
+      <td class="pl"><b>${esc(e.name)}</b> ${identTag(e)}<small>${e.team?`${e.team} ${e.home?'vs':'@'} ${e.opp}`:esc(e.label)}${e.start?' · '+itTime(e.start):''}</small></td>
+      <td>${esc(mkLabel(L.mk))}${L.period==='q1'?' <span class="tag est">1Q</span>':''}</td>
+      <td><b>Over ${lineTxt2(L)}</b>${L.n?`<small style="display:block;color:var(--muted)">${L.line+.5}+</small>`:''}</td>
+      ${BK.map(k=>offerCell(L,k)).join('')}
+      <td>${L.nb}</td><td>${otherTxt(L)||'–'}</td>
+      ${hc(hitN(L,'l5'))}${hc(hitN(L,'l10'))}${hc(hitN(L,'l20'))}${hc(hitN(L,'sea'))}${hc(hitN(L,'h2h'))}
+      <td style="color:${a10!==null&&a10>L.line?'var(--over)':'var(--under)'}">${a10===null?'–':fmt(a10)}</td>
+      <td>${!pj||pj.bin?'–':`<b>${fmt(pj.proj)}</b> <small style="color:${pj.proj>=L.line?'var(--over)':'var(--under)'}">${pj.proj>=L.line?'+':''}${fmt(pj.proj-L.line)}</small>`}</td>
+      <td>${mt?`${gradeHTML(mt.score)}<small style="display:block;color:var(--muted)">#${mt.rankMost} vs ${POS[p.pos]}</small>`:'–'}</td>
+      <td><small>${L.n&&Q.acq?'PropLine<br>'+esc(when(Q.acq.fetched_at*1000)):L.leg?esc(L.leg.src):''}</small></td>
+      <td>${starBtn(L)}</td></tr>`; };
+PP.renderBoard = function(){
+  ensure();
+  const b = BOARD2;
+  if(!$('bgame').options.length){
+    $('bgame').innerHTML = '<option value="">Tutte le partite</option>' + GAMES.map((g,i)=>`<option value="${i}">${g[0]} @ ${g[1]} · ${g[2]}</option>`).join('');
+    $('bstat').innerHTML = '<option value="">Tutti i mercati</option>' + Object.keys(STATS).map(k=>`<option value="${k}">${STATS[k].label}</option>`).join('');
+    $('bbook').innerHTML = '<option value="">Tutti i bookmaker</option>' + Object.entries(BOOKS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+  }
+  const pl = $('bplayer'), want = PP.ents.length + ':' + b.game; if(pl.dataset.k!==want){ pl.dataset.k = want;
+    pl.innerHTML = '<option value="">Tutti i giocatori</option>' + PP.ents.filter(e=>b.game==='' || e.gi===+b.game).sort((x,y)=>x.name.localeCompare(y.name)).map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join(''); pl.value = b.player; }
+  const rows = boardLines();
+  rows.sort((x,y)=>{ const a = boardSortVal(x,b.sort), c = boardSortVal(y,b.sort), ma = a===-1||a===-99, mc = c===-1||c===-99;
+    if(ma!==mc) return ma ? 1 : -1;   // valori mancanti (nessuna quota, nessuno storico) sempre in fondo, in entrambi i versi
+    return ((typeof a==='string' ? a.localeCompare(c) : a-c) * b.dir) || x.e.name.localeCompare(y.e.name) || x.line-y.line; });
+  const sev = BK.reduce((o,k)=>(o[k]=rows.reduce((s,L)=>s+(L.offers[k]?L.offers[k].length:0),0),o),{});
+  $('bcount').textContent = `${rows.length} linee · ${Object.values(sev).reduce((a,c)=>a+c,0)} offerte`;
+  const th = (l,k) => `<th data-bth="${k}" class="${k===b.sort?'sorted':''}">${l}${k===b.sort?(b.dir<0?' ↓':' ↑'):''}</th>`;
+  const head = `<div class="ppMeta bxMeta" style="margin-bottom:10px"></div>`;
+  if(!rows.length){ $('boardList').innerHTML = head + '<div class="empty" style="margin-top:12px">Nessuna linea con questi filtri.</div>'; drawMeta(); return; }
+  const side = state.side;
+  $('boardList').innerHTML = head + `<div class="tblWrap"><table class="ptable"><thead><tr>${th('Giocatore','name')}${th('Mercato','mk')}${th('Linea','line')}${th('ePlay24','ep')}${th('Lottomatica','lo')}${th('William Hill','wh')}${th('Book','nb')}<th>Altre fonti</th>${th('L5','l5')}${th('L10','l10')}${th('L20','l20')}${th('Stagione','sea')}${th('H2H','h2h')}${th('Media L10','a10')}${th('Proiez.','pj')}<th>Matchup</th>${th('Acquisizione','acq')}<th><span class="sr">Preferito</span></th></tr></thead><tbody>
+  ${rows.slice(0,b.limit).map(boardRow).join('')}
+  </tbody></table></div><div id="bmoreBox"></div>`;
+  PP.bRows = rows; moreBtns(); drawMeta();
+};
+
+/* ---------- 7) dettaglio: sezione "Quote e linee" (dentro l'unico dettaglio giocatore) ---------- */
+function mkTable(e, mk){
+  const ls = (e.byMk.get(mk)||[]).filter(L=>L.period==='full'); if(!ls.length) return '';
+  const p = e.p, a = p ? avgOf(p.logs.slice(0,10), mk) : null, pj = ls[0] && p ? projOf(ls[0]) : null;
+  return `<div class="ppt"><h3>${esc(mkLabel(mk))} <small>${ls.length} linee · ${ls.reduce((s,L)=>s+L.n,0)} offerte${p?` · media L10 <b>${fmt(a)}</b>`:''}${pj&&!pj.bin?` · proiezione del modello <b>${fmt(pj.proj)}</b> <span class="tag est">MODELLO</span>`:''}</small></h3>
+    <div class="bxWrap"><table class="bxT"><thead><tr><th>Linea</th>${BK.map(b=>`<th>${esc(BOOKS[b])}</th>`).join('')}<th>Altre fonti</th>${p?'<th>L10</th>':''}<th><span class="sr">Preferito</span></th></tr></thead><tbody>
+    ${ls.map(L=>{ const h = hitN(L,'l10'); return `<tr><td class="ln"><b>Over ${lineTxt2(L)}</b>${L.n?`<div class="sub">${L.line+.5}+</div>`:''}</td>${BK.map(b=>offerCell(L,b)).join('')}<td>${otherTxt(L)||'–'}</td>${p?`<td style="color:${col(h.pct)}">${h.pct==null?'–':h.pct+'%'}</td>`:''}<td>${starBtn(L)}</td></tr>`; }).join('')}
+    </tbody></table></div></div>`;
+}
+PP.quotesHTML = function(e){
+  if(!e) return '';
+  const a = Q.acq, others = e.lines.filter(L=>!(L.period==='full' && ORDER.includes(L.mk)) );
+  const lastLog = e.p && e.p.logs[0] ? e.p.logs[0].date.toLocaleDateString('it-IT',{day:'numeric',month:'short'}) : null;
+  const src = [e.n && a ? `<b>PropLine</b> (ePlay24, Lottomatica, William Hill): acquisizione del ${esc(when(a.fetched_at*1000))} (Roma)` : '<b>PropLine</b>: nessuna quota per questo giocatore nell\'ultima acquisizione',
+    e.p && typeof META!=='undefined' && META ? `<b>The Odds API</b> e linee del modello: data.json aggiornato il ${esc(when(Date.parse(META.updated)))}` : '',
+    lastLog ? `<b>ESPN</b>: box score fino al ${esc(lastLog)}` : '<b>ESPN</b>: nessuna statistica storica associata in modo verificabile'].filter(Boolean);
+  return `<section class="ppq"><h2 style="margin-top:14px">Quote e linee di ${esc(e.name)}</h2>
+    ${(x=>`<div class="ppMeta ${x.cls}">${x.html}</div>`)(metaHtml())}
+    <p class="sub" style="margin:8px 0">${identTag(e)} ${e.label}${e.start?' · ore '+itTime(e.start):''}${e.ident==='non_associata'||e.ident==='ambigua'?' · solo quote PropLine: le statistiche storiche non sono state collegate perché l\'identità non è verificabile.':''}</p>
+    ${ORDER.map(m=>mkTable(e,m)).join('') || '<div class="empty">Nessuna linea per i sette mercati.</div>'}
+    ${others.length?`<details class="ppt"><summary>Altre linee storiche e stime (${others.length})</summary><div class="bxWrap"><table class="bxT"><thead><tr><th>Mercato</th><th>Linea</th><th>Fonte</th></tr></thead><tbody>${others.sort((x,y)=>x.mk.localeCompare(y.mk)).map(L=>`<tr><td>${esc(mkLabel(L.mk))}${L.period==='q1'?' <span class="tag est">1Q</span>':''}</td><td><b>${lineTxt2(L)}</b></td><td>${otherTxt(L)}<div class="sub">${esc(L.leg?L.leg.src:'')}</div></td></tr>`).join('')}</tbody></table></div></details>`:''}
+    <p class="sub" style="margin-top:8px">Fonti e date:<br>${src.join('<br>')}</p></section>`;
+};
+PP.entSheet = function(e){   // giocatore senza statistiche storiche collegate: stessa intestazione, stesse quote
+  return `<div class="sh"><div class="av" style="background:#8b97b333;border:2px solid #8b97b3">${initials(e.name)}</div>
+    <div style="min-width:0"><div style="font-weight:800;font-size:18px">${esc(e.name)}</div><div style="color:var(--muted);font-size:13px">${esc(e.label)}${e.start?' · ore '+itTime(e.start):''}</div></div>
+    <button class="x" data-close aria-label="Chiudi" style="margin-left:auto">✕</button></div>${PP.quotesHTML(e)}
+    <p style="color:var(--muted);font-size:11.5px;margin-top:14px">Quote dei bookmaker via PropLine, a scopo informativo. 18+</p>`;
+};
+PP.open = function(id, mk){
+  ensure(); const e = PP.byId.get(id); if(!e) return;
+  if(e.p){ const s = mk && e.p.lines[mk]!==undefined ? mk : (ORDER.find(m=>e.p.lines[m]!==undefined) || Object.keys(e.p.lines)[0]); openSheet(e.p.name, s, 'over'); return; }
+  sheetCtx = {p:null, ent:e.id, stat:null, side:'over', sel:null, fopen:false}; renderSheet(); $('sheetBg').classList.add('open'); document.body.style.overflow = 'hidden';
+};
+
+/* ---------- 8) Preferiti: quote salvate (chiavi mnp-bfavs invariate) ---------- */
 function drawFavs(){
   const box = document.getElementById('bkFavs'); if(!box) return;
-  if(!BF.length){ box.innerHTML=''; return; }
-  const all = new Map(); if(S.st==='ready') for(const r of S.rows){ const k=[r.player,r.market,r.line,r.event].join('|'); (all.get(k)||all.set(k,{by:{}}).get(k)).by[r.bookmaker]=r.over.decimal; }
-  box.innerHTML = `<h2>Quote salvate <span class="tag book">NUOVO</span></h2><div class="box">${BF.map(f=>{
-    const q = all.get(f.k);
-    return `<div class="bxFav"><div><b>${esc(f.name)}</b> · ${esc(MK[f.market]||f.market)} ${f.line+.5}+<div class="sub">${esc(ev(f.event).label)} · ${q ? Object.entries(BOOKS).map(([b,n])=>`${n} ${q.by[b]?fmt(q.by[b],2):'—'}`).join(' · ') : 'nessuna quota nell\'ultima acquisizione'}</div></div>
-      <button class="favBtn on" data-bx="fav" data-k="${esc(f.k)}" aria-label="Rimuovi dai preferiti: ${esc(f.name)}">★</button></div>`; }).join('')}</div>`;
+  if(!BF.length){ box.innerHTML = ''; return; }
+  ensure();
+  box.innerHTML = `<h2>Quote salvate</h2><div class="box">${BF.map(f=>{
+    const L = PP.byFk.get(f.k), e = L && L.e;
+    const q = L && L.nb ? BK.map(b=>`${BOOKS[b]} ${L.offers[b]?L.offers[b].map(x=>fmt(x.dec,2)).join(' · '):'—'}`).join(' · ') : (Q.st==='ready' ? 'nessuna quota nell\'ultima acquisizione' : 'quote non ancora caricate');
+    return `<div class="bxFav"><div ${e?`data-bx="open" data-e="${esc(e.id)}" data-mk="${esc(L.mk)}" role="button" tabindex="0" style="cursor:pointer;flex:1"`:'style="flex:1"'}><b>${esc(f.name)}</b> · ${esc(mkLabel(PL_MK[f.market]||f.market))} ${f.line+.5}+<div class="sub">${esc(e?e.label:(f.event||''))} · ${q}</div></div>
+      <button class="favBtn on" data-bx="unfav" data-k="${esc(f.k)}" aria-label="Rimuovi dai preferiti: ${esc(f.name)}">★</button></div>`; }).join('')}</div>`;
 }
-const root = document.getElementById('bk'); if(!root) return;
-root.addEventListener('input', e=>{ if(e.target.id==='bxQ'){ S.q=e.target.value; S.max=100; drawList(); } });
-root.addEventListener('change', e=>{
-  const t=e.target, m={bxMk:'mk',bxEv:'ev',bxBk:'bk',bxSort:'sort'};
-  if(m[t.id]){ S[m[t.id]]=t.value; S.max=100; drawList(); } else if(t.id==='bxFav'){ S.fav=t.checked; S.max=100; drawList(); }
-});
+PP.drawFavs = drawFavs;
+function toggleFav(L){
+  if(L.fk){
+    const i = BF.findIndex(f=>f.k===L.fk);
+    if(i>=0) BF.splice(i,1); else BF.push({k:L.fk, name:L.e.name, market:MK_PL[L.mk], line:L.line, event:L.e.pl.event});
+    saveBF();
+  } else if(L.e.p){
+    const k = L.e.p.name+'|'+L.mk; favs = favs.includes(k) ? favs.filter(x=>x!==k) : [...favs, k]; saveFavs();
+  }
+}
+
+/* ---------- 9) eventi ---------- */
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-bx]'); if(!b) return;
   const a = b.dataset.bx;
-  if(a==='reload'){ if(S.st!=='ready'){ S.st='loading'; draw(); } refresh(true); }
-  else if(a==='more'){ S.max+=100; drawList(); }
-  else if(a==='fav'){
-    const k = b.dataset.k, i = BF.findIndex(f=>f.k===k);
-    if(i>=0) BF.splice(i,1);
-    else { const r = S.rows.find(r=>[r.player,r.market,r.line,r.event].join('|')===k); if(r) BF.push({k, name:r.player_name||r.player, market:r.market, line:r.line, event:r.event}); }
-    saveBF(); drawList(); drawFavs();
-  }
+  if(a==='open'){ PP.open(b.dataset.e, b.dataset.mk); return; }
+  if(a==='fav'){ e.stopPropagation(); ensure(); const en = PP.byId.get(b.dataset.e); const L = en && en.idx.get(b.dataset.lk); if(!L) return;
+    toggleFav(L); const sc = sheetCtx ? $('sheet').scrollTop : 0; rerenderAll(); drawFavs(); if(sheetCtx) $('sheet').scrollTop = sc; return; }
+  if(a==='unfav'){ BF = BF.filter(f=>f.k!==b.dataset.k); saveBF(); rerenderAll(); drawFavs(); return; }
+  if(a==='cmore'){ PP.cardMax += 40; PP.renderCards(); return; }
+  if(a==='bmore'){ const from = BOARD2.limit; BOARD2.limit += +b.dataset.n || 150; const tb = document.querySelector('#boardList tbody'); if(tb) tb.insertAdjacentHTML('beforeend', PP.bRows.slice(from, BOARD2.limit).map(boardRow).join('')); moreBtns(); return; }
+  if(a==='reload'){ if(Q.st!=='ready'){ Q.st = 'loading'; drawMeta(); } refresh(true); }
+}, true);
+document.addEventListener('change', e=>{ if(e.target.id==='ppSort' || e.target.id==='ppMk'){ PP.mk = $('ppMk').value; PP.cardMax = 40; PP.renderCards(); } });
+document.addEventListener('keydown', e=>{ if((e.key==='Enter' || e.key===' ') && e.target.matches && e.target.matches('[data-bx=open][tabindex]')){ e.preventDefault(); PP.open(e.target.dataset.e, e.target.dataset.mk); } });
+$('tab-board').addEventListener('input', e=>{
+  const t = e.target, b = BOARD2, m = {bq:'q', bgame:'game', bplayer:'player', bstat:'stat', bbook:'book'};
+  if(m[t.id]){ b[m[t.id]] = t.value; if(t.id==='bgame') b.player = ''; } else if(t.id==='breal') b.real = t.checked; else if(t.id==='bminl') b.minl = +t.value || 0;
+  else if(t.id==='bsort'){ const [k,d] = t.value.split(':'); b.sort = k; b.dir = +d; } else return;
+  if(t.id!=='bsort') $('bsort').value = b.sort+':'+b.dir;
+  b.limit = 150; PP.renderBoard();
 });
-const g0 = window.goTab; window.goTab = function(t){ g0(t); if(t==='fav') drawFavs(); };
-loadCache(); draw(); drawFavs(); refresh();
+$('tab-board').addEventListener('click', e=>{
+  const th = e.target.closest('th[data-bth]'); if(!th) return;
+  const k = th.dataset.bth, b = BOARD2; if(b.sort===k) b.dir *= -1; else { b.sort = k; b.dir = k==='name'||k==='mk' ? 1 : -1; }
+  $('bsort').value = b.sort+':'+b.dir; PP.renderBoard();
+});
+loadCache(); drawMeta(); drawFavs(); refresh();
 setInterval(()=>{ if(!document.hidden) refresh(); }, EVERY);
 setInterval(drawMeta, 60000);   // l'età dei dati avanza anche senza nuove richieste
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && Date.now()-S.checked > 60000) refresh(); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && Date.now()-Q.checked > 60000) refresh(); });
 })();
 </script>
 </body>
