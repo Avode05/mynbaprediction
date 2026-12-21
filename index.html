@@ -373,6 +373,7 @@
   .stg .mt{grid-row:1/3;grid-column:3;display:grid;place-items:center;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px}
   .kpis{border-radius:999px}
   #tab-props[data-v=players] .lg,#tab-props[data-v=markets] .lg,#tab-props:not([data-v=players]) .pp{display:none}
+  .liveb{background:#ef4444;color:#fff;border-radius:5px;padding:0 5px;font-size:9.5px;font-weight:800}
   .mmet{margin:10px 0 -6px;font-size:12px;color:var(--over)}.mmet b{font-size:15px;background:rgba(34,197,94,.14);padding:2px 9px;border-radius:9px}
   .ppc{cursor:pointer}.ppc:focus-visible{outline:2px solid var(--accent)}
   .ppm{display:grid;grid-template-columns:54px 46px repeat(3,minmax(0,1fr));gap:4px 6px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
@@ -517,7 +518,14 @@
     <div class="info"><h3>🔴 Live</h3><p>Durante le partite, in cima alla scheda AI: i Consigli AI e i tuoi preferiti con il valore attuale, la barra verso la linea e quanto manca. Dati ESPN, aggiornati ogni minuto mentre una partita è in corso.</p></div>
     <div class="info"><h3>Linee</h3><p><span class="tag man">MIA LINEA</span> inserita da te · <span class="tag book">BOOKMAKER</span> scaricata automaticamente · <span class="tag est">STIMATA</span> calcolata dalle medie. Le quote che inserisci servono anche per la probabilità implicita.</p></div>
     <div class="info"><h3>Quote dei bookmaker (Giocatori e Bacheca)</h3><p>Le schede <b>Giocatori</b> e la <b>Bacheca</b> sono due viste degli stessi dati: ogni riga è una linea di un giocatore con le quote Over di ePlay24, Lottomatica e William Hill (via PropLine, solo Full Game, soglie "N+" = linea N−0,5). Se lo stesso bookmaker ha più offerte sulla stessa linea le vedi tutte (es. 2,08 · 2,06). Tocca un giocatore o una riga per il dettaglio completo, con tutte le linee e le fonti con data. <span class="tag dub">IDENTITÀ NON VERIFICATA</span> = giocatore presente solo nelle quote PropLine: non c'è una corrispondenza sicura con le statistiche ESPN, quindi i dati restano separati. Le stime del modello e le linee storiche sono sempre etichettate e non sono quote.</p></div>
-    <div class="info"><h3>Cosa non c'è (dati non gratuiti)</h3><p>Passaggi effettuati, assist potenziali, occasioni di rimbalzo, tipi di gioco (pick-and-roll, zone di tiro) e linee storiche dei bookmaker partita per partita: richiedono dati di tracking a pagamento.</p></div>
+    <div class="info"><h3>📊 Grafico partita (Prop Progress)</h3><p>Tocca una barra dello storico: si apre la partita con l'andamento cumulativo per quarto (Q1–Q4/OT) e la linea della prop, le statistiche del giocatore e il boxscore di entrambe le squadre. Fonte: play-by-play e boxscore ESPN, scaricati solo all'apertura. Se per una partita ESPN non fornisce il play-by-play, lo dice e mostra solo il boxscore: la progressione non viene mai ricostruita. Se i totali del play-by-play differiscono dal boxscore compare un avviso. Per la partita in corso si aggiorna ogni 30 secondi.</p></div>
+    <div class="info"><h3>🏀 Shot Chart</h3><p>Nella scheda giocatore: tiri reali sul mezzo campo (coordinate ESPN), modalità Giocatore / Edge / Difesa, filtri Stagione, L5, L10, L20, H2H e periodo, con tentativi, segnati, % e confronto per zona con la media del campione caricato. Il primo caricamento scarica circa 0,5 MB a partita e parte solo su tua richiesta. Limiti: niente classifica 1–30 per zona (servirebbero i tiri di tutte le squadre); la difesa usa le ultime 10 partite dell'avversario; i tiri liberi e i tiri oltre metà campo non entrano nelle zone.</p></div>
+    <div class="info"><h3>🆚 Pagina Matchup e Squadra</h3><p>Dal giocatore tocca <b>Matchup</b>, dal matchup tocca il badge della squadra avversaria: classifica, ultime 5 partite, infortuni (ESPN, con data e stato), difesa per ruolo e risultati recenti dei giocatori monitorati nello stesso ruolo. La favorevolezza usa la posizione della difesa avversaria nel concedere la statistica a quel ruolo (1ª = concede di più). Da una squadra si naviga alle sue props e ai giocatori; il selettore copre tutte le 30 squadre.</p></div>
+    <div class="info"><h3>🏷️ Classifiche (Props)</h3><p>Vista <b>Classifiche</b>: cinque liste con la metrica scritta sopra ciascuna (hit rate L10, crescita L5 contro stagione, media L10 meno linea, margine del modello, rank del matchup). Solo linee con quote reali. Nessuna popolarità o fantamedia.</p></div>
+    <div class="info"><h3>⭐ Preferiti e giocatori seguiti</h3><p>La stella salva una linea con giocatore, partita, mercato, linea, bookmaker e identificativi delle offerte; alla riapertura le quote sono quelle attuali e, se un'offerta è cambiata o non c'è più, lo segnala senza cancellare il preferito. L'occhio nella scheda segue un giocatore. I preferiti salvati prima dell'aggiornamento continuano a funzionare.</p></div>
+    <div class="info"><h3>🔎 Filtri avanzati e preset</h3><p>Bookmaker, squadra, ruolo, periodo di hit rate, linea e quota minime/massime, matchup: ogni opzione mostra quanti giocatori restano e quelle senza risultati sono disattivate. Puoi salvare i filtri con un nome e ricaricarli (restano sul dispositivo). Non c'è il filtro Under perché i bookmaker collegati forniscono solo Over.</p></div>
+    <div class="info"><h3>Limiti dei dati</h3><p>Le linee storiche dei bookmaker non vengono conservate, quindi lo storico delle quote non è disponibile. Il feed ESPN può omettere qualche evento: in quel caso la differenza è segnalata. Punteggi e stato partita compaiono solo quando ESPN li fornisce.</p></div>
+    <div class="info"><h3>Cosa non c'è (dati non gratuiti)</h3><p>Passaggi effettuati, assist potenziali, occasioni di rimbalzo, tipi di gioco (pick-and-roll) e linee storiche dei bookmaker partita per partita: richiedono dati di tracking a pagamento.</p></div>
     <div class="info"><h3>Gioco responsabile</h3><p>MyNbaPrediction è uno strumento di analisi statistica, non un sito di scommesse. Il gioco è vietato ai minori di 18 anni e può causare dipendenza. Telefono Verde Nazionale gioco d'azzardo: <b>800 558 822</b>.</p></div>
   </section>
 </main>
@@ -840,7 +848,7 @@ $('today').textContent = new Date().toLocaleDateString('it-IT',{weekday:'short',
 
 function renderGames(){
   $('games').innerHTML = `<button class="game ${state.game===null?'on':''}" data-g="all"><div class="teams">Tutte</div><div class="time">${GAMES.length} partite</div></button>` +
-    GAMES.map(([a,h,t],i)=>`<button class="game ${state.game===i?'on':''}" data-g="${i}"><div class="teams">${a} <span>@</span> ${h}</div><div class="time">ore ${t}</div></button>`).join('');
+    GAMES.map(([a,h,t],i)=>`<button class="game ${state.game===i?'on':''}" data-g="${i}"><div class="teams">${a} <span>@</span> ${h}</div><div class="time">${window.GX && GX.chip ? GX.chip(a,h,t) : 'ore '+t}</div></button>`).join('');
 }
 function renderChips(){
   $('statChips').innerHTML = Object.entries(STATS).map(([k,v])=>`<button class="chip ${state.stat===k?'on':''}" data-s="${k}">${v.label}</button>`).join('');
@@ -2705,6 +2713,36 @@ GX.act = (k, a) => {
 };
 document.addEventListener('change', e=>{ const s = e.target.closest('[data-gxsel=team]'); if(!s || !sheetCtx || !sheetCtx.team) return;
   sheetCtx.team = s.value; PP.team.mk = ''; PP.team.max = 20; renderSheet(); $('sheet').scrollTop = 0; });
+})();
+</script>
+<script>
+/* ---------- Ticker partite: stato e punteggi dallo scoreboard ESPN, solo con Props visibile ---------- */
+(function(){
+const GX = window.GX; GX.tick = {}; let last = 0, busy = false;
+const ET = t => new Date(t).toLocaleDateString('en-CA', {timeZone:'America/New_York'}).replace(/-/g, '');
+GX.chip = (a, h, t) => {
+  const x = GX.tick[a+'@'+h]; if(!x || x.st==='pre') return 'ore ' + t;
+  if(x.st==='in') return '<span class="liveb">LIVE</span> ' + x.as + '-' + x.hs + ' · ' + (x.per>4 ? 'OT' : 'Q'+x.per) + ' ' + esc(x.clock);
+  return 'Finale ' + x.as + '-' + x.hs;
+};
+async function load(){
+  if(busy || !META || !META.games || !META.games.length) return; busy = true;
+  try{
+    const out = {};
+    for(const d of [...new Set(META.games.map(g=>ET(g.time)))]){ const j = await GX.J(GX.ESPN + 'scoreboard?dates=' + d);
+      for(const ev of j.events){ const cs = ev.competitions[0].competitors, a = cs.find(c=>c.homeAway==='away'), h = cs.find(c=>c.homeAway==='home');
+        out[a.team.abbreviation + '@' + h.team.abbreviation] = {st:ev.status.type.state, per:ev.status.period, clock:ev.status.displayClock, as:+a.score, hs:+h.score}; } }
+    GX.tick = out; last = Date.now(); renderGames();
+  }catch(e){ /* senza rete restano gli orari: nessun punteggio inventato */ }
+  busy = false;
+}
+GX.loadTicker = load;
+// frequenza: 30 s con partite live, 2 min se ce ne sono in programma, 10 min se sono tutte finite; mai a Props nascosta
+setInterval(()=>{ if(document.hidden || $('tab-props').classList.contains('hidden')) return;
+  const v = Object.values(GX.tick), every = v.some(x=>x.st==='in') ? 3e4 : v.some(x=>x.st==='pre') || !v.length ? 12e4 : 6e5;
+  if(Date.now() - last > every) load(); }, 15000);
+document.addEventListener('click', e=>{ if(e.target.closest('nav button, [data-tab]')) setTimeout(()=>{ if(!$('tab-props').classList.contains('hidden') && Date.now() - last > 3e4) load(); }, 300); }, true);
+setTimeout(load, 3000);
 })();
 </script>
 </body>
