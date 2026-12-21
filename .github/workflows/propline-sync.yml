@@ -1,0 +1,55 @@
+name: Quote PropLine -> D1
+
+# Acquisisce le quote dei bookmaker italiani da PropLine (UNA richiesta globale) e le scrive nel Worker/D1 di test.
+# Separato dal workflow produttivo "Aggiorna dati NBA": non lo tocca e non scrive nel repository.
+# Servono i GitHub Secrets PROPLINE_API_KEY e INGEST_WRITE (nomi soltanto: i valori non stanno mai nel codice).
+on:
+  schedule:
+    - cron: "17 */4 * * *"   # ogni 4 ore (UTC), al minuto 17: GitHub puo' ritardare o saltare alcune esecuzioni
+  workflow_dispatch:         # "Run workflow": esecuzione manuale
+    inputs:
+      dry:
+        description: "1 = solo fetch + mappatura, niente scrittura nel database"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: propline-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MNP_BASE: https://mynbaprediction-api-test.mnp-backend.workers.dev   # indirizzo pubblico, non e' un segreto
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Controllo dei secret (solo i nomi mancanti)
+        env:
+          K1: ${{ secrets.PROPLINE_API_KEY }}
+          K2: ${{ secrets.INGEST_WRITE }}
+        run: |
+          miss=""
+          [ -z "$K1" ] && miss="$miss PROPLINE_API_KEY"
+          [ -z "$K2" ] && miss="$miss INGEST_WRITE"
+          if [ -n "$miss" ]; then echo "::error::GitHub Secrets mancanti:$miss (impostali in Settings > Secrets and variables > Actions)"; exit 1; fi
+      - name: Scarica da PropLine (una richiesta)
+        env:
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+        run: node backend/scripts/propline-import.mjs fetch "$RUNNER_TEMP/propline.json"
+      - name: Mappa, scrivi nel Worker, chiudi e verifica
+        env:
+          INGEST_WRITE: ${{ secrets.INGEST_WRITE }}
+          DRY: ${{ github.event.inputs.dry }}
+        run: |
+          if [ "$DRY" = "1" ]; then node backend/scripts/propline-import.mjs import "$RUNNER_TEMP/propline.json" --dry
+          else node backend/scripts/propline-import.mjs import "$RUNNER_TEMP/propline.json"; fi
+      - name: Elimina il file temporaneo
+        if: always()
+        run: rm -f "$RUNNER_TEMP/propline.json"
