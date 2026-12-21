@@ -347,6 +347,9 @@
   .gxPer{display:flex;gap:8px;margin:4px 0 8px;flex-wrap:wrap}.pc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 11px;text-align:center}.pc b{font-size:15px;color:var(--over)}.pc i{display:block;font-style:normal;font-size:10.5px;color:var(--muted)}
   .gxSum{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.gxSum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center}.gxSum b{font-size:16px}
   .court{width:100%;max-width:520px;display:block;margin:8px auto;border-radius:10px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:2px 0 8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .mhead{display:flex;gap:12px;align-items:center;margin:12px 0}.tbadge{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.25);color:#fff;font-weight:800;font-size:13px;cursor:pointer;flex:none}.mname{font-size:19px;font-weight:800}
+  .mrow{display:grid;grid-template-columns:1fr 70px 34px;gap:8px;align-items:center;margin:9px 0}.ml b{display:block;font-size:13px}.mb{height:8px;background:var(--card2);border-radius:6px;overflow:hidden}.mb i{display:block;height:100%}.mr{font-size:14px;text-align:right}
+  .inj{padding:7px 0;border-bottom:1px solid var(--line)}.inj b{font-size:13.5px}.tsel{max-width:44vw;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:12px}
   .gxh{margin:16px 0 6px;font-size:14px}.gxsum{cursor:pointer;font-size:12.5px;color:var(--muted);padding:6px 0}tr.me td{background:rgba(255,122,26,.14)}
   .lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
   .pillbar{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin-top:10px}
@@ -368,7 +371,8 @@
   .stg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin-top:16px}.stg small{display:block;font-size:11px;letter-spacing:.4px;color:var(--muted);font-weight:700;text-transform:uppercase}.stg b{font-size:19px}
   .stg .mt{grid-row:1/3;grid-column:3;display:grid;place-items:center;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px}
   .kpis{border-radius:999px}
-  #tab-props[data-v=players] .lg,#tab-props:not([data-v=players]) .pp{display:none}
+  #tab-props[data-v=players] .lg,#tab-props[data-v=markets] .lg,#tab-props:not([data-v=players]) .pp{display:none}
+  .mmet{margin:10px 0 -6px;font-size:12px;color:var(--over)}.mmet b{font-size:15px;background:rgba(34,197,94,.14);padding:2px 9px;border-radius:9px}
   .ppc{cursor:pointer}.ppc:focus-visible{outline:2px solid var(--accent)}
   .ppm{display:grid;grid-template-columns:54px 46px repeat(3,minmax(0,1fr));gap:4px 6px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
   .ppm.hd span:nth-child(n+3){text-align:center}
@@ -447,16 +451,21 @@
         </div>
         <button class="btn lg" id="filtBtn" data-fopen="list">⚙️ Filtri <span class="dot hidden" id="filtCount"></span></button>
         <button class="btn lg" id="onoffBtn" data-onoff>👥 Con/Senza</button>
-        <div class="seg" id="viewSeg"><button class="on n" data-view="players">Giocatori</button><button data-view="cards">Per statistica</button><button data-view="table">Tabella</button></div>
+        <div class="seg" id="viewSeg"><button class="on n" data-view="players">Giocatori</button><button data-view="cards">Per statistica</button><button data-view="table">Tabella</button><button data-view="markets">Classifiche</button></div>
         <div class="count" id="count"></div>
       </div>
       <div class="row"><label class="toggle lg"><input type="checkbox" id="overOnly" checked> Solo OVER (bookmaker italiani)</label>
         <label class="toggle"><input type="checkbox" id="realOnly"> Solo le linee che ho inserito</label></div>
-      <div class="panel hidden pp" id="ppFilt"><div class="row"><label class="toggle">Bookmaker <select id="ppBook"><option value="">Tutti</option><option value="eplay24">ePlay24</option><option value="lottomatica">Lottomatica</option><option value="williamhill_it">William Hill</option></select></label>
-        <label class="toggle">Ruolo <select id="ppPos"><option value="">Tutti</option><option value="G">Guardie</option><option value="F">Ali</option><option value="C">Centri</option></select></label></div>
-      <div class="row"><label class="toggle">L10 minimo <input type="number" id="ppMinL" min="0" max="100" step="10" value="0" style="width:64px"> %</label>
-        <label class="toggle">Quota da <input type="number" id="ppOMin" min="1" step="0.1" placeholder="1,01" style="width:70px"> a <input type="number" id="ppOMax" min="1" step="0.1" placeholder="∞" style="width:70px"></label>
-        <button class="btn" id="ppReset">Azzera</button></div></div>
+      <div class="panel hidden pp" id="ppFilt">
+        <div class="row"><label class="toggle">Bookmaker <select id="ppBook"></select></label><label class="toggle">Squadra <select id="ppTeam"></select></label><label class="toggle">Ruolo <select id="ppPos"></select></label></div>
+        <div class="row"><label class="toggle">Hit rate minimo <input type="number" id="ppMinL" min="0" max="100" step="10" value="0" style="width:62px"> % su <select id="ppSplit"><option value="sea">Stagione</option><option value="h2h">H2H</option><option value="l5">L5</option><option value="l10">L10</option><option value="l20">L20</option></select></label>
+          <label class="toggle">Difesa vs ruolo <select id="ppDvp"></select></label></div>
+        <div class="row"><label class="toggle">Linea da <input type="number" id="ppLMin" min="0" step="0.5" style="width:64px"> a <input type="number" id="ppLMax" min="0" step="0.5" style="width:64px"></label>
+          <label class="toggle">Quota da <input type="number" id="ppOMin" min="1" step="0.1" placeholder="1,01" style="width:64px"> a <input type="number" id="ppOMax" min="1" step="0.1" placeholder="∞" style="width:64px"></label></div>
+        <div class="row"><button class="btn" id="ppReset">Azzera tutto</button><button class="btn on" id="ppOk">OK</button></div>
+        <div class="row"><input class="search" id="ppPName" placeholder="Nome del preset" maxlength="30" autocomplete="off" aria-label="Nome del preset"><button class="btn" id="ppPSave">Salva preset</button></div>
+        <div class="chips" id="ppPresets"></div>
+        <p class="sub">Partita: usa la fascia delle partite sopra. Giocatore: usa la ricerca. Over/Under: per questi mercati PropLine fornisce solo l'Over, quindi non c'è un filtro Under. Mercato: barra in alto.</p></div>
       <div class="activeF hidden lg" id="activeF"></div>
       <div class="panel hidden lg" id="filterPanel"></div>
       <div class="panel hidden lg" id="onoffPanel"></div>
@@ -962,7 +971,8 @@ function tableHTML(rows){
   </tbody></table></div>`;
 }
 function renderList(){
-  $('tab-props').dataset.v = state.view==='players' ? 'players' : '';
+  $('tab-props').dataset.v = state.view==='players' ? 'players' : state.view==='markets' ? 'markets' : '';
+  if(state.view==='markets') return PP.renderMarkets();
   if(state.view==='players') return PP.renderCards();   // vista unificata: giocatori + quote dalla raccolta PP
   const rows = visibleRows();
   rows.sort((x,y)=> ((y.a[state.sort]??-1)-(x.a[state.sort]??-1)) || (y.a.conf-x.a.conf));
@@ -1532,6 +1542,7 @@ function summaryHTML(p, stat, side, a){
 }
 function renderSheet(){
   if(sheetCtx.game){ $('sheet').innerHTML = GX.gameSheet(sheetCtx); return; }
+  if(sheetCtx.matchup){ $('sheet').innerHTML = GX.matchupSheet(sheetCtx); return; }
   if(sheetCtx.team){ $('sheet').innerHTML = PP.teamSheet(sheetCtx.team); return; }
   if(sheetCtx.ent){ const en = PP.byId.get(sheetCtx.ent); if(!en) return closeSheet(); $('sheet').innerHTML = PP.entSheet(en); return; }
   const {p, stat, side} = sheetCtx, L = p.lines[stat], tc = teamColor(p.team);
@@ -1552,7 +1563,7 @@ function renderSheet(){
     <div class="stg">
       <div><small>Media L10</small><b>${a.a10==null?'–':fmt(a.a10)}</b></div>
       <div><small>Linea</small><b>${lineTxt(p,stat)}</b></div>
-      <div class="mt">${a.m?`${gradeHTML(a.m.score)}<small>Matchup</small>`:'<small>Matchup –</small>'}</div>
+      <div class="mt lk" data-gx="matchup" role="button" tabindex="0" aria-label="Apri il matchup">${a.m?`${gradeHTML(a.m.score)}<small>Matchup ›</small>`:'<small>Matchup ›</small>'}</div>
       <div><small>Hit rate</small><b style="color:${col(a.l10)}">${pct(a.l10)}</b></div>
       <div><small>Avversario</small><b style="font-size:15px">${p.home?'vs':'@'} ${p.opp} · ${p.time}</b></div>
     </div>
@@ -1791,7 +1802,9 @@ const SLUG = {sixers:'PHI',hornets:'CHA',knicks:'NY',cavaliers:'CLE',kings_nba:'
   rockets:'HOU',jazz:'UTAH',wizards:'WSH',raptors:'TOR',pistons:'DET',thunder:'OKC',hawks:'ATL'};
 const STALE_H = 6, CK = 'mnp-bcache', EVERY = 5*60*1000;                // oltre 6 ore: "quote vecchie"; nuova acquisizione cercata ogni 5 minuti
 const Q = {st:'loading', err:'', acq:null, rows:[], cached:false, busy:false, checked:0};
-const PP = window.PP = {ents:[], byId:new Map(), byFk:new Map(), byPl:new Map(), stats:{}, dirty:true, sig:null, cardMax:40, mk:'pts', f:{book:'', pos:'', minl:0, omin:0, omax:0}};
+const PP = window.PP = {ents:[], byId:new Map(), byFk:new Map(), byPl:new Map(), stats:{}, dirty:true, sig:null, cardMax:40, mk:'pts', f:{book:'', pos:'', minl:0, omin:0, omax:0, split:'l10', lmin:0, lmax:0, dvp:'', team:''}};
+const DEFF = {book:'', pos:'', minl:0, omin:0, omax:0, split:'l10', lmin:0, lmax:0, dvp:'', team:''};
+const nAct = f => ['book','pos','team','dvp','minl','omin','omax','lmin','lmax'].filter(k=>f[k]).length;
 let BF = []; try{ BF = JSON.parse(localStorage.getItem('mnp-bfavs')||'[]'); }catch(e){ BF = []; }
 const saveBF = () => { try{ localStorage.setItem('mnp-bfavs', JSON.stringify(BF)); }catch(e){} };
 const when = ms => new Date(ms).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
@@ -1916,6 +1929,7 @@ function build(){
 }
 const ensure = () => { const sg = typeof DATA!=='undefined' ? DATA.length+JSON.stringify(typeof MAN!=='undefined'?MAN:'') : ''; if(PP.dirty || PP.sig!==sg){ build(); PP.sig = sg; } };
 PP.build = () => { PP.dirty = true; ensure(); };
+PP.refLine = (e, m) => refLine(e, m); PP.hitN = (L, k) => hitN(L, k);   // esposti per i test
 PP.entOf = name => { ensure(); return PP.ents.find(e=>e.p && e.p.name===name) || null; };
 
 /* ---------- 3) stato e avvisi (uguali in Schede, Bacheca e dettaglio) ---------- */
@@ -1971,21 +1985,41 @@ function projOf(L){ const e = L.e; if(!e.p || L.period!=='full') return null; co
   if(c[L.mk]===undefined){ const m = e.p.lines[L.mk]!==undefined ? project(e.p, L.mk, e.p.logs) : null; c[L.mk] = m; } return c[L.mk]; }
 
 /* ---------- 5) vista a schede (Props) ---------- */
-function entRows(){
+function entRows(f = PP.f){
   ensure();
-  const q = state.q.trim().toLowerCase(), mk = PP.mk, f = PP.f;
+  const q = state.q.trim().toLowerCase(), mk = PP.mk;
   return PP.ents.filter(e=>{
     if(state.game!==null && e.gi!==state.game) return false;
     if(q && !(e.name.toLowerCase().includes(q) || (e.team||'').toLowerCase().includes(q) || (e.team&&teamName(e.team).toLowerCase().includes(q)) || e.label.toLowerCase().includes(q))) return false;
     if(!e.byMk.has(mk)) return false;
     if(state.realOnly && !e.lines.some(L=>L.leg && L.leg.kind==='manuale')) return false;
     if(f.pos && !(e.p && e.p.pos===f.pos)) return false;
+    if(f.team && e.team!==f.team) return false;
     const L = refLine(e,mk);
     if(f.book && !L.offers[f.book]) return false;
-    if(f.minl && (hitN(L,'l10').pct ?? -1) < f.minl) return false;
+    if(f.minl && (hitN(L, f.split||'l10').pct ?? -1) < f.minl) return false;
     if((f.omin || f.omax) && (!L.nb || (f.omin && L.bestDec < f.omin) || (f.omax && L.bestDec > f.omax))) return false;
+    if((f.lmin && L.line < f.lmin) || (f.lmax && L.line > f.lmax)) return false;
+    if(f.dvp){ const mt = e.p && L.period==='full' ? matchup(e.p, mk, 'over') : null; if(!mt) return false; const r = mt.rankMost; if(f.dvp==='fav' ? r>10 : f.dvp==='neu' ? (r<11 || r>20) : r<21) return false; }
     return true; });
 }
+/* pannello filtri: conteggi reali per opzione (le opzioni senza risultati sono disattivate), preset con nome */
+const PK = 'mnp-presets';
+const lsP = () => { try{ const a = JSON.parse(localStorage.getItem(PK)||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } };
+const saveP = a => { try{ localStorage.setItem(PK, JSON.stringify(a)); return true; }catch(e){ return false; } };
+function drawFilt(){
+  const f = PP.f, rows = entRows(), cnt = patch => entRows({...f, ...patch}).length;
+  const fill = (id, vals, key) => { const el = $(id); if(!el) return; el.innerHTML = '<option value="">Tutti</option>' + vals.map(([v, l])=>{ const n = cnt({[key]:v}); return `<option value="${esc(v)}" ${n?'':'disabled'}>${esc(l)} (${n})</option>`; }).join(''); el.value = f[key]; };
+  fill('ppBook', [['eplay24','ePlay24'], ['lottomatica','Lottomatica'], ['williamhill_it','William Hill']], 'book');
+  fill('ppPos', [['G','Guardie'], ['F','Ali'], ['C','Centri']], 'pos');
+  fill('ppDvp', [['fav','Favorevole (1ª–10ª)'], ['neu','Neutra (11ª–20ª)'], ['sfav','Sfavorevole (21ª+)']], 'dvp');
+  fill('ppTeam', [...new Set(PP.ents.map(e=>e.team).filter(Boolean))].sort().map(t=>[t, teamName(t)]), 'team');
+  const sv = (id, v) => { const el = $(id); if(el !== document.activeElement) el.value = v; };   // non si riscrive il campo in cui l'utente sta digitando
+  sv('ppSplit', f.split); sv('ppMinL', f.minl || 0); sv('ppLMin', f.lmin || ''); sv('ppLMax', f.lmax || ''); sv('ppOMin', f.omin || ''); sv('ppOMax', f.omax || '');
+  $('ppOk').textContent = 'OK (' + rows.length + ')'; const n = nAct(f); $('ppFiltN').textContent = n; $('ppFiltN').classList.toggle('hidden', !n);
+  const P = lsP(); $('ppPresets').innerHTML = P.length ? P.map((x, i)=>`<span class="chip sm on" style="display:inline-flex;gap:6px"><span data-bx="pload" data-i="${i}" role="button" tabindex="0">${esc(x.name)}</span><span data-bx="pdel" data-i="${i}" role="button" tabindex="0" aria-label="Elimina il preset ${esc(x.name)}">×</span></span>`).join('') : '<span class="sub">Nessun preset salvato.</span>';
+}
+PP.drawFilt = drawFilt;
 const ABBR = {eplay24:'ePlay24', lottomatica:'Lottom.', williamhill_it:'W.Hill'};
 const ord = n => n+'ª';
 function tiles(L){   // 2026 / H2H / DvP / L5 / L10 / L20, sempre Over sulla linea della riga
@@ -2013,11 +2047,35 @@ PP.renderCards = function(){
       dvp:()=>mt ? -mt.rankMost : -99, grade:()=>mt ? mt.score : -1, edge:()=>pj&&!pj.bin ? pj.proj-L.line : -99, proj:()=>pj&&!pj.bin ? pj.proj : -1, best:()=>L.bestDec, offers:()=>L.nb*1000+e.n}[s](); };
   rows.sort((x,y)=> s==='name' ? x.name.localeCompare(y.name) : s==='game' ? ((x.start||0)-(y.start||0))||x.name.localeCompare(y.name) : (key(y)-key(x))||x.name.localeCompare(y.name));
   $('count').textContent = rows.length + ' giocatori';
-  { const n = Object.values(PP.f).filter(Boolean).length; $('ppFiltN').textContent = n; $('ppFiltN').classList.toggle('hidden', !n); }
+  drawFilt();
   document.querySelectorAll('#ppTabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.m===PP.mk); b.setAttribute('aria-selected', b.dataset.m===PP.mk); });
   const el = $('list'), n = Math.min(PP.cardMax, rows.length);
   el.innerHTML = '<div class="ppMeta bxMeta" style="margin-bottom:10px"></div>' + (!rows.length ? `<div class="empty" style="margin-top:12px">Nessun giocatore con questi filtri.</div>`
     : `<div class="prl">${rows.slice(0,n).map(e=>row(e)).join('')}</div>${rows.length>n?`<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="cmore">Mostra altri ${Math.min(40,rows.length-n)} (${n} di ${rows.length})</button>`:''}`);
+  drawMeta();
+};
+
+/* ---------- Markets: classifiche con metrica esplicita; solo righe con quote e storico reale ---------- */
+const MKS = {mk:''};
+const avgN = (e, m, n = 10) => { const lg = e.p.logs.slice(0, n); return lg.length ? lg.reduce((a, g)=>a+g[m], 0)/lg.length : null; };
+const mtOf = c => c[0].p && c[2].period==='full' ? matchup(c[0].p, c[1], 'over') : null;
+const SEC = [
+  ['Hit rate più alto · ultime 10', '% di partite, sulle ultime 10, in cui il giocatore ha superato la linea.', c=>hitN(c[2],'l10').pct, v=>v+'%', v=>v>0],
+  ['In crescita · L5 contro stagione', 'Hit rate delle ultime 5 meno hit rate di stagione, in punti percentuali.', c=>{ const a = hitN(c[2],'l5').pct, b = hitN(c[2],'sea').pct; return a==null||b==null ? null : a-b; }, v=>'+'+v+' pt', v=>v>0],
+  ['Sopra la linea · media L10', 'Media delle ultime 10 partite meno la linea (nell\'unità della statistica).', c=>{ const a = avgN(c[0], c[1]); return a==null ? null : a-c[2].line; }, v=>'+'+fmt(v), v=>v>0],
+  ['Margine del modello', 'Proiezione del modello meno la linea. È una stima di MyNbaPrediction, non un dato osservato.', c=>{ const pj = projOf(c[2]); return pj && !pj.bin ? pj.proj-c[2].line : null; }, v=>'+'+fmt(v), v=>v>0],
+  ['Matchup più favorevole', 'Posizione della difesa avversaria nel concedere questa statistica al ruolo del giocatore (1ª = concede di più).', c=>{ const mt = mtOf(c); return mt ? -mt.rankMost : null; }, v=>(-v)+'ª', v=>v>=-5]
+];
+PP.renderMarkets = function(){
+  ensure(); const q = state.q.trim().toLowerCase(), cands = [];
+  for(const e of PP.ents){ if(!e.p) continue; if(state.game!==null && e.gi!==state.game) continue; if(q && !e.name.toLowerCase().includes(q) && !(e.team||'').toLowerCase().includes(q)) continue;
+    for(const m of ORDER){ if(MKS.mk && m!==MKS.mk) continue; if(!e.byMk.has(m)) continue; const L = refLine(e, m); if(L && L.nb) cands.push([e, m, L]); } }
+  $('count').textContent = cands.length + ' linee con quote';
+  const tabs = '<div class="pillbar">' + [['', 'Tutti'], ...ORDER.map(m=>[m, mkLabel(m)])].map(([k, l])=>'<button class="' + (MKS.mk===k?'on':'') + '" data-bx="mmk" data-m="' + k + '">' + l + '</button>').join('') + '</div>';
+  const secs = SEC.map(([t, d, f, fm, ok])=>{
+    const top = cands.map(c=>[c, f(c)]).filter(x=>x[1]!=null && ok(x[1])).sort((a, b)=>b[1]-a[1] || a[0][0].name.localeCompare(b[0][0].name)).slice(0, 6);
+    return '<h3 class="gxh">' + t + '</h3><p class="sub">' + d + '</p>' + (top.length ? '<div class="prl">' + top.map(([c, v])=>'<div class="mmet"><b>' + fm(v) + '</b></div>' + row(c[0], c[1])).join('') + '</div>' : '<div class="bxMeta">Nessuna riga soddisfa la metrica con questi filtri.</div>'); }).join('');
+  $('list').innerHTML = '<div class="ppMeta bxMeta" style="margin-bottom:10px"></div>' + tabs + secs + '<p class="sub" style="margin-top:12px">Classifiche calcolate sulla linea di riferimento di ogni giocatore e mercato, solo dove esiste una quota dei bookmaker. Nessuna popolarità o fantamedia.</p>';
   drawMeta();
 };
 
@@ -2159,8 +2217,9 @@ PP.teamSheet = function(t){
   ensure();
   const any = PP.ents.find(e=>e.team===t && e.gi!=null), g = any && GAMES[any.gi], opp = any && any.opp;
   const lines = teamLines(t), shown = lines.slice(0, T.max), tp = topPerformers(t);
-  return `<div class="shh"><button class="rb" data-close aria-label="Chiudi">←</button><div class="t"><b>${esc(teamName(t))}</b><small>${g?`${any.home?'vs':'@'} ${esc(opp)} · ore ${esc(g[2])}`:''}</small></div><span></span></div>
+  return `<div class="shh"><button class="rb" data-close aria-label="Chiudi">←</button><div class="t"><b>${esc(GX.tname(t))}</b><small>${g?`${any.home?'vs':'@'} ${esc(opp)} · ore ${esc(g[2])}`:''}</small></div>${GX.teamSelect(t)}</div>
     <div class="ppMeta"></div>
+    ${GX.teamExtra(t)}
     <h2 style="margin-top:14px">Top performer</h2>
     ${tp.length ? `<div class="prl">${tp.map(x=>`<div class="pr" data-bx="open" data-e="${esc(x.e.id)}" data-mk="${x.m}" tabindex="0" role="button"><div class="top"><div style="min-width:0;flex:1"><div class="nm">${esc(x.e.name)}<span class="tp">${esc(x.e.p.pos||'')}, ${esc(t)}</span></div><div class="ln">${esc(mkLabel(x.m))} · Over <b>${lineTxt2(x.L)}</b></div></div><div class="kv"><small>HIT RATE</small><b style="color:${col(x.h)}">${x.h}%</b></div></div></div>`).join('')}</div>` : '<div class="empty">Nessuna linea con quote per questa squadra.</div>'}
     <h2 style="margin-top:18px">Props della squadra</h2>
@@ -2215,16 +2274,24 @@ document.addEventListener('click', e=>{
   if(a==='mk'){ PP.mk = b.dataset.m; PP.cardMax = 40; PP.renderCards(); return; }
   if(a==='cmore'){ PP.cardMax += 40; PP.renderCards(); return; }
   if(a==='bmore'){ const from = BOARD2.limit; BOARD2.limit += +b.dataset.n || 150; const tb = document.querySelector('#boardList tbody'); if(tb) tb.insertAdjacentHTML('beforeend', PP.bRows.slice(from, BOARD2.limit).map(boardRow).join('')); moreBtns(); return; }
+  if(a==='mmk'){ MKS.mk = b.dataset.m; PP.renderMarkets(); return; }
+  if(a==='pload'){ const x = lsP()[+b.dataset.i]; if(!x) return; PP.f = {...DEFF, ...x.f}; PP.mk = x.mk || PP.mk; state.q = x.q || ''; $('search').value = state.q; state.game = (x.game!=null && x.game < GAMES.length) ? x.game : null; $('ppSort').value = x.sort || 'offers'; renderGames(); PP.cardMax = 40; renderList(); return; }
+  if(a==='pdel'){ const P = lsP(); P.splice(+b.dataset.i, 1); saveP(P); drawFilt(); return; }
   if(a==='reload'){ if(Q.st!=='ready'){ Q.st = 'loading'; drawMeta(); } refresh(true); }
 }, true);
 document.addEventListener('change', e=>{ if(e.target.id==='ppSort'){ PP.cardMax = 40; PP.renderCards(); } });
-document.addEventListener('input', e=>{ const t = e.target, f = PP.f;
-  if(!/^pp(Book|Pos|MinL|OMin|OMax)$/.test(t.id)) return;
-  if(t.id==='ppBook') f.book = t.value; else if(t.id==='ppPos') f.pos = t.value; else if(t.id==='ppMinL') f.minl = +t.value || 0; else if(t.id==='ppOMin') f.omin = +t.value || 0; else f.omax = +t.value || 0;
+document.addEventListener('input', e=>{ const t = e.target, f = PP.f, M = {ppBook:'book', ppPos:'pos', ppTeam:'team', ppDvp:'dvp', ppSplit:'split'}, N = {ppMinL:'minl', ppOMin:'omin', ppOMax:'omax', ppLMin:'lmin', ppLMax:'lmax'};
+  if(M[t.id]) f[M[t.id]] = t.value; else if(N[t.id]) f[N[t.id]] = Math.max(0, +t.value || 0); else return;
   PP.cardMax = 40; PP.renderCards(); });
+let rst = 0;
 document.addEventListener('click', e=>{
   if(e.target.closest('#ppFiltBtn')){ const p = $('ppFilt'); p.classList.toggle('hidden'); $('ppFiltBtn').setAttribute('aria-expanded', !p.classList.contains('hidden')); }
-  if(e.target.closest('#ppReset')){ PP.f = {book:'', pos:'', minl:0, omin:0, omax:0}; ['ppBook','ppPos'].forEach(i=>$(i).value=''); $('ppMinL').value = 0; $('ppOMin').value = ''; $('ppOMax').value = ''; PP.renderCards(); }
+  if(e.target.closest('#ppOk')){ $('ppFilt').classList.add('hidden'); $('ppFiltBtn').setAttribute('aria-expanded', 'false'); }
+  const rb = e.target.closest('#ppReset');   // conferma in due tocchi: nessun filtro si perde per sbaglio
+  if(rb){ if(!rst){ rb.textContent = 'Confermi? Tocca ancora'; rst = setTimeout(()=>{ rst = 0; rb.textContent = 'Azzera tutto'; }, 4000); return; }
+    clearTimeout(rst); rst = 0; rb.textContent = 'Azzera tutto'; PP.f = {...DEFF}; state.q = ''; $('search').value = ''; state.game = null; renderGames(); PP.cardMax = 40; renderList(); }
+  if(e.target.closest('#ppPSave')){ const nm = $('ppPName').value.trim(); if(!nm) { $('ppPName').focus(); return; }
+    const P = lsP().filter(x=>x.name!==nm); P.push({name:nm, f:{...PP.f}, mk:PP.mk, sort:$('ppSort').value, game:state.game, q:state.q}); if(saveP(P)) $('ppPName').value = ''; drawFilt(); }
 });
 document.addEventListener('keydown', e=>{ if((e.key==='Enter' || e.key===' ') && e.target.matches && e.target.matches('[data-bx=open][tabindex]')){ e.preventDefault(); PP.open(e.target.dataset.e, e.target.dataset.mk); } });
 $('tab-board').addEventListener('input', e=>{
@@ -2256,7 +2323,10 @@ const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').
 const lenOf = p => p<=4 ? 720 : 300, baseOf = p => p<=4 ? (p-1)*720 : 2880+(p-5)*300;
 const perName = p => p<=4 ? 'Q'+p : (p===5 ? 'OT' : 'OT'+(p-4));
 const clk = s => { s = String(s||'0:00'); const m = s.split(':'); return m.length===2 ? (+m[0])*60+(+m[1]) : (+s||0); };
-const J = async u => { const r = await fetch(u); if(!r.ok) throw new Error('ESPN HTTP '+r.status); return r.json(); };
+const J = async u => {   // timeout di 20 s: senza, una richiesta ESPN bloccata lascerebbe "caricamento…" per sempre
+  const ac = new AbortController(), t = setTimeout(()=>ac.abort(), 20000);
+  try{ const r = await fetch(u, {signal:ac.signal}); if(!r.ok) throw new Error('ESPN HTTP '+r.status); return await r.json(); }
+  catch(e){ throw new Error(e.name==='AbortError' ? 'ESPN non risponde (timeout 20 s)' : e.message); } finally { clearTimeout(t); } };
 GX.J = J; GX.ESPN = ESPN; GX.norm = norm; GX.perName = perName;
 
 /* --- 1) riduzione di un summary ESPN a un oggetto compatto (eventi: [secondi, periodo, atleta, squadra, tipo, x, y]) --- */
@@ -2432,7 +2502,7 @@ const mineIds = (p, sp) => (sp==='sea' ? p.logs.filter(g=>g.season===CUR_SEASON)
 const oppIds = (list, sp) => list.slice(-Math.min(NSPLIT[sp], DEFCAP)).map(x=>x.id);
 const needOpp = sc => sc.mode!=='player';
 const ready = (c, p) => { const sc = c.sc, ids = mineIds(p, sc.split); if(!ids.length) return true;
-  if(!ids.every(i=>GX.mem.has(i))) return false;
+  if(sc.mode!=='defense' && !ids.every(i=>GX.mem.has(i))) return false;
   if(needOpp(sc)){ if(!sc.oppList) return false; return oppIds(sc.oppList, sc.split).every(i=>GX.mem.has(i)); } return true; };
 
 GX.loadShots = async function(c, p){
@@ -2440,7 +2510,7 @@ GX.loadShots = async function(c, p){
   const redraw = () => { if(sheetCtx===c){ const t = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = t; } };
   try{
     if(needOpp(sc) && !sc.oppList){ const tm = TEAMS[p.opp]; if(!tm) throw new Error('avversario sconosciuto'); sc.oppList = await GX.sched(tm.id); }
-    const ids = [...new Set([...mineIds(p, sc.split), ...(needOpp(sc) ? oppIds(sc.oppList, sc.split) : [])])].filter(i=>!GX.mem.has(i));
+    const ids = [...new Set([...(sc.mode==='defense' ? [] : mineIds(p, sc.split)), ...(needOpp(sc) ? oppIds(sc.oppList, sc.split) : [])])].filter(i=>!GX.mem.has(i));
     const r = await GX.many(ids, (n, t)=>{ sc.prog = [n, t]; redraw(); });
     if(r.bad.length){ sc.err = `${r.bad.length} partite non scaricabili da ESPN: le escludo dal calcolo.`; sc.partial = true; }
   }catch(e){ sc.err = 'Errore ESPN: '+(e.message||e); sc.partial = false; }
@@ -2494,15 +2564,15 @@ GX.shotHTML = function(c, p){
   const head = `<h3 class="gxh">Shot Chart</h3>${pill('smode', [['player','Player'], ['edge','Edge'], ['defense','Defense']], sc.mode)}
     ${pill('ssplit', [['sea','Stagione'], ['l5','L5'], ['l10','L10'], ['l20','L20'], ['h2h','H2H']], sc.split)}
     <label class="sub">Periodo <select data-gxsel="per">${[[0,'Tutti'],[1,'Q1'],[2,'Q2'],[3,'Q3'],[4,'Q4'],[5,'OT']].map(([v,t])=>`<option value="${v}" ${+sc.per===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
-  if(!ids.length) return head + `<div class="bxMeta">Nessuna partita nel filtro ${sc.split==='h2h'?'(nessun precedente contro '+esc(p.opp)+')':''}.</div>`;
+  if(!ids.length && sc.mode!=='defense') return head + `<div class="bxMeta">Nessuna partita nel filtro ${sc.split==='h2h'?'(nessun precedente contro '+esc(p.opp)+')':''}.</div>`;
   if(!ready(c, p) && !sc.partial){
-    const need = ids.filter(i=>!GX.mem.has(i)).length + (needOpp(sc) ? (sc.oppList ? oppIds(sc.oppList, sc.split).filter(i=>!GX.mem.has(i)).length : DEFCAP) : 0);
+    const need = (sc.mode==='defense' ? [] : ids).filter(i=>!GX.mem.has(i)).length + (needOpp(sc) ? (sc.oppList ? oppIds(sc.oppList, sc.split).filter(i=>!GX.mem.has(i)).length : DEFCAP) : 0);
     if(sc.busy) return head + `<div class="bxMeta">⏳ Scarico le partite da ESPN: ${sc.prog?sc.prog[0]+'/'+sc.prog[1]:'…'}</div>`;
     if(sc.auto && !sc.err){ setTimeout(()=>GX.loadShots(c, p), 0); return head + '<div class="bxMeta">⏳ Preparo il download…</div>'; }
     return head + `<div class="bxMeta">${sc.err?`⚠️ ${esc(sc.err)}<br>`:''}Servono circa <b>${need}</b> partite da ESPN (~${(need*0.47).toFixed(1)} MB la prima volta, poi restano in cache sul telefono).<br><button class="btn" data-gx="sload">${sc.err?'Riprova':'Carica Shot Chart'}</button></div>`;
   }
   const D = collect(c, p);
-  if(!D.games) return head + `<div class="bxMeta">${sc.err?`⚠️ ${esc(sc.err)}<br>`:''}Nessuna partita disponibile.<br><button class="btn" data-gx="sload">Riprova</button></div>`;
+  if(!D.games && !D.og) return head + `<div class="bxMeta">${sc.err?`⚠️ ${esc(sc.err)}<br>`:''}Nessuna partita disponibile.<br><button class="btn" data-gx="sload">Riprova</button></div>`;
   const per = +sc.per, m = sc.mode, a = D.T.mine, f = D.T.allowed, r = D.T.ref;
   const rows = Object.keys(ZN).map(k=>{
     let cell, ref, diff, n;
@@ -2539,6 +2609,80 @@ GX.act = (k, a) => {
   else if(_act) _act(k, a);
 };
 document.addEventListener('change', e=>{ const s = e.target.closest('[data-gxsel=per]'); if(s && sheetCtx && sheetCtx.sc){ sheetCtx.sc.per = +s.value; const t = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = t; } });
+})();
+</script>
+<script>
+/* ---------- Matchup Page e potenziamento Team Page: classifica, partite recenti, infortuni, difesa per ruolo (fonti ESPN) ---------- */
+(function(){
+const GX = window.GX, ESPN = GX.ESPN, J = GX.J;
+const ord = n => n+'ª', ABBRS = () => Object.keys(TEAMS);
+const memo = new Map();
+/* una sola richiesta per chiave; a fine richiesta si ridisegna il pannello solo se è ancora quello che l'ha chiesta */
+GX.get = (key, fn) => {
+  const c = sheetCtx; let m = memo.get(key);
+  if(m && (m.err ? Date.now()-m.at > 3e4 : Date.now()-m.at > 6e5)) m = null;
+  if(!m){ m = {at:Date.now(), v:null, err:null}; memo.set(key, m);
+    fn().then(v=>{ m.v = v; }, e=>{ m.err = e.message || String(e); }).then(()=>{ if(c && sheetCtx===c){ const t = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = t; } }); }
+  return m;
+};
+const loadStand = () => J('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings').then(j=>{
+  const o = {}; for(const ch of j.children) for(const e of ch.standings.entries){ const s = {}; e.stats.forEach(x=>{ s[x.name] = x.displayValue; });
+    o[e.team.abbreviation] = {id:e.team.id, name:e.team.displayName, conf:ch.name.replace(' Conference',''), seed:+s.playoffSeed, w:+s.wins, l:+s.losses, pf:s.avgPointsFor, pa:s.avgPointsAgainst, diff:s.differential, streak:s.streak, l10:s['Last Ten Games'], home:s.Home, road:s.Road}; }
+  return o; });
+const loadInj = () => J(ESPN+'injuries').then(j=>{ const o = {}; for(const t of j.injuries) o[t.id] = t.injuries.map(i=>({n:i.athlete.displayName, st:i.status, c:i.shortComment||'', d:i.date})); o._at = j.timestamp; return o; });
+const sched = tid => GX.get('sch'+tid, () => GX.sched(tid));
+const stand = () => { const m = memo.get('stand'); return m && m.v; };
+const tidOf = ab => (TEAMS[ab] && TEAMS[ab].id) || (stand() && stand()[ab] && stand()[ab].id);
+GX.tname = ab => TEAMS[ab] ? teamName(ab) : ((stand() && stand()[ab] && stand()[ab].name) || ab);
+
+const standLine = (ab) => { const m = GX.get('stand', loadStand); if(!m.v) return m.err ? `<span class="sub">classifica non disponibile (${esc(m.err)})</span>` : '<span class="sub">classifica…</span>';
+  const s = m.v[ab]; return s ? `<b>${s.seed}ª</b> ${esc(s.conf)} · ${s.w}-${s.l} · serie ${esc(s.streak)} · ultime 10: ${esc(s.l10)} · ${esc(s.pf)} fatti / ${esc(s.pa)} subiti (${esc(s.diff)})` : '<span class="sub">squadra non presente in classifica</span>'; };
+const recent = (ab, n = 5) => { const tid = tidOf(ab); if(!tid) return '<div class="bxMeta">⏳ …</div>'; const m = sched(tid);
+  if(!m.v) return m.err ? `<div class="bxMeta err">Calendario non disponibile (${esc(m.err)})</div>` : '<div class="bxMeta">⏳ Partite recenti…</div>';
+  return `<div class="gxPer">${m.v.slice(-n).reverse().map(x=>`<span class="pc" title="${new Date(x.date).toLocaleDateString('it-IT')}"><small>${x.home?'vs':'@'} ${esc(x.opp)}</small><b style="color:${x.win?'var(--over)':'var(--under)'}">${x.win?'V':'S'} ${x.pf}-${x.pa}</b></span>`).join('')}</div>`; };
+const injList = (ab) => { const tid = tidOf(ab); const m = GX.get('inj', loadInj);
+  if(!m.v) return m.err ? `<div class="bxMeta err">Infortuni non disponibili (${esc(m.err)})</div>` : '<div class="bxMeta">⏳ Infortuni…</div>';
+  const l = m.v[tid] || []; if(!l.length) return '<div class="bxMeta">Nessun infortunio segnalato da ESPN per questa squadra.</div>';
+  const mon = new Set(DATA.map(p=>GX.norm(p.name)));
+  return `<div class="injl">${l.slice(0, 10).map(i=>`<div class="inj"><b>${esc(i.n)}</b>${mon.has(GX.norm(i.n))?' <span title="Giocatore monitorato dall\'app">★</span>':''} <span class="tag ${i.st==='Out'?'dub':''}">${esc(i.st)}</span><div class="sub">${esc(i.c.length>150?i.c.slice(0,150)+'…':i.c)}</div></div>`).join('')}</div><p class="sub">Fonte: ESPN, aggiornato ${m.v._at?new Date(m.v._at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}. Le note sono di ESPN, non una previsione dell'app.</p>`; };
+
+/* Team Page: blocco aggiuntivo e selettore delle 30 squadre */
+GX.teamExtra = t => `<div class="bxMeta" style="margin-top:10px">${standLine(t)}</div><h2 style="margin-top:14px">Ultime partite</h2>${recent(t)}<h2 style="margin-top:18px">Infortuni e disponibilità</h2>${injList(t)}`;
+GX.teamSelect = t => { GX.get('stand', loadStand); const all = [...new Set([...ABBRS(), ...Object.keys(stand() || {})])].sort((a, b)=>GX.tname(a).localeCompare(GX.tname(b)));
+  return `<select class="tsel" data-gxsel="team" aria-label="Cambia squadra">${all.map(a=>`<option value="${a}" ${a===t?'selected':''}>${esc(GX.tname(a))}</option>`).join('')}</select>`; };
+
+/* Matchup Page */
+const MS = [['pts','Punti'], ['reb','Rimbalzi'], ['ast','Assist'], ['fg3','Triple'], ['pra','P+R+A']];
+GX.matchupSheet = function(c){
+  const p = c.p, opp = p.opp, N = (DEF && (DEF.nTeams || DEF.n)) || 30, tm = TEAMS[opp], col_ = teamColor(opp);
+  const ms = c.mstat || 'pts';
+  const bars = MS.map(([k, lab])=>{ const d = DEF && DEF.teams[opp] && DEF.teams[opp][p.pos] && DEF.teams[opp][p.pos][k]; if(!d) return '';
+    const a = analyze(p, k, 'over'), r = d[1], w = Math.round((N-r+1)/N*100), cc = r<=10 ? 'var(--over)' : r>=21 ? 'var(--under)' : '#eab308';
+    return `<div class="mrow"><div class="ml"><b>${lab}</b><span class="sub">media L10 ${a.a10==null?'–':fmt(a.a10)} · ${esc(opp)} concede ${fmt(d[0])} a ${esc(POS1[p.pos]||p.pos)}</span></div><div class="mb"><i style="width:${w}%;background:${cc}"></i></div><b class="mr" style="color:${cc}">${ord(r)}</b></div>`; }).join('');
+  const same = DATA.filter(q=>q.pos===p.pos).flatMap(q=>q.logs.filter(g=>g.opp===opp).map(g=>({q, g}))).sort((a, b)=>b.g.date-a.g.date).slice(0, 10);
+  const vals = same.map(x=>x.g[ms]), avg = vals.length ? vals.reduce((a, b)=>a+b, 0)/vals.length : null;
+  c.sc = c.sc || {mode:'defense', split:'l10', per:0, auto:false};
+  return `<div class="shh"><button class="rb" data-gx="back" aria-label="Indietro">←</button><div class="t"><b>${esc(p.name)} vs ${esc(opp)}</b><small>Matchup</small></div><span></span></div>
+    <div class="mhead"><button class="tbadge" data-bx="team" data-t="${esc(opp)}" style="background:${col_}" aria-label="Apri la pagina di ${esc(teamName(opp))}">${esc(opp)}</button><div><div class="mname lk" data-bx="team" data-t="${esc(opp)}">${esc(teamName(opp))} ›</div><div class="sub">${standLine(opp)}</div></div></div>
+    <h3 class="gxh">Partite recenti di ${esc(opp)}</h3>${recent(opp)}
+    <h3 class="gxh">Matchup overview · ${esc(POS1[p.pos]||p.pos)}</h3>${bars || '<div class="bxMeta">Dati difensivi non disponibili per questo ruolo.</div>'}
+    <p class="sub">Posizione = rank 1–${N} per quanto ${esc(opp)} concede in media al ruolo (1ª = concede di più, più favorevole all'Over). Calcolo dell'app sui box score ESPN${DEF && typeof DEF.games==='number'?` (${DEF.games} partite)`:''}; non è una previsione.</p>
+    <h3 class="gxh">Ultimi risultati contro ${esc(opp)} · stesso ruolo</h3>
+    <div class="pillbar">${MS.map(([k, l])=>`<button class="${k===ms?'on':''}" data-gx="mstat" data-s="${k}">${l}</button>`).join('')}</div>
+    ${same.length ? `<div class="bxWrap"><table class="bxT"><thead><tr><th>Giocatore</th><th>Data</th><th></th><th>${esc(STATS[ms].short)}</th></tr></thead><tbody>${same.map(x=>`<tr><td>${esc(x.q.name)}</td><td>${x.g.date.toLocaleDateString('it-IT', {day:'numeric', month:'short', year:'2-digit'})}</td><td>${x.g.home?'vs':'@'} ${esc(opp)}</td><td><b>${fv(x.g[ms])}</b></td></tr>`).join('')}</tbody></table></div><p class="sub">Media di queste ${same.length} prestazioni: <b>${fmt(avg)}</b>. Sono i giocatori monitorati dall'app; l'app non conserva le linee storiche, quindi qui non ci sono linee né quote.</p>` : '<div class="bxMeta">Nessun precedente recente tra i giocatori monitorati.</div>'}
+    ${GX.shotHTML(c, p)}
+    <h3 class="gxh">Infortuni di ${esc(opp)}</h3>${injList(opp)}`;
+};
+
+/* azioni */
+const _act = GX.act;
+GX.act = (k, a) => {
+  if(k==='matchup'){ const p = sheetCtx.p; if(p) GX.go({matchup:true, p, stat:sheetCtx.stat, side:'over', sel:null}); return; }
+  if(k==='mstat' && sheetCtx.matchup){ sheetCtx.mstat = a.dataset.s; const t = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = t; return; }
+  if(_act) _act(k, a);
+};
+document.addEventListener('change', e=>{ const s = e.target.closest('[data-gxsel=team]'); if(!s || !sheetCtx || !sheetCtx.team) return;
+  sheetCtx.team = s.value; PP.team.mk = ''; PP.team.max = 20; renderSheet(); $('sheet').scrollTop = 0; });
 })();
 </script>
 </body>
