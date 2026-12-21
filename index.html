@@ -332,6 +332,18 @@
   .expRow:last-child{border-bottom:0}
   .expRow .sub{color:var(--muted);font-size:12px}
   .expRow .res{text-align:right;white-space:nowrap;font-weight:700}
+  /* quote dal backend */
+  .bxMeta{padding:9px 12px;border-radius:10px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.35);color:#86efac;font-size:12.5px;line-height:1.5}
+  .bxMeta.old{background:rgba(234,179,8,.1);border-color:rgba(234,179,8,.35);color:#facc15}.bxMeta .sub{color:var(--muted)}
+  .bxMsg{padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.45;margin:8px 0}.bxMsg.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);color:#fca5a5}
+  .bxLogin{display:flex;flex-direction:column;gap:8px;margin-top:8px}.bxLogin label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+  .bxLogin input{padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--text)}
+  .bxWrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}
+  .bxT{width:100%;min-width:560px;border-collapse:collapse;font-size:13.5px}.bxT th{position:sticky;top:0;text-align:left;font-size:11px;letter-spacing:.3px;text-transform:uppercase;color:var(--muted);padding:8px 10px;background:var(--bg2);border-bottom:1px solid var(--line)}
+  .bxT td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.bxT tr:last-child td{border-bottom:0}.bxT .sub{color:var(--muted);font-size:11.5px}
+  .bxT td.ln{white-space:nowrap}.bxT td.na{color:var(--muted)}.bxT b.best{color:var(--over)}.bxT .sep{color:var(--muted)}.bxT .sr{position:absolute;left:-9999px}
+  .bxFav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.bxFav:last-child{border-bottom:0}.bxFav .sub{color:var(--muted);font-size:12px}
+  .bxLegacy{margin-top:26px;padding-top:6px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -370,7 +382,14 @@
 
   <!-- PROPS -->
   <section id="tab-props" class="hidden">
-    <h2>Partite di oggi</h2>
+    <div id="bk">
+      <h2>Quote dei bookmaker italiani <span class="tag book">NUOVO · backend</span></h2>
+      <p class="secHint">Quote reali di ePlay24, Lottomatica e William Hill (via PropLine), salvate nel nostro database. Solo Full Game e soglie Over "N+".</p>
+      <div id="bxBody"></div>
+    </div>
+    <div class="bxLegacy">
+    <p class="secHint"><span class="tag est">STORICO</span> Da qui in giù: analisi statistica sui box score e linee stimate o inserite da te. Non sono le quote del riquadro qui sopra.</p>
+    <h2 id="legH">Partite di oggi</h2>
     <div class="games" id="games"></div>
 
     <h2>Player props</h2>
@@ -406,6 +425,7 @@
       <div class="panel hidden" id="onoffPanel"></div>
     </div>
     <div id="list"></div>
+    </div>
   </section>
 
   <!-- BACHECA: tutte le props di stasera, tutte le statistiche -->
@@ -427,19 +447,11 @@
     <div id="boardList"></div>
   </section>
 
-  <!-- ESPERIMENTO SOLDI FINTI -->
-  <section id="tab-exp" class="hidden">
-    <div id="expView">
-      <h2>🧪 Esperimento soldi finti</h2>
-      <p class="secHint">Ogni giorno vengono registrate in automatico, prima della prima partita, le giocate che rispettano regole fisse. Il giorno dopo si segna l'esito con i box score. Nessuna scommessa vera: serve a capire se il modello guadagna.</p>
-      <div id="expBox"><div class="empty">Caricamento…</div></div>
-    </div>
-  </section>
-
   <!-- PREFERITI -->
   <section id="tab-fav" class="hidden">
     <h2>I tuoi preferiti</h2>
     <div class="list" id="favList"></div>
+    <div id="bkFavs"></div>
   </section>
 
   <!-- INFO -->
@@ -466,7 +478,6 @@
     <button data-tab="ma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Analyst</button>
     <button data-tab="props"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Props</button>
     <button data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M3 14h18M9 9v11"/></svg>Bacheca</button>
-    <button data-tab="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/><path d="M6 6l9-3 1.5 3"/></svg>Test</button>
     <button data-tab="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Preferiti</button>
     <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
   </div>
@@ -1274,7 +1285,6 @@ function aiCard(x, i){
       <button class="btn" data-aicheck="${esc(p.name)}|${s}">Verifica</button></div>
     ${check}
     ${(()=>{ const k = aiStake(x.pr, x.odd); return `<div class="aiOdds">📊 Stake <b>${k.label}</b> · ${k.pct}% del bankroll <span style="font-size:12px">(valore stimato ${k.e>=0?'+':''}${Math.round(k.e*100)}%)</span></div>`; })()}
-    ${bkButton({name:p.name, team:p.team, opp:p.opp, s, X, odd:x.odd, iso:p.iso, pct:aiStake(x.pr, x.odd).pct})}
     <button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-p="${esc(p.name)}" data-st="${s}" data-sd="over">Apri l'analisi completa</button>
   </div>`;
 }
@@ -1605,157 +1615,8 @@ function renderSheet(){
     <p style="color:var(--muted);font-size:11.5px;margin-top:14px">Analisi statistica, non un consiglio di scommessa. 18+</p>`;
 }
 
-/* ---------------- 💰 Bankroll: collegato a QuotaLab (stesso sito → stessa memoria del browser, chiave 'ql-v1') ---------------- */
-const QL_KEY = 'ql-v1', QL_URL = '../betanalytics-app/';
 const usDayOf = iso => new Date(Date.parse(iso) - 5*3600e3).toISOString().slice(0,10);   // data USA (ET)
 const todayUS = () => usDayOf(new Date().toISOString());
-const qlId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function qlLoad(){ try{ return JSON.parse(localStorage.getItem(QL_KEY)||'null'); }catch(e){ return null; } }
-function qlSave(S){ try{ localStorage.setItem(QL_KEY, JSON.stringify(S)); }catch(e){} }
-function qlNew(start, pct){ return {bks:[{id:qlId(), name:'Principale', start, pct}], cur:'all', mov:[], bets:[], set:{kf:0.25, unit:pct, comm:0}}; }
-// stesse regole di QuotaLab: profitto delle giocate chiuse, puntata = % del bankroll (attuale o iniziale)
-function qlProfit(b){   // stesso calcolo di QuotaLab (singole, multiple, sistemi, banca, cash-out)
-  const c=(b.comm||0)/100, L=b.legs||[], F=l=>({w:l.odd,v:1,hw:(l.odd+1)/2,hl:.5,l:0}[l.res]);
-  if(b.kind==="lay"){ if(b.st==="co") return b.co||0; const l=L[0]||{}, liab=b.stake*((l.odd||1)-1); return {w:b.stake*(1-c),l:-liab,hw:b.stake*(1-c)/2,hl:-liab/2}[l.res]||0; }
-  let p;
-  if(b.st==="co") p=b.co||0;
-  else if(b.type==="single"){ const f=L[0]&&F(L[0]); if(f===undefined) return 0; p=b.stake*f; }
-  else if(b.type==="multi"){ if(L.some(l=>l.res==="l")) p=0; else if(L.some(l=>F(l)===undefined)) return 0; else p=b.stake*L.reduce((x,l)=>x*F(l),1); }
-  else { if(L.some(l=>F(l)===undefined)) return 0; const k=b.sk||2, cs=[]; (function r(i,cur){ if(cur.length===k){cs.push(cur.slice());return} for(let j=i;j<L.length;j++){cur.push(L[j]);r(j+1,cur);cur.pop()} })(0,[]);
-    if(!cs.length) return 0; p=cs.reduce((x,cb)=>x+b.stake/cs.length*cb.reduce((y,l)=>y*F(l),1),0); }
-  let pr=p-b.stake; if(pr>0&&c) pr*=(1-c); return pr;
-}
-function qlBk(S){ return S.bks.find(b=>b.id===S.cur) || S.bks[0]; }
-function qlBal(S, bk){ return (+bk.start||0) + S.mov.filter(m=>m.bk===bk.id).reduce((a,m)=>a+m.amt,0) + S.bets.filter(b=>b.bk===bk.id).reduce((a,b)=>a+qlProfit(b),0); }
-function qlStake(S, bk, force){ const pct = force || (bk.pct ?? S.set?.unit ?? 3), base = bk.base==='start' ? (+bk.start||0) : qlBal(S, bk);
-  return {pct, base, stake: Math.max(0.01, Math.round(base*pct/100*100)/100)}; }
-const qlFind = (S, k) => S.bets.find(b=>b.legs?.[0]?.mnp && (b.legs[0].mnp.day+'|'+b.legs[0].mnp.name+'|'+b.legs[0].mnp.s+'|'+b.legs[0].mnp.X)===k);
-// una sola volta: sposta il vecchio bankroll di questa app dentro QuotaLab
-function qlMigrate(){
-  let old = null; try{ old = JSON.parse(localStorage.getItem('mnp-bankroll')||'null'); }catch(e){}
-  if(!old || old.migrated || !(old.start>0 || old.bets?.length)) return;
-  let S = qlLoad(); if(!S) S = qlNew(old.start||0, old.unit||3);
-  const bk = S.bks[0], res = {vinta:'w', persa:'l', annullata:'v', attesa:'p'};
-  for(const b of old.bets||[]){
-    const k = b.day+'|'+b.name+'|'+b.s+'|'+b.X; if(qlFind(S,k)) continue;
-    S.bets.push(qlBet(bk.id, {day:b.day, name:b.name, team:b.team, opp:b.opp, s:b.s, X:b.X, odd:b.odd}, b.stake, res[b.status]||'p', b.auto));
-  }
-  qlSave(S); old.migrated = true; try{ localStorage.setItem('mnp-bankroll', JSON.stringify(old)); }catch(e){}
-}
-function qlBet(bkId, x, stake, res='p', auto=false){
-  return {id:qlId(), bk:bkId, d:x.day, kind:'back', type:'single', sk:2, auto:auto?1:undefined,
-    legs:[{ev:`${x.name} (${x.team} vs ${x.opp})`, pick:`${x.name} Over ${fmt(x.X)} ${STAT_IT[x.s]||x.s}`, odd:x.odd||1.8, res, sport:'basket', lg:'NBA', mk:'ALT',
-      mnp:{day:x.day, name:x.name, team:x.team, opp:x.opp, s:x.s, X:x.X, pct:x.pct}}],
-    stake, book:'', tag:'Consigli AI', close:null, prob:null, comm:0, st:'', co:null, note:'da MyNbaPrediction'};
-}
-// sezione nelle card: budget (bankroll) e puntata modificabili, salvati in QuotaLab
-function bkButton(x){
-  const S = qlLoad(), day = x.day || usDayOf(x.iso), k = day+'|'+x.name+'|'+x.s+'|'+x.X, odd = x.odd || 1.8;
-  const bk = S ? qlBk(S) : null, ex = S && qlFind(S, k);
-  if(ex) return `<div class="bkBox"><div class="sub">💰 In QuotaLab: ${fmt(ex.stake,2)} € a quota ${fmt(ex.legs[0].odd,2)}</div><a class="btn bkAdd done" href="${QL_URL}">✔ Aggiunta · apri QuotaLab</a></div>`;
-  const q = bk ? qlStake(S, bk, x.pct) : {pct:x.pct||3, base:0, stake:0}, has = q.base > 0;
-  const st = state.qlSt?.[k] ?? (has ? q.stake : '');
-  return `<div class="bkBox">
-    <div class="bkF"><label>💼 Budget (bankroll) €<input inputmode="decimal" data-qlf="start" value="${bk && +bk.start ? fmt(+bk.start,2) : ''}" placeholder="es. 200"></label>
-      ${x.pct ? '' : `<label>Puntata %<input inputmode="decimal" data-qlf="pct" value="${fmt(q.pct,1)}"></label>`}
-      <label>Puntata €<input inputmode="decimal" data-qlst="${esc(k)}" value="${st!==''?fmt(+st,2):''}" placeholder="—"></label></div>
-    ${has ? `<div class="sub">${fmt(q.pct,1)}% di ${fmt(q.base,2)} € = ${fmt(q.stake,2)} €${st!=='' ? ` · se vince incassi ${fmt(st*odd,2)} € (+${fmt(st*(odd-1),2)} €)` : ''}</div>` : '<div class="sub">Scrivi il tuo budget: la puntata si calcola da sola, e puoi cambiarla.</div>'}
-    <button class="btn bkAdd" data-bkadd="${esc(JSON.stringify({...x, day}))}">➕ Aggiungi a QuotaLab${st!=='' ? ' · '+fmt(+st,2)+' €' : ''}</button></div>`;
-}
-function bkAdd(x){
-  qlMigrate();
-  const S = qlLoad() || qlNew(0, 3), bk = qlBk(S), k = x.day+'|'+x.name+'|'+x.s+'|'+x.X;
-  if(qlFind(S, k)) return;
-  const stake = +(state.qlSt?.[k] ?? qlStake(S, bk, x.pct).stake);
-  if(!(stake > 0)){ alert('Scrivi prima il budget o la puntata.'); return; }
-  S.bets.push(qlBet(bk.id, x, stake)); qlSave(S);
-}
-document.addEventListener('change', e=>{
-  const t = e.target, d = t.dataset || {}, v = parseFloat(String(t.value).replace(',','.'));
-  if(d.qlf){ if(!(v>=0)) return; const S = qlLoad() || qlNew(0, 3), bk = qlBk(S); bk[d.qlf] = Math.round(v*100)/100; qlSave(S); state.qlSt = {}; }
-  else if(d.qlst){ (state.qlSt ||= {})[d.qlst] = v>0 ? Math.round(v*100)/100 : ''; }
-  else return;
-  if(state.tab==='ai') renderAI(); else renderExp();
-});
-// esiti automatici dai box score (defense-cache.json) per le giocate arrivate da qui
-let BK_CACHE = null;
-async function bkSettle(){
-  const S = qlLoad(); if(!S) return false;
-  const pend = S.bets.filter(b=>b.legs?.[0]?.mnp && (b.legs[0].res||'p')==='p' && b.st!=='co' && b.legs[0].mnp.day <= todayUS());
-  if(!pend.length) return false;
-  if(!BK_CACHE){ try{ const r = await fetch('defense-cache.json', {cache:'no-store'}); BK_CACHE = (await r.json()).games || {}; }catch(e){ return false; } }
-  const ymd = (day, add) => { const d = new Date(day+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+add); return d.toISOString().slice(0,10).replace(/-/g,''); };
-  const I = {pts:4, reb:5, ast:6, fg3:7, ftm:11, fta:12, fga:13}, C = {pra:['pts','reb','ast'], pr:['pts','reb'], pa:['pts','ast'], ra:['reb','ast']};
-  const val = (r,s) => I[s]!==undefined ? r[I[s]] : C[s].reduce((a,k)=>a+r[I[k]],0);
-  let ch = false;
-  for(const b of pend){
-    const m = b.legs[0].mnp, days = [ymd(m.day,0), ymd(m.day,1)];
-    const games = Object.values(BK_CACHE).filter(g=>days.includes(g.d) && g.tm && g.tm[m.team]).sort((a,c)=>a.d.localeCompare(c.d));
-    if(!games.length) continue;
-    const row = games.flatMap(g=>g.p).find(r=>r[0]===m.name && r[1]===m.team);
-    if(!row){ b.legs[0].res='v'; b.auto=1; ch=true; continue; }
-    m.value = val(row, m.s); b.legs[0].res = m.value > m.X ? 'w' : 'l'; b.auto = 1; ch = true;
-  }
-  if(ch) qlSave(S);
-  return ch;
-}
-function renderBkTab(){ renderExp(); }
-function bkHandle(d){
-  if(d.bkadd){ bkAdd(JSON.parse(d.bkadd)); if(state.tab==='ai') renderAI(); else renderExp(); return true; }
-  return false;
-}
-setTimeout(()=>{ qlMigrate(); bkSettle(); }, 0);
-
-/* ---------------- 🧪 Esperimento soldi finti (sola lettura, dati da esperimento.json) ---------------- */
-const STAT_IT = {pts:'punti', reb:'rimbalzi', ast:'assist', fg3:'triple', ftm:'tiri liberi segnati', fta:'tiri liberi tentati', fga:'tiri dal campo tentati', pra:'punti+rimb.+assist', pr:'punti+rimbalzi', pa:'punti+assist', ra:'rimbalzi+assist'};
-const euro = v => (v>0?'+':v<0?'−':'')+fmt(Math.abs(v),2)+' €';
-async function renderExp(){
-  const box = $('expBox');
-  let e;
-  try{ const r = await fetch('esperimento.json', {cache:'no-store'}); if(!r.ok) throw 0; e = await r.json(); }
-  catch(err){ box.innerHTML = '<div class="empty">Esperimento non ancora disponibile: il file viene creato dal primo aggiornamento automatico.</div>'; return; }
-  const R = e.riepilogo || {}, G = e.regole || {}, P = e.simulazionePassata;
-  const col = v => v>0 ? 'var(--over)' : v<0 ? 'var(--under)' : 'var(--text)';
-  const stat = (v,l,c) => `<div class="expStat"><b style="color:${c||'var(--text)'}">${v}</b><span>${l}</span></div>`;
-  const n = R.decise||0, obj = G.obiettivo||300;
-  // grafico del saldo
-  let chart = '';
-  const A = R.andamento||[];
-  if(A.length >= 2){
-    const W=600, H=150, pad=8, vals=[0,...A.map(a=>a[1])], mn=Math.min(...vals), mx=Math.max(...vals), rg=(mx-mn)||1;
-    const x = i => pad + i*(W-2*pad)/(vals.length-1), y = v => H-pad-(v-mn)*(H-2*pad)/rg;
-    const pts = vals.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-    chart = `<div class="expChart"><span class="sub" style="color:var(--muted);font-size:12px">Saldo nel tempo (dal ${A[0][0].split('-').reverse().join('/')})</span>
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="4 4"/>
-      <polyline points="${pts}" fill="none" stroke="${col(A[A.length-1][1])}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div>`;
-  }
-  const lista = (e.giocate||[]).slice(0,40).map(x=>{
-    const res = x.esito==='attesa' ? '<span style="color:var(--muted)">in attesa</span>'
-      : x.esito==='annullata' ? '<span style="color:var(--muted)">annullata (non ha giocato)</span>'
-      : `<span style="color:${col(x.risultato)}">${x.esito==='vinta'?'✔ vinta':'✘ persa'} ${euro(x.risultato)}</span>`;
-    return `<div class="expRow"><div><b>${esc(x.giocatore)}</b> · Over ${fmt(x.linea)} ${STAT_IT[x.stat]||x.stat}
-      <div class="sub">${x.giornata.split('-').reverse().join('/')} · ${x.squadra} vs ${x.avversario} · quota ${fmt(x.quota,2)} · ${fmt(x.puntata,0)} € · prob. ${fmt(x.prob)}%${x.valore!==undefined?` · fatto: ${x.valore}`:''}</div></div>
-      <div class="res">${res}</div></div>${x.esito==='attesa' ? bkButton({name:x.giocatore, team:x.squadra, opp:x.avversario, s:x.stat, X:x.linea, odd:x.quota, day:x.giornata}) : ''}`;
-  }).join('');
-  box.innerHTML = `
-    <div class="expGrid">
-      ${stat(euro(R.saldo||0), 'saldo virtuale', col(R.saldo||0))}
-      ${stat(n ? fmt(R.percVinte)+'%' : '—', n ? `vinte (${R.vinte} su ${n})` : 'vinte')}
-      ${stat(n ? fmt(R.pareggio)+'%' : '—', 'serve per andare in pari')}
-      ${stat(R.roi!==null && R.roi!==undefined ? (R.roi>0?'+':'')+fmt(R.roi)+'%' : '—', 'rendimento (ROI)', col(R.roi||0))}
-      ${stat(fmt(R.puntati||0,2)+' €', 'puntati in totale')}
-      ${stat(euro(R.peggiorCalo||0), 'peggior calo', (R.peggiorCalo||0)<0?'var(--under)':'var(--text)')}
-      ${stat(String(R.inAttesa||0), 'giocate in attesa')}
-      ${stat(String(R.annullate||0), 'annullate (rimborsate)')}
-    </div>
-    ${n < obj ? `<div class="expWarn">⚠️ <b>${n} giocate su ${obj}</b> necessarie. Con così poche giocate il risultato dipende soprattutto dalla fortuna${n?`: la percentuale vera di vincite può stare tra il ${fmt(R.intervallo[0])}% e il ${fmt(R.intervallo[1])}%`:''}. Non trarre conclusioni prima.</div>` : ''}
-    ${chart}
-    <div class="info"><h3>Regole (fissate il ${String(G.fissate||'').split('-').reverse().join('/')}, non si cambiano)</h3><ul style="margin:6px 0 0 18px">${(G.descrizione||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
-    ${P ? `<div class="info"><h3>Simulazione passata (${esc(P.periodo)})</h3><p>${P.decise} giocate, ${fmt(P.percVinte)}% vinte (pareggio ${fmt(P.pareggio)}%), saldo <b style="color:${col(P.saldo)}">${euro(P.saldo)}</b> su ${fmt(P.puntati,0)} € puntati, peggior calo ${euro(P.peggiorCalo)}. ${esc(P.nota)}</p></div>` : ''}
-    <h2 style="font-size:18px">Giocate registrate</h2>
-    <div class="box" style="padding:4px 12px">${lista || '<div class="empty" style="border:0">Nessuna giocata ancora.</div>'}</div>
-    <p class="secHint" style="margin-top:12px">Aggiornato: ${R.aggiornato ? new Date(R.aggiornato).toLocaleString('it-IT',{timeZone:'Europe/Rome'}) : '—'}. Analisi statistica, non un consiglio di scommessa. 18+ · gioca responsabilmente.</p>`;
-}
 
 /* ---------------- Eventi ---------------- */
 function cycleMate(name){
@@ -1765,8 +1626,7 @@ function cycleMate(name){
 function goTab(tab){
   state.tab=tab;
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  ['ai','ma','props','board','exp','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
-  if(tab==='exp') renderBkTab();
+  ['ai','ma','props','board','fav','info'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==tab));
   if(tab==='fav') renderFavs();
   if(tab==='ai') renderAI();
   if(tab==='board') renderBoard();
@@ -1800,7 +1660,6 @@ document.addEventListener('click', e=>{
   if(th){ const k = th.dataset.th; if(state.tsort===k) state.tdir*=-1; else { state.tsort=k; state.tdir = k==='name'?1:-1; } renderList(); return; }
   const t = e.target.closest('button'); if(!t) return;
   const d = t.dataset;
-  if(bkHandle(d)) return;
   if(d.mate!==undefined){ cycleMate(d.mate); rerenderAll(); return; }
   if(d.aicheck){
     const k = d.aicheck, li = document.querySelector(`[data-ailine="${CSS.escape(k)}"]`), oi = document.querySelector(`[data-aiodd="${CSS.escape(k)}"]`);
@@ -1879,24 +1738,198 @@ $('sort').addEventListener('change', e=>{ state.sort=e.target.value; renderList(
 $('realOnly').addEventListener('change', e=>{ state.realOnly=e.target.checked; renderList(); });
 $('overOnly').addEventListener('change', e=>{ state.overOnly=e.target.checked; try{ localStorage.setItem('mnp-overonly', state.overOnly?'1':'0'); }catch(err){} applyOverOnly(); rerenderAll(); });
 
+let OLD_LEGACY = false;
 loadData().then(real=>{
   initManual();
   const b = $('demoBanner');
   if(real){
     const nReal = META.odds && META.odds.realLines || 0;
-    b.className = 'demo live';
-    b.innerHTML = `✅ <b>Dati reali</b> · aggiornati ${new Date(META.updated).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<br>`+
-      (nReal ? `📊 ${nReal} linee dei bookmaker. Le altre sono stimate: tocca un giocatore per inserire la tua.`
+    const upd = Date.parse(META.updated), lastTip = Math.max(0,...DATA.map(p=>Date.parse(p.iso)||0));
+    const old = !(Date.now()-upd < 24*36e5) || lastTip < Date.now()-4*36e5;   // dati statistici >24 h, o partite già finite
+    const gday = lastTip ? new Date(lastTip-5*36e5).toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'UTC'}) : '';
+    b.className = old ? 'demo' : 'demo live';
+    b.innerHTML = (old ? `⚠️ <b>Dati storici non aggiornati</b>` : `✅ <b>Dati reali</b>`) + ` · aggiornati ${new Date(META.updated).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<br>`+
+      (old ? `Le partite, le probabilità e le linee di Analyst, AI Prediction e Bacheca riguardano il ${gday}: <b>non sono state ricalcolate</b> e non sono quelle di oggi.`
+      : nReal ? `📊 ${nReal} linee dei bookmaker. Le altre sono stimate: tocca un giocatore per inserire la tua.`
              : `✏️ Le linee sono stimate: tocca un giocatore per inserire quella del tuo bookmaker.`);
+    if(old){ OLD_LEGACY = true; }
   }
   applyOverOnly();
   renderGames(); renderChips(); renderList(); renderAI();
+  if(OLD_LEGACY) document.querySelectorAll('#tab-ai h2, #tab-ai .secHint, #tab-ma .secHint, #legH').forEach(e=>{
+    e.innerHTML = e.innerHTML.replace(/di stasera/gi,'della giornata dei dati').replace(/stasera/gi,'nella giornata dei dati').replace(/Partite di oggi/g,'Partite dei dati caricati').replace(/giocate di oggi/g,'giocate dei dati caricati').replace(/di oggi/g,'del giorno dei dati'); });
   if(real) liveUpdate();
 });
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+</script>
+<script>
+/* ---------------- Quote dei bookmaker italiani dal nostro backend (PropLine -> Worker -> D1) ----------------
+   Token di sessione solo in memoria (15 min), mai salvato. Nessun segreto in questo file: l'URL del Worker è pubblico. */
+(()=>{
+const API = 'https://mynbaprediction-api-test.mnp-backend.workers.dev';
+const BOOKS = {eplay24:'ePlay24', lottomatica:'Lottomatica', williamhill_it:'William Hill'};
+const MK = {player_points:'Punti', player_rebounds:'Rimbalzi', player_assists:'Assist', player_points_rebounds_assists:'Punti+Rimb.+Assist',
+  player_points_assists:'Punti+Assist', player_points_rebounds:'Punti+Rimb.', player_rebounds_assists:'Rimb.+Assist'};
+const STALE_H = 6;                                    // oltre: avviso "quote vecchie" (coerente con il Worker)
+const S = {tok:null, exp:0, st:'login', msg:'', acq:null, rows:[], q:'', mk:'', ev:'', bk:'', sort:'player', fav:false, max:100};
+let BF = []; try{ BF = JSON.parse(localStorage.getItem('mnp-bfavs')||'[]'); }catch(e){ BF = []; }
+const saveBF = () => { try{ localStorage.setItem('mnp-bfavs', JSON.stringify(BF)); }catch(e){} };
+const isFav = k => BF.some(f=>f.k===k);
+const when = ms => new Date(ms).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
+const team = k => String(k||'?').replace(/_nba$/,'').split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+const EV = {};
+function ev(key){   // la chiave evento porta id, squadre e inizio UTC: "<id>:<trasferta>-<casa>:<AAAAMMGGTHHMM>"
+  if(EV[key]) return EV[key];
+  const [id,t,st] = String(key).split(':'), [a,h] = String(t||'').split('-'), m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)$/.exec(st||'');
+  const start = m ? Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]) : null;
+  return EV[key] = {away:team(a), home:team(h), start, label:`${team(a)} @ ${team(h)}${start?' · '+when(start):''}`};
+}
+async function api(path, opt={}){
+  const c = new AbortController(), t = setTimeout(()=>c.abort(), 20000);
+  try{
+    const r = await fetch(API+path, {...opt, signal:c.signal, headers:{...(opt.headers||{}), ...(S.tok?{authorization:'Bearer '+S.tok}:{})}});
+    return {ok:r.ok, status:r.status, j:await r.json().catch(()=>({}))};
+  } finally { clearTimeout(t); }
+}
+async function load(){
+  if(S.tok && Date.now() > S.exp-5000){ S.tok = null; }
+  if(!S.tok){ S.st='login'; S.msg='Sessione scaduta: accedi di nuovo.'; return draw(); }
+  S.st='loading'; draw();
+  try{
+    const l = await api('/api/latest');
+    if(l.status===401) throw {status:401};
+    if(!l.ok) throw {status:l.status};
+    const a = l.j.acquisition;
+    if(!a){ S.acq=null; S.rows=[]; S.st='empty'; return; }
+    const rows = []; let cur = null;
+    do{
+      const r = await api(`/api/obs?acq=${encodeURIComponent(a.acq_key)}&limit=500${cur?`&cursor=${encodeURIComponent(cur)}`:''}`);
+      if(!r.ok) throw {status:r.status};
+      rows.push(...r.j.rows); cur = r.j.next_cursor;
+    }while(cur);
+    S.acq=a; S.rows=rows; S.st=rows.length?'ready':'empty';
+  }catch(e){
+    if(e && e.status===401){ S.tok=null; S.st='login'; S.msg='Sessione scaduta: accedi di nuovo.'; }
+    else { S.st='error'; S.msg = e && e.status ? `Il backend ha risposto con errore ${e.status}.` : 'Backend non raggiungibile.'; }
+  }finally{ draw(); }
+}
+async function login(cred){
+  S.st='loading'; S.msg=''; draw();
+  try{
+    const r = await api('/auth/login', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({credential:cred})});
+    if(!r.ok){ S.st='login'; S.msg = r.status===401 ? 'Credenziale non valida.' : `Accesso non riuscito (${r.status}).`; return draw(); }
+    S.tok=r.j.token; S.exp=r.j.expires_at*1000;
+  }catch(e){ S.st='error'; S.msg='Backend non raggiungibile.'; return draw(); }
+  load();
+}
+function groups(){
+  const m = new Map();
+  for(const r of S.rows){
+    if(S.mk && r.market!==S.mk) continue;
+    if(S.ev && r.event!==S.ev) continue;
+    const k = [r.player,r.market,r.line,r.event].join('|');
+    let g = m.get(k); if(!g){ g = {k, name:r.player_name||r.player, market:r.market, line:r.line, event:r.event, by:{}}; m.set(k,g); }
+    (g.by[r.bookmaker] ||= []).push(r);
+  }
+  let a = [...m.values()];
+  if(S.bk) a = a.filter(g=>g.by[S.bk]);
+  if(S.q){ const q = S.q.toLowerCase(); a = a.filter(g=>g.name.toLowerCase().includes(q) || ev(g.event).label.toLowerCase().includes(q)); }
+  if(S.fav) a = a.filter(g=>isFav(g.k));
+  const best = g => Math.max(0,...Object.values(g.by).flat().map(r=>r.over.decimal||0)), nb = g => Object.keys(g.by).length;
+  const cmp = {player:(x,y)=>x.name.localeCompare(y.name)||x.market.localeCompare(y.market)||x.line-y.line,
+    line:(x,y)=>y.line-x.line||x.name.localeCompare(y.name), best:(x,y)=>best(y)-best(x), books:(x,y)=>nb(y)-nb(x)||x.name.localeCompare(y.name)}[S.sort];
+  return a.sort(cmp);
+}
+const cell = (g,b) => {
+  const o = (g.by[b]||[]).slice().sort((x,y)=>y.over.decimal-x.over.decimal);
+  if(!o.length) return `<td class="na" title="Nessuna quota da ${BOOKS[b]}">—</td>`;
+  const top = Math.max(...Object.values(g.by).flat().map(r=>r.over.decimal));
+  return `<td>${o.map(r=>`<b class="${r.over.decimal===top?'best':''}" title="${esc(BOOKS[b])} · americana ${r.over.american>0?'+':''}${r.over.american} · letta ${esc(when(r.source_ts*1000))}${r.book_outcome_id?' · id '+esc(r.book_outcome_id):''}">${fmt(r.over.decimal,2)}</b>`).join(' <span class="sep">·</span> ')}</td>`;
+};
+function drawList(){
+  const box = document.getElementById('bxList'); if(!box) return;
+  const g = groups(), show = g.slice(0,S.max);
+  document.getElementById('bxCount').textContent = `${g.length} ${g.length===1?'linea':'linee'}`;
+  box.innerHTML = !g.length ? `<div class="empty">Nessuna linea con questi filtri.</div>` : `<div class="bxWrap"><table class="bxT">
+    <thead><tr><th>Giocatore</th><th>Linea</th>${Object.values(BOOKS).map(n=>`<th>${n}</th>`).join('')}<th><span class="sr">Preferito</span></th></tr></thead>
+    <tbody>${show.map(x=>`<tr><td><b>${esc(x.name)}</b><div class="sub">${esc(MK[x.market]||x.market)} · ${esc(ev(x.event).away)} @ ${esc(ev(x.event).home)}</div></td>
+      <td class="ln"><b>${x.line+.5}+</b><div class="sub">Over ${fmt(x.line,1)}</div></td>${Object.keys(BOOKS).map(b=>cell(x,b)).join('')}
+      <td><button class="favBtn ${isFav(x.k)?'on':''}" data-bx="fav" data-k="${esc(x.k)}" aria-label="Preferito: ${esc(x.name)} ${esc(MK[x.market]||x.market)} ${x.line+.5}+" aria-pressed="${isFav(x.k)}">${isFav(x.k)?'★':'☆'}</button></td></tr>`).join('')}</tbody></table></div>
+    ${g.length>show.length ? `<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="more">Mostra altre ${Math.min(100,g.length-show.length)} (${show.length} di ${g.length})</button>` : ''}`;
+}
+function draw(){
+  const root = document.getElementById('bxBody'); if(!root) return;
+  if(S.st==='login'){
+    root.innerHTML = `<form id="bxLogin" class="bxLogin"><label>Credenziale di accesso
+      <input id="bxCred" type="password" autocomplete="off" required placeholder="Credenziale del backend"></label>
+      <button class="btn primary" type="submit">Accedi e carica le quote</button></form>
+      ${S.msg?`<div class="bxMsg err" role="alert">${esc(S.msg)}</div>`:''}
+      <p class="secHint">L'accesso vale 15 minuti e non viene salvato nel browser. Senza accesso il resto dell'app funziona normalmente.</p>`;
+    return;
+  }
+  if(S.st==='loading'){ root.innerHTML = `<div class="empty" role="status">Caricamento delle quote…</div>`; return; }
+  if(S.st==='error'){ root.innerHTML = `<div class="bxMsg err" role="alert">⚠️ ${esc(S.msg)} Le sezioni dell'app non dipendono dal backend e restano utilizzabili.</div>
+      <button class="btn" data-bx="reload">Riprova</button>`; return; }
+  if(S.st==='empty'){ root.innerHTML = `<div class="empty">Nessuna quota disponibile nel backend.</div><button class="btn" data-bx="reload">Ricarica</button>`; return; }
+  const a = S.acq, ageH = (Date.now()/1000 - a.fetched_at)/3600, real = a.provider==='propline';
+  const sel = (id,label,opts,val) => `<select id="${id}" aria-label="${label}"><option value="">${label}</option>${opts.map(([v,t])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  const mks = [...new Set(S.rows.map(r=>r.market))].map(m=>[m,MK[m]||m]), evs = [...new Set(S.rows.map(r=>r.event))].map(e=>[e,ev(e).label]);
+  const per = {}; for(const r of S.rows) per[r.bookmaker] = (per[r.bookmaker]||0)+1;
+  const started = [...new Set(S.rows.map(r=>r.event))].some(e=>ev(e).start && ev(e).start < Date.now());
+  root.innerHTML = `
+    <div class="bxMeta ${ageH>STALE_H||!real?'old':''}">
+      ${real?'✅':'⚠️'} <b>Acquisizione ${a.provider==='propline'?'PropLine':esc(a.provider)}</b> · ${esc(when(a.fetched_at*1000))} (Roma) · ${ageH<1?Math.max(1,Math.round(ageH*60))+' min':fmt(ageH,1)+' ore'} fa<br>
+      ${Object.entries(BOOKS).map(([k,n])=>`${n}: <b>${per[k]||0}</b>`).join(' · ')} · ${S.rows.length} offerte
+      ${!real?'<br>⚠️ Questa acquisizione NON viene da PropLine (dati di prova): non sono quote reali.':''}
+      ${ageH>STALE_H?`<br>⚠️ <b>Quote vecchie</b>: lette più di ${STALE_H} ore fa, possono essere cambiate o ritirate.`:''}
+      ${started?'<br>⚠️ Almeno una partita è già iniziata: queste quote prematch non valgono più.':''}
+      <br><span class="sub">Solo Full Game, soglie Over "N+" (la riga "14+" equivale a Over 13,5). Una quota "—" significa nessuna offerta di quel bookmaker nella lettura, non quota zero.</span>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <div class="row"><input class="search" id="bxQ" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off" aria-label="Cerca giocatore" value="${esc(S.q)}">
+        ${sel('bxSort','Ordina',[['player','Giocatore A–Z'],['line','Linea più alta'],['best','Quota migliore'],['books','Più bookmaker']],S.sort).replace('<option value="">Ordina</option>','')}</div>
+      <div class="row">${sel('bxMk','Tutti i mercati',mks,S.mk)}${sel('bxEv','Tutte le partite',evs,S.ev)}${sel('bxBk','Tutti i bookmaker',Object.entries(BOOKS),S.bk)}</div>
+      <div class="row"><label class="toggle"><input type="checkbox" id="bxFav" ${S.fav?'checked':''}> Solo preferiti</label>
+        <button class="btn" data-bx="reload">↻ Ricarica</button><button class="btn" data-bx="logout">Esci</button><div class="count" id="bxCount" role="status"></div></div>
+    </div>
+    <div id="bxList"></div>`;
+  drawList();
+}
+function drawFavs(){
+  const box = document.getElementById('bkFavs'); if(!box) return;
+  if(!BF.length){ box.innerHTML=''; return; }
+  const all = new Map(); if(S.st==='ready') for(const r of S.rows){ const k=[r.player,r.market,r.line,r.event].join('|'); (all.get(k)||all.set(k,{by:{}}).get(k)).by[r.bookmaker]=r.over.decimal; }
+  box.innerHTML = `<h2>Quote salvate <span class="tag book">NUOVO</span></h2><div class="box">${BF.map(f=>{
+    const q = all.get(f.k);
+    return `<div class="bxFav"><div><b>${esc(f.name)}</b> · ${esc(MK[f.market]||f.market)} ${f.line+.5}+<div class="sub">${esc(ev(f.event).label)} · ${q ? Object.entries(BOOKS).map(([b,n])=>`${n} ${q.by[b]?fmt(q.by[b],2):'—'}`).join(' · ') : 'quote non caricate: apri Props e accedi'}</div></div>
+      <button class="favBtn on" data-bx="fav" data-k="${esc(f.k)}" aria-label="Rimuovi dai preferiti: ${esc(f.name)}">★</button></div>`; }).join('')}</div>`;
+}
+const root = document.getElementById('bk'); if(!root) return;
+root.addEventListener('submit', e=>{ if(e.target.id!=='bxLogin') return; e.preventDefault(); const i=document.getElementById('bxCred'), v=i.value; i.value=''; login(v); });
+root.addEventListener('input', e=>{ if(e.target.id==='bxQ'){ S.q=e.target.value; S.max=100; drawList(); } });
+root.addEventListener('change', e=>{
+  const t=e.target, m={bxMk:'mk',bxEv:'ev',bxBk:'bk',bxSort:'sort'};
+  if(m[t.id]){ S[m[t.id]]=t.value; S.max=100; drawList(); } else if(t.id==='bxFav'){ S.fav=t.checked; S.max=100; drawList(); }
+});
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-bx]'); if(!b) return;
+  const a = b.dataset.bx;
+  if(a==='reload') load();
+  else if(a==='logout'){ S.tok=null; S.rows=[]; S.acq=null; S.st='login'; S.msg=''; draw(); drawFavs(); }
+  else if(a==='more'){ S.max+=100; drawList(); }
+  else if(a==='fav'){
+    const k = b.dataset.k, i = BF.findIndex(f=>f.k===k);
+    if(i>=0) BF.splice(i,1);
+    else { const r = S.rows.find(r=>[r.player,r.market,r.line,r.event].join('|')===k); if(r) BF.push({k, name:r.player_name||r.player, market:r.market, line:r.line, event:r.event}); }
+    saveBF(); drawList(); drawFavs();
+  }
+});
+const g0 = window.goTab; window.goTab = function(t){ g0(t); if(t==='fav') drawFavs(); };
+draw(); drawFavs();
+})();
 </script>
 </body>
 </html>
