@@ -384,7 +384,7 @@
   <section id="tab-props" class="hidden">
     <div id="bk">
       <h2>Quote dei bookmaker italiani <span class="tag book">NUOVO · backend</span></h2>
-      <p class="secHint">Quote reali di ePlay24, Lottomatica e William Hill (via PropLine), salvate nel nostro database. Solo Full Game e soglie Over "N+".</p>
+      <p class="secHint">Quote reali di ePlay24, Lottomatica e William Hill (via PropLine), salvate nel nostro database. Solo Full Game e soglie Over "N+". Si caricano e si aggiornano da sole: nessun accesso richiesto.</p>
       <div id="bxBody"></div>
     </div>
     <div class="bxLegacy">
@@ -1774,20 +1774,23 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 }
 </script>
 <script>
-/* ---------------- Quote dei bookmaker italiani dal nostro backend (PropLine -> Worker -> D1) ----------------
-   Token di sessione solo in memoria (15 min), mai salvato. Nessun segreto in questo file: l'URL del Worker è pubblico. */
+/* ---------------- Quote dei bookmaker italiani (PropLine -> Worker -> D1) ----------------
+   Lettura PUBBLICA in sola lettura: nessun login, nessuna credenziale, nessun segreto in questo file (l'URL del Worker è pubblico).
+   All'apertura mostra subito l'ultima copia salvata nel browser (se c'è), poi scarica l'ultima acquisizione e la sostituisce. */
 (()=>{
 const API = 'https://mynbaprediction-api-test.mnp-backend.workers.dev';
 const BOOKS = {eplay24:'ePlay24', lottomatica:'Lottomatica', williamhill_it:'William Hill'};
 const MK = {player_points:'Punti', player_rebounds:'Rimbalzi', player_assists:'Assist', player_points_rebounds_assists:'Punti+Rimb.+Assist',
   player_points_assists:'Punti+Assist', player_points_rebounds:'Punti+Rimb.', player_rebounds_assists:'Rimb.+Assist'};
-const STALE_H = 6;                                    // oltre: avviso "quote vecchie" (coerente con il Worker)
-const S = {tok:null, exp:0, st:'login', msg:'', acq:null, rows:[], q:'', mk:'', ev:'', bk:'', sort:'player', fav:false, max:100};
+const STALE_H = 6, CK = 'mnp-bcache', EVERY = 5*60*1000;   // oltre 6 ore: avviso "quote vecchie"; controllo di nuove acquisizioni ogni 5 minuti
+const S = {st:'loading', err:'', acq:null, rows:[], cached:false, busy:false, checked:0, q:'', mk:'', ev:'', bk:'', sort:'player', fav:false, max:100};
 let BF = []; try{ BF = JSON.parse(localStorage.getItem('mnp-bfavs')||'[]'); }catch(e){ BF = []; }
 const saveBF = () => { try{ localStorage.setItem('mnp-bfavs', JSON.stringify(BF)); }catch(e){} };
 const isFav = k => BF.some(f=>f.k===k);
 const when = ms => new Date(ms).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
+const hhmm = ms => new Date(ms).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
 const team = k => String(k||'?').replace(/_nba$/,'').split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+const dec = a => a==null ? null : Math.round((a>0 ? 1+a/100 : 1+100/-a)*10000)/10000;   // stessa formula del Worker
 const EV = {};
 function ev(key){   // la chiave evento porta id, squadre e inizio UTC: "<id>:<trasferta>-<casa>:<AAAAMMGGTHHMM>"
   if(EV[key]) return EV[key];
@@ -1795,43 +1798,56 @@ function ev(key){   // la chiave evento porta id, squadre e inizio UTC: "<id>:<t
   const start = m ? Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]) : null;
   return EV[key] = {away:team(a), home:team(h), start, label:`${team(a)} @ ${team(h)}${start?' · '+when(start):''}`};
 }
-async function api(path, opt={}){
+/* copia locale compatta (indici + array): ~11.000 offerte in poche centinaia di KB. Se il browser rifiuta la scrittura la copia semplicemente non c'è. */
+function saveCache(){
+  try{
+    const M = [new Map(),new Map(),new Map(),new Map()], ix = (m,v) => m.has(v) ? m.get(v) : (m.set(v,m.size), m.size-1);
+    const r = S.rows.map(x=>[ix(M[0],x.event),ix(M[1],x.bookmaker),ix(M[2],x.player+'\t'+(x.player_name||'')),ix(M[3],x.market),x.line,x.over.american,x.source_ts]);
+    localStorage.setItem(CK, JSON.stringify({a:S.acq, E:[...M[0].keys()], B:[...M[1].keys()], P:[...M[2].keys()], M:[...M[3].keys()], r}));
+  }catch(e){ try{ localStorage.removeItem(CK); }catch(_){} }
+}
+function loadCache(){
+  try{
+    const c = JSON.parse(localStorage.getItem(CK)||'null'); if(!c || !c.a || !Array.isArray(c.r) || !c.r.length) return;
+    S.rows = c.r.map(([e,b,p,m,line,am,ts])=>{ const [pl,nm] = c.P[p].split('\t'); return {event:c.E[e], bookmaker:c.B[b], player:pl, player_name:nm||null, market:c.M[m], line, source_ts:ts, over:{american:am, decimal:dec(am)}}; });
+    S.acq = c.a; S.cached = true; S.st = 'ready';
+  }catch(e){ S.rows = []; S.acq = null; }
+}
+async function api(path){
   const c = new AbortController(), t = setTimeout(()=>c.abort(), 20000);
-  try{
-    const r = await fetch(API+path, {...opt, signal:c.signal, headers:{...(opt.headers||{}), ...(S.tok?{authorization:'Bearer '+S.tok}:{})}});
-    return {ok:r.ok, status:r.status, j:await r.json().catch(()=>({}))};
-  } finally { clearTimeout(t); }
+  try{ const r = await fetch(API+path, {signal:c.signal, credentials:'omit'}); return {ok:r.ok, status:r.status, j:await r.json().catch(()=>({}))}; }
+  finally{ clearTimeout(t); }
 }
-async function load(){
-  if(S.tok && Date.now() > S.exp-5000){ S.tok = null; }
-  if(!S.tok){ S.st='login'; S.msg='Sessione scaduta: accedi di nuovo.'; return draw(); }
-  S.st='loading'; draw();
+async function refresh(force){
+  if(S.busy) return;
+  S.busy = true; const prevRows = S.rows, prevSt = S.st; if(S.cached && S.st==='ready') drawMeta();
   try{
-    const l = await api('/api/latest');
-    if(l.status===401) throw {status:401};
-    if(!l.ok) throw {status:l.status};
-    const a = l.j.acquisition;
-    if(!a){ S.acq=null; S.rows=[]; S.st='empty'; return; }
-    const rows = []; let cur = null;
-    do{
-      const r = await api(`/api/obs?acq=${encodeURIComponent(a.acq_key)}&limit=500${cur?`&cursor=${encodeURIComponent(cur)}`:''}`);
-      if(!r.ok) throw {status:r.status};
-      rows.push(...r.j.rows); cur = r.j.next_cursor;
-    }while(cur);
-    S.acq=a; S.rows=rows; S.st=rows.length?'ready':'empty';
+    for(let attempt = 0;; attempt++){
+      const l = await api('/api/public/latest');
+      if(!l.ok) throw {status:l.status};
+      const a = l.j.acquisition;
+      if(!a){ S.rows = []; S.acq = null; S.st = 'empty'; try{ localStorage.removeItem(CK); }catch(e){} break; }
+      if(!force && S.acq && S.acq.acq_key===a.acq_key && S.rows.length===a.rows){ S.acq = a; S.st = 'ready'; break; }   // nessuna novità: niente riscaricamento
+      const rows = []; let cur = null, gone = false;
+      do{
+        const r = await api(`/api/public/obs?acq=${encodeURIComponent(a.acq_key)}&limit=1000${cur?`&cursor=${encodeURIComponent(cur)}`:''}`);
+        if(r.status===404 && attempt<1){ gone = true; break; }   // nel frattempo è arrivata un'acquisizione più recente: si riparte da quella
+        if(!r.ok) throw {status:r.status};
+        rows.push(...r.j.rows); cur = r.j.next_cursor;
+      }while(cur);
+      if(gone) continue;
+      if(rows.length!==a.rows) throw {partial:true};   // diverso dal totale dichiarato alla chiusura: copia incompleta, non si usa
+      S.acq = a; S.rows = rows; S.st = rows.length ? 'ready' : 'empty'; saveCache(); break;
+    }
+    S.cached = false; S.err = '';
   }catch(e){
-    if(e && e.status===401){ S.tok=null; S.st='login'; S.msg='Sessione scaduta: accedi di nuovo.'; }
-    else { S.st='error'; S.msg = e && e.status ? `Il backend ha risposto con errore ${e.status}.` : 'Backend non raggiungibile.'; }
-  }finally{ draw(); }
-}
-async function login(cred){
-  S.st='loading'; S.msg=''; draw();
-  try{
-    const r = await api('/auth/login', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({credential:cred})});
-    if(!r.ok){ S.st='login'; S.msg = r.status===401 ? 'Credenziale non valida.' : `Accesso non riuscito (${r.status}).`; return draw(); }
-    S.tok=r.j.token; S.exp=r.j.expires_at*1000;
-  }catch(e){ S.st='error'; S.msg='Backend non raggiungibile.'; return draw(); }
-  load();
+    S.err = e && e.partial ? 'Lettura incompleta.' : e && e.status ? `Il backend ha risposto con errore ${e.status}.` : 'Backend non raggiungibile.';
+    if(S.rows.length) S.cached = true; else S.st = 'error';   // con dati già in mano si continua a mostrarli, dichiarando che non sono stati aggiornati
+  }finally{
+    S.busy = false; S.checked = Date.now();
+    if(S.rows!==prevRows || S.st!==prevSt) draw(); else drawMeta();
+    drawFavs();
+  }
 }
 function groups(){
   const m = new Map();
@@ -1855,7 +1871,7 @@ const cell = (g,b) => {
   const o = (g.by[b]||[]).slice().sort((x,y)=>y.over.decimal-x.over.decimal);
   if(!o.length) return `<td class="na" title="Nessuna quota da ${BOOKS[b]}">—</td>`;
   const top = Math.max(...Object.values(g.by).flat().map(r=>r.over.decimal));
-  return `<td>${o.map(r=>`<b class="${r.over.decimal===top?'best':''}" title="${esc(BOOKS[b])} · americana ${r.over.american>0?'+':''}${r.over.american} · letta ${esc(when(r.source_ts*1000))}${r.book_outcome_id?' · id '+esc(r.book_outcome_id):''}">${fmt(r.over.decimal,2)}</b>`).join(' <span class="sep">·</span> ')}</td>`;
+  return `<td>${o.map(r=>`<b class="${r.over.decimal===top?'best':''}" title="${esc(BOOKS[b])} · americana ${r.over.american>0?'+':''}${r.over.american}${r.source_ts?' · letta '+esc(when(r.source_ts*1000)):''}">${fmt(r.over.decimal,2)}</b>`).join(' <span class="sep">·</span> ')}</td>`;
 };
 function drawList(){
   const box = document.getElementById('bxList'); if(!box) return;
@@ -1868,40 +1884,42 @@ function drawList(){
       <td><button class="favBtn ${isFav(x.k)?'on':''}" data-bx="fav" data-k="${esc(x.k)}" aria-label="Preferito: ${esc(x.name)} ${esc(MK[x.market]||x.market)} ${x.line+.5}+" aria-pressed="${isFav(x.k)}">${isFav(x.k)?'★':'☆'}</button></td></tr>`).join('')}</tbody></table></div>
     ${g.length>show.length ? `<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="more">Mostra altre ${Math.min(100,g.length-show.length)} (${show.length} di ${g.length})</button>` : ''}`;
 }
+function metaHtml(){
+  const a = S.acq, ageH = (Date.now()/1000 - a.fetched_at)/3600, real = a.provider==='propline';
+  const per = {}; for(const r of S.rows) per[r.bookmaker] = (per[r.bookmaker]||0)+1;
+  const evs = [...new Set(S.rows.map(r=>r.event))], started = evs.filter(e=>ev(e).start && ev(e).start < Date.now()).length;
+  const down = S.cached && S.err;
+  const warn = ageH>STALE_H || !real || down;
+  return {cls:'bxMeta '+(warn?'old':''), html:`
+      ${real&&!down?'✅':'⚠️'} <b>Acquisizione ${real?'PropLine':esc(a.provider)}</b> · ${esc(when(a.fetched_at*1000))} (Roma) · ${ageH<1?Math.max(1,Math.round(ageH*60))+' min':fmt(ageH,1)+' ore'} fa<br>
+      ${Object.entries(BOOKS).map(([k,n])=>`${n}: <b>${per[k]||0}</b>`).join(' · ')} · ${evs.length} partite · ${S.rows.length} offerte
+      ${!real?'<br>⚠️ Questa acquisizione NON viene da PropLine (dati di prova): non sono quote reali.':''}
+      ${down?`<br>⚠️ <b>${esc(S.err)}</b> Sto mostrando l'ultima copia salvata nel browser, acquisita il ${esc(when(a.fetched_at*1000))}: non è detto che sia aggiornata.`
+        : S.cached ? '<br>Copia salvata nel browser: controllo se ci sono quote più recenti…'
+        : S.checked ? `<br><span class="sub">Controllato alle ${esc(hhmm(S.checked))} · si aggiorna da solo ogni 5 minuti.</span>` : ''}
+      ${ageH>STALE_H?`<br>⚠️ <b>Quote vecchie</b>: lette più di ${STALE_H} ore fa, possono essere cambiate o ritirate.`:''}
+      ${started?`<br>⚠️ ${started} partite su ${evs.length} sono già iniziate: le loro quote prematch non valgono più.`:''}
+      <br><span class="sub">Solo Full Game, soglie Over "N+" (la riga "14+" equivale a Over 13,5). Una quota "—" significa nessuna offerta di quel bookmaker nella lettura, non quota zero.</span>`};
+}
+function drawMeta(){ const m = document.getElementById('bxMeta'); if(!m || !S.acq) return; const x = metaHtml(); m.className = x.cls; m.innerHTML = x.html; }
 function draw(){
   const root = document.getElementById('bxBody'); if(!root) return;
-  if(S.st==='login'){
-    root.innerHTML = `<form id="bxLogin" class="bxLogin"><label>Credenziale di accesso
-      <input id="bxCred" type="password" autocomplete="off" required placeholder="Credenziale del backend"></label>
-      <button class="btn primary" type="submit">Accedi e carica le quote</button></form>
-      ${S.msg?`<div class="bxMsg err" role="alert">${esc(S.msg)}</div>`:''}
-      <p class="secHint">L'accesso vale 15 minuti e non viene salvato nel browser. Senza accesso il resto dell'app funziona normalmente.</p>`;
-    return;
-  }
   if(S.st==='loading'){ root.innerHTML = `<div class="empty" role="status">Caricamento delle quote…</div>`; return; }
-  if(S.st==='error'){ root.innerHTML = `<div class="bxMsg err" role="alert">⚠️ ${esc(S.msg)} Le sezioni dell'app non dipendono dal backend e restano utilizzabili.</div>
+  if(S.st==='error'){ root.innerHTML = `<div class="bxMsg err" role="alert">⚠️ ${esc(S.err)} Non ho nessuna copia salvata da mostrare. Le altre sezioni dell'app non dipendono dal backend e restano utilizzabili.</div>
       <button class="btn" data-bx="reload">Riprova</button>`; return; }
   if(S.st==='empty'){ root.innerHTML = `<div class="empty">Nessuna quota disponibile nel backend.</div><button class="btn" data-bx="reload">Ricarica</button>`; return; }
-  const a = S.acq, ageH = (Date.now()/1000 - a.fetched_at)/3600, real = a.provider==='propline';
   const sel = (id,label,opts,val) => `<select id="${id}" aria-label="${label}"><option value="">${label}</option>${opts.map(([v,t])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
-  const mks = [...new Set(S.rows.map(r=>r.market))].map(m=>[m,MK[m]||m]), evs = [...new Set(S.rows.map(r=>r.event))].map(e=>[e,ev(e).label]);
-  const per = {}; for(const r of S.rows) per[r.bookmaker] = (per[r.bookmaker]||0)+1;
-  const started = [...new Set(S.rows.map(r=>r.event))].some(e=>ev(e).start && ev(e).start < Date.now());
+  const mks = [...new Set(S.rows.map(r=>r.market))].map(m=>[m,MK[m]||m]);
+  const evs = [...new Set(S.rows.map(r=>r.event))].sort((x,y)=>(ev(x).start||0)-(ev(y).start||0)).map(e=>[e,ev(e).label]);
+  const x = metaHtml();
   root.innerHTML = `
-    <div class="bxMeta ${ageH>STALE_H||!real?'old':''}">
-      ${real?'✅':'⚠️'} <b>Acquisizione ${a.provider==='propline'?'PropLine':esc(a.provider)}</b> · ${esc(when(a.fetched_at*1000))} (Roma) · ${ageH<1?Math.max(1,Math.round(ageH*60))+' min':fmt(ageH,1)+' ore'} fa<br>
-      ${Object.entries(BOOKS).map(([k,n])=>`${n}: <b>${per[k]||0}</b>`).join(' · ')} · ${S.rows.length} offerte
-      ${!real?'<br>⚠️ Questa acquisizione NON viene da PropLine (dati di prova): non sono quote reali.':''}
-      ${ageH>STALE_H?`<br>⚠️ <b>Quote vecchie</b>: lette più di ${STALE_H} ore fa, possono essere cambiate o ritirate.`:''}
-      ${started?'<br>⚠️ Almeno una partita è già iniziata: queste quote prematch non valgono più.':''}
-      <br><span class="sub">Solo Full Game, soglie Over "N+" (la riga "14+" equivale a Over 13,5). Una quota "—" significa nessuna offerta di quel bookmaker nella lettura, non quota zero.</span>
-    </div>
+    <div id="bxMeta" class="${x.cls}">${x.html}</div>
     <div class="controls" style="margin-top:10px">
       <div class="row"><input class="search" id="bxQ" type="search" placeholder="Cerca giocatore o squadra…" autocomplete="off" aria-label="Cerca giocatore" value="${esc(S.q)}">
         ${sel('bxSort','Ordina',[['player','Giocatore A–Z'],['line','Linea più alta'],['best','Quota migliore'],['books','Più bookmaker']],S.sort).replace('<option value="">Ordina</option>','')}</div>
       <div class="row">${sel('bxMk','Tutti i mercati',mks,S.mk)}${sel('bxEv','Tutte le partite',evs,S.ev)}${sel('bxBk','Tutti i bookmaker',Object.entries(BOOKS),S.bk)}</div>
       <div class="row"><label class="toggle"><input type="checkbox" id="bxFav" ${S.fav?'checked':''}> Solo preferiti</label>
-        <button class="btn" data-bx="reload">↻ Ricarica</button><button class="btn" data-bx="logout">Esci</button><div class="count" id="bxCount" role="status"></div></div>
+        <button class="btn" data-bx="reload">↻ Ricarica</button><div class="count" id="bxCount" role="status"></div></div>
     </div>
     <div id="bxList"></div>`;
   drawList();
@@ -1912,11 +1930,10 @@ function drawFavs(){
   const all = new Map(); if(S.st==='ready') for(const r of S.rows){ const k=[r.player,r.market,r.line,r.event].join('|'); (all.get(k)||all.set(k,{by:{}}).get(k)).by[r.bookmaker]=r.over.decimal; }
   box.innerHTML = `<h2>Quote salvate <span class="tag book">NUOVO</span></h2><div class="box">${BF.map(f=>{
     const q = all.get(f.k);
-    return `<div class="bxFav"><div><b>${esc(f.name)}</b> · ${esc(MK[f.market]||f.market)} ${f.line+.5}+<div class="sub">${esc(ev(f.event).label)} · ${q ? Object.entries(BOOKS).map(([b,n])=>`${n} ${q.by[b]?fmt(q.by[b],2):'—'}`).join(' · ') : 'quote non caricate: apri Props e accedi'}</div></div>
+    return `<div class="bxFav"><div><b>${esc(f.name)}</b> · ${esc(MK[f.market]||f.market)} ${f.line+.5}+<div class="sub">${esc(ev(f.event).label)} · ${q ? Object.entries(BOOKS).map(([b,n])=>`${n} ${q.by[b]?fmt(q.by[b],2):'—'}`).join(' · ') : 'nessuna quota nell\'ultima acquisizione'}</div></div>
       <button class="favBtn on" data-bx="fav" data-k="${esc(f.k)}" aria-label="Rimuovi dai preferiti: ${esc(f.name)}">★</button></div>`; }).join('')}</div>`;
 }
 const root = document.getElementById('bk'); if(!root) return;
-root.addEventListener('submit', e=>{ if(e.target.id!=='bxLogin') return; e.preventDefault(); const i=document.getElementById('bxCred'), v=i.value; i.value=''; login(v); });
 root.addEventListener('input', e=>{ if(e.target.id==='bxQ'){ S.q=e.target.value; S.max=100; drawList(); } });
 root.addEventListener('change', e=>{
   const t=e.target, m={bxMk:'mk',bxEv:'ev',bxBk:'bk',bxSort:'sort'};
@@ -1925,8 +1942,7 @@ root.addEventListener('change', e=>{
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-bx]'); if(!b) return;
   const a = b.dataset.bx;
-  if(a==='reload') load();
-  else if(a==='logout'){ S.tok=null; S.rows=[]; S.acq=null; S.st='login'; S.msg=''; draw(); drawFavs(); }
+  if(a==='reload'){ if(S.st!=='ready'){ S.st='loading'; draw(); } refresh(true); }
   else if(a==='more'){ S.max+=100; drawList(); }
   else if(a==='fav'){
     const k = b.dataset.k, i = BF.findIndex(f=>f.k===k);
@@ -1936,7 +1952,10 @@ document.addEventListener('click', e=>{
   }
 });
 const g0 = window.goTab; window.goTab = function(t){ g0(t); if(t==='fav') drawFavs(); };
-draw(); drawFavs();
+loadCache(); draw(); drawFavs(); refresh();
+setInterval(()=>{ if(!document.hidden) refresh(); }, EVERY);
+setInterval(drawMeta, 60000);   // l'età dei dati avanza anche senza nuove richieste
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && Date.now()-S.checked > 60000) refresh(); });
 })();
 </script>
 </body>
