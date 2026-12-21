@@ -382,12 +382,14 @@
   .gopen{margin-left:4px;color:var(--accent);font-weight:800;padding:0 4px;cursor:pointer}
   .shGrid{display:block}
   @media(min-width:1180px){
-    .shGrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}.shGrid.noaside{grid-template-columns:minmax(0,1fr)}
-    .shAside{position:sticky;top:0;max-height:calc(100vh - 170px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
     body.dock main.wrap{margin-left:16px;margin-right:0;max-width:470px;width:470px}
-    body.dock .list,body.dock .prl{grid-template-columns:minmax(0,1fr)}
+    body.dock .list,body.dock .prl,body.dock .aiList{grid-template-columns:minmax(0,1fr)}
     body.dock .sheetBg.open{display:block;inset:var(--hh,64px) 0 62px 510px;background:none;pointer-events:none;z-index:25}
     body.dock .sheet{pointer-events:auto;width:auto;max-width:none;height:100%;max-height:none;border-radius:14px;border:1px solid var(--line);animation:none;padding:16px 18px 24px}
+  }
+  @media(min-width:1400px){   /* il foglio e' largo almeno 890 px: i filtri possono stare in colonna (sotto resterebbe una colonna principale di <300 px) */
+    .shGrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}.shGrid.noaside{grid-template-columns:minmax(0,1fr)}
+    .shAside{position:sticky;top:0;max-height:calc(100vh - 170px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
   }
   .liveb{background:#ef4444;color:#fff;border-radius:5px;padding:0 5px;font-size:9.5px;font-weight:800}
   .mmet{margin:10px 0 -6px;font-size:12px;color:var(--over)}.mmet b{font-size:15px;background:rgba(34,197,94,.14);padding:2px 9px;border-radius:9px}
@@ -535,7 +537,7 @@
     <div class="info"><h3>Linee</h3><p><span class="tag man">MIA LINEA</span> inserita da te · <span class="tag book">BOOKMAKER</span> scaricata automaticamente · <span class="tag est">STIMATA</span> calcolata dalle medie. Le quote che inserisci servono anche per la probabilità implicita.</p></div>
     <div class="info"><h3>Quote dei bookmaker (Giocatori e Bacheca)</h3><p>Le schede <b>Giocatori</b> e la <b>Bacheca</b> sono due viste degli stessi dati: ogni riga è una linea di un giocatore con le quote Over di ePlay24, Lottomatica e William Hill (via PropLine, solo Full Game, soglie "N+" = linea N−0,5). Se lo stesso bookmaker ha più offerte sulla stessa linea le vedi tutte (es. 2,08 · 2,06). Tocca un giocatore o una riga per il dettaglio completo, con tutte le linee e le fonti con data. <span class="tag dub">IDENTITÀ NON VERIFICATA</span> = giocatore presente solo nelle quote PropLine: non c'è una corrispondenza sicura con le statistiche ESPN, quindi i dati restano separati. Le stime del modello e le linee storiche sono sempre etichettate e non sono quote.</p></div>
     <div class="info"><h3>📊 Grafico partita (Prop Progress)</h3><p>Tocca una barra dello storico: si apre la partita con l'andamento cumulativo per quarto (Q1–Q4/OT) e la linea della prop, le statistiche del giocatore e il boxscore di entrambe le squadre. Fonte: play-by-play e boxscore ESPN, scaricati solo all'apertura. Se per una partita ESPN non fornisce il play-by-play, lo dice e mostra solo il boxscore: la progressione non viene mai ricostruita. Se i totali del play-by-play differiscono dal boxscore compare un avviso. Per la partita in corso si aggiorna ogni 30 secondi.</p></div>
-    <div class="info"><h3>🎚️ Soglia ±, linea blu e dettaglio per partita</h3><p>Nella scheda giocatore i pulsanti − / + spostano una <b>soglia di analisi</b> (passi di 1, minimo 0,5): barre, hit rate e medie si ricalcolano, mentre la linea del bookmaker resta invariata (↺ torna al mercato). La <b>linea blu</b> sovrappone al grafico minuti, Usage% o una classifica avversaria con scala propria. Passando sopra una barra (su telefono: un tocco) compaiono data, avversario, casa/trasferta, risultato, minuti, Usage%, tiri, +/−, compagni assenti e rank attuale dell'avversario; la linea di chiusura storica non viene conservata e resta <b>N/D</b>. Su schermi larghi (≥1180 px) la scheda si affianca alla lista e i filtri stanno in una colonna a destra.</p></div>
+    <div class="info"><h3>🎚️ Soglia ±, linea blu e dettaglio per partita</h3><p>Nella scheda giocatore i pulsanti − / + spostano una <b>soglia di analisi</b> (passi di 1, minimo 0,5): barre, hit rate e medie si ricalcolano, mentre la linea del bookmaker resta invariata (↺ torna al mercato). La <b>linea blu</b> sovrappone al grafico minuti, Usage% o una classifica avversaria con scala propria. Passando sopra una barra (su telefono: un tocco) compaiono data, avversario, casa/trasferta, risultato, minuti, Usage%, tiri, +/−, compagni assenti e rank attuale dell'avversario; la linea di chiusura storica non viene conservata e resta <b>N/D</b>. Su schermi larghi (≥1180 px) la scheda si affianca alla lista; da 1400 px i filtri stanno in una colonna a destra, sotto compaiono dal pulsante Filtri.</p></div>
     <div class="info"><h3>📐 Usage%, classifiche avversarie e Giocatori simili</h3><p><b>Usage%</b> è calcolato dal boxscore ESPN (formula standard con tiri, tiri liberi, palle perse e minuti di squadra), solo su richiesta (~0,5 MB a partita); le partite senza dato restano escluse dal filtro. <b>Classifiche avversarie</b>: #1 = difesa più permissiva (più favorevole all'Over), il contrario di alcuni siti; le finestre L5/L10/L15 esistono solo per i <i>punti concessi</i> (calcolati dallo scoreboard ESPN), le altre metriche sono N/D. <b>Giocatori simili</b>: "Per ruolo" usa la posizione; "Per MyNbaPrediction" prende i 10 giocatori monitorati più vicini (distanza su minuti, punti, rimbalzi, assist, triple, tiri e tiri liberi nelle ultime 20) e mostra le loro partite contro lo stesso avversario. <b>Play Type</b> (Spot Up, Transition, Pull Up, Catch &amp; Shoot…) non è disponibile da fonti gratuite: resta N/D. Le foto vengono dalla CDN pubblica NBA e scompaiono se non caricano. Le categorie Triple, Recuperi, Stoppate, S+B, Doppia/Tripla doppia usano le linee PropLine quando ci sono.</p></div>
     <div class="info"><h3>🏀 Shot Chart</h3><p>Nella scheda giocatore: tiri reali sul mezzo campo (coordinate ESPN), modalità Giocatore / Edge / Difesa, filtri Stagione, L5, L10, L20, H2H e periodo, con tentativi, segnati, % e confronto per zona con la media del campione caricato. Il primo caricamento scarica circa 0,5 MB a partita e parte solo su tua richiesta. Limiti: niente classifica 1–30 per zona (servirebbero i tiri di tutte le squadre); la difesa usa le ultime 10 partite dell'avversario; i tiri liberi e i tiri oltre metà campo non entrano nelle zone.</p></div>
     <div class="info"><h3>🆚 Pagina Matchup e Squadra</h3><p>Dal giocatore tocca <b>Matchup</b>, dal matchup tocca il badge della squadra avversaria: classifica, ultime 5 partite, infortuni (ESPN, con data e stato), difesa per ruolo e risultati recenti dei giocatori monitorati nello stesso ruolo. La favorevolezza usa la posizione della difesa avversaria nel concedere la statistica a quel ruolo (1ª = concede di più). Da una squadra si naviga alle sue props e ai giocatori; il selettore copre tutte le 30 squadre.</p></div>
@@ -737,7 +739,11 @@ const saveMan = () => { try{ localStorage.setItem('mnp-lines', JSON.stringify(MA
 const manKey = (p,s) => p.name+'|'+s+'|'+p.day;
 function applyManual(p){
   if(!p.orig) p.orig = {lines:{...p.lines}, odds:JSON.parse(JSON.stringify(p.odds||{})), est:{...(p.est||{})}};
-  p.lines = {...p.orig.lines}; p.odds = JSON.parse(JSON.stringify(p.orig.odds)); p.est = {...p.orig.est}; p.man = {};
+  p.lines = {...p.orig.lines}; p.odds = JSON.parse(JSON.stringify(p.orig.odds)); p.est = {...p.orig.est}; p.man = {}; p.pl = {};
+  if(p.plPick && typeof PP !== 'undefined'){   // scheda aperta da una riga PropLine: stessa linea e stessa quota della riga cliccata
+    const en = PP.entOf(p.name);
+    if(en) for(const s in STATS){ if(STATS[s].q1) continue; const L = PP.refLine(en, s); if(L && L.nb){ p.lines[s] = L.line; p.odds[s] = {over:L.bestDec, under:null}; p.est[s] = false; p.pl[s] = true; } }
+  }
   for(const s in STATS){
     const m = MAN[manKey(p,s)]; if(!m) continue;
     p.lines[s] = m.line; p.odds[s] = {over:m.over||null, under:m.under||null}; p.est[s] = false; p.man[s] = true;
@@ -856,7 +862,7 @@ const teamName = t => (TEAMS[t] && TEAMS[t].name) || t;
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasOnOff = () => DATA.some(p => TEAMS[p.team] && TEAMS[p.team].played);
 const sideTxt = side => side==='over' ? 'sopra' : 'sotto';
-function lineTag(p,s){ return isMan(p,s) ? '<span class="tag man">MIA LINEA</span>' : isEst(p,s) ? '<span class="tag est">STIMATA</span>' : '<span class="tag book">BOOKMAKER</span>'; }
+function lineTag(p,s){ return p.pl && p.pl[s] && !isMan(p,s) ? '<span class="tag book">PROPLINE</span>' : isMan(p,s) ? '<span class="tag man">MIA LINEA</span>' : isEst(p,s) ? '<span class="tag est">STIMATA</span>' : '<span class="tag book">BOOKMAKER</span>'; }
 function lineTxt(p,s){ return STATS[s].bin ? 'Sì/No' : fmt(p.lines[s]); }
 function implied(p,s){ // probabilità implicita dalle quote (senza margine del bookmaker)
   const o = p.odds && p.odds[s]; if(!o || !o.over) return null;
@@ -897,8 +903,8 @@ function filtersHTML(p){
     <div class="chips" style="margin-top:6px">${ch('result','all','Tutti i risultati')}${ch('result','W','Vittorie')}${ch('result','L','Sconfitte')}</div>
     <div class="chips" style="margin-top:6px">${ch('rest','all','Ogni riposo')}${ch('rest','b2b','Back-to-back')}${ch('rest','rest','1+ giorni di riposo')}</div></div>
   <div class="fsec"><h4>Avversari per classifica</h4>
-    <div class="row"><select data-fk="oppM" style="flex:1"><option value="">Nessun filtro</option>${Object.entries(RANKS).map(([k,r])=>`<option value="${k}" ${k===oppM?'selected':''}>${r.long}</option>`).join('')}</select>
-    <select data-fk="oppMode"><option value="sim" ${oppMode==='sim'?'selected':''}>Simili all'avversario (±5)</option><option value="top" ${oppMode==='top'?'selected':''}>Top 10 (#1-10)</option><option value="bot" ${oppMode==='bot'?'selected':''}>Ultime 10 (#21-30)</option></select></div>
+    <div class="row" style="flex-wrap:wrap"><select data-fk="oppM" style="flex:1 1 100%"><option value="">Nessun filtro</option>${Object.entries(RANKS).map(([k,r])=>`<option value="${k}" ${k===oppM?'selected':''}>${r.long}</option>`).join('')}</select>
+    <select data-fk="oppMode" style="flex:1 1 100%"><option value="sim" ${oppMode==='sim'?'selected':''}>Simili all'avversario (±5)</option><option value="top" ${oppMode==='top'?'selected':''}>Top 10 (#1-10)</option><option value="bot" ${oppMode==='bot'?'selected':''}>Ultime 10 (#21-30)</option></select></div>
     <div class="row" style="margin-top:6px"><select data-fk="oppTf" ${f.opp?'':'disabled'}>${[['all','Tutto (45 giorni)'],['l5','Ultime 5'],['l10','Ultime 10'],['l15','Ultime 15']].map(([v,l])=>`<option value="${v}" ${(f.opp&&f.opp.tf||'all')===v?'selected':''}>${l}</option>`).join('')}</select></div>
     <p class="hint">#1 = difesa più permissiva (favorevole all'Over), #30 = più difficile. ${f.opp&&f.opp.tf&&f.opp.tf!=='all'&&f.opp.m!=='pts'&&f.opp.m!=='defpos'?'<b>N/D</b>: le finestre L5/L10/L15 esistono solo per «Punti concessi» (punteggi ESPN); questo ranking usa gli ultimi 45 giorni e il filtro non viene applicato.':'Le finestre L5/L10/L15 valgono per «Punti concessi».'}</p></div>
   <div class="row" style="margin-top:6px"><button class="btn primary" data-fsave>Salva come predefiniti</button><button class="btn" data-freset>Azzera filtri</button></div>`;
@@ -1111,9 +1117,13 @@ function boardHit(logs, s, L, side){ // {pct, txt} sulle partite date
 }
 function renderBoard(){ PP.renderBoard(); }   // la Bacheca è la vista tabellare della stessa raccolta PP delle schede giocatore
 function renderFavs(){
+  // la prop si salva da una riga PropLine: la card deve mostrare quella linea, non la stima legacy
+  const pls = [...new Set(favs.map(k=>DATA.find(x=>x.name===k.split('|')[0])).filter(p=>p && !p.plPick && window.PP))];
+  pls.forEach(p=>{ p.plPick = true; applyManual(p); });
   const items = favs.map(k=>{const [n,s]=k.split('|');const p=DATA.find(x=>x.name===n);return p&&p.lines[s]!==undefined?{p,s}:null}).filter(Boolean);
   $('favList').innerHTML = items.length ? items.map(({p,s})=>propCard(p,s,state.side)).join('')
     : `<div class="empty">Non hai preferiti per le partite ${DL.of}.<br>Apri una prop e tocca ☆ per salvarla qui.</div>`;
+  pls.forEach(p=>{ delete p.plPick; applyManual(p); });
   if(window.PP) PP.drawFavs();
 }
 
@@ -1342,13 +1352,16 @@ function renderAI(){
 
 /* ---------------- Scheda giocatore ---------------- */
 let sheetCtx = null;
+let plP = null;   // giocatore la cui scheda usa le linee PropLine
+function plSet(p){ if(plP && plP!==p){ delete plP.plPick; applyManual(plP); } plP = p || null; if(p){ p.plPick = true; applyManual(p); } }
 function openSheet(name, stat, side){
-  sheetCtx = {p:DATA.find(x=>x.name===name), stat, side:state.overOnly ? 'over' : (side||state.side), sel:null, fopen:false};
+  const np = DATA.find(x=>x.name===name); if(plP && plP!==np){ plSet(null); rerenderAll(); }
+  sheetCtx = {p:np, stat, side:state.overOnly ? 'over' : (side||state.side), sel:null, fopen:false};
   renderSheet();
   $('sheetBg').classList.add('open');
   setDock();
 }
-function closeSheet(){ $('sheetBg').classList.remove('open'); sheetCtx=null; setDock(); }
+function closeSheet(){ $('sheetBg').classList.remove('open'); sheetCtx=null; setDock(); if(plP){ plSet(null); rerenderAll(); } }
 
 function ovVals(p, arr, stat, ov){
   if(ov==='min') return arr.map(g=>g.min);
@@ -1602,7 +1615,7 @@ function renderSheet(){
   if(sheetCtx.matchup){ $('sheet').innerHTML = GX.matchupSheet(sheetCtx); return; }
   if(sheetCtx.team){ $('sheet').innerHTML = PP.teamSheet(sheetCtx.team); return; }
   if(sheetCtx.ent){ const en = PP.byId.get(sheetCtx.ent); if(!en) return closeSheet(); $('sheet').innerHTML = PP.entSheet(en); return; }
-  const {p: p0, stat, side} = sheetCtx, tc = teamColor(p0.team), W = wide();
+  const {p: p0, stat, side} = sheetCtx, tc = teamColor(p0.team), W = wideCols();
   const adj = sheetCtx.adj!=null && !STATS[stat].bin ? sheetCtx.adj : null, L0 = p0.lines[stat], L = adj ?? L0;
   const p = adj==null ? p0 : Object.assign(Object.create(p0), {lines:{...p0.lines, [stat]:adj}});   // soglia di analisi: ricalcola hit rate e grafico, non tocca la quota del bookmaker
   const en = PP.entOf(p0.name), rl = en && PP.refLine(en, stat), noOff = !(rl && rl.nb) && !(p0.odds && p0.odds[stat] && p0.odds[stat].over);
@@ -1630,7 +1643,7 @@ function renderSheet(){
     <div style="color:var(--muted);font-size:12px;margin-top:8px">${POS1[p.pos]||''} ${p.doubt?'· <span class="tag dub">IN DUBBIO</span>':''}${noOff?' · <span class="tag nooff">NO OFFER Pre</span> chiusura storica: N/D (non conservata)':''}${adj!=null?` · <b style="color:var(--blue)">soglia di analisi ${fmt(adj)}</b>: la linea di mercato resta ${lineTxt(p0,stat)}`:''}</div>
     <div class="row" style="margin-top:10px">
       <div class="seg"><button class="o ${side==='over'?'on':''}" data-sd="over">${bin?'SÌ':'OVER'}${od('over')}</button>${state.overOnly?'':`<button class="u ${side==='under'?'on':''}" data-sd="under">${bin?'NO':'UNDER'}${od('under')}</button>`}</div>
-      <span style="font-size:12px;color:var(--muted)">${lineTag(p,stat)} linea <b style="color:var(--text);font-size:15px">${lineTxt(p,stat)}</b></span>
+      <span style="font-size:12px;color:var(--muted)">${lineTag(p0,stat)} linea <b style="color:var(--text);font-size:15px">${lineTxt(p0,stat)}</b>${adj!=null?` · soglia <b style="color:var(--blue)">${fmt(adj)}</b>`:''}</span>
     </div>
     ${summaryHTML(p, stat, side, a)}
     <div class="row" style="margin-top:12px">
@@ -1688,7 +1701,9 @@ function renderSheet(){
     <tbody>${h2h.length?'':`<tr><td colspan="6" style="color:var(--muted)">Nessun precedente recente</td></tr>`}${h2h.map(g=>`<tr><td>${g.date.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'2-digit'})}</td><td>${g.min}</td><td>${g.pts}</td><td>${g.reb}</td><td>${g.ast}</td>
       <td class="v" style="color:${passes(g[stat],L,side)?'var(--over)':'var(--under)'}">${STATS[stat].bin?(g[stat]?'Sì':'No'):fv(g[stat])}</td></tr>`).join('')}</tbody></table>
     <p style="color:var(--muted);font-size:11.5px;margin-top:14px">Analisi statistica, non un consiglio di scommessa. 18+</p>`;
+  const asd = $('sheet').querySelector('.shAside'), asTop = asd ? asd.scrollTop : 0;   // il pannello filtri non deve tornare in cima a ogni clic
   $('sheet').innerHTML = W ? `<div class="shGrid ${sheetCtx.fhide?'noaside':''}"><div class="shMain">${html}</div>${sheetCtx.fhide?'':`<aside class="shAside" aria-label="Filtri"><h3 class="gxh" style="margin-top:0">Filtri</h3>${filtersHTML(p0)}${TEAMS[p.team] && TEAMS[p.team].played ? `<div class="fsec"><h4>Compagni · CON / SENZA</h4><div class="mates">${mateChips(p.team, p.name)}</div><p class="hint">1 tocco = con · 2 = senza · 3 = rimuovi. OUT = fuori dall'ultimo elenco infortuni ESPN. Il dato CON/SENZA viene dal boxscore (ha giocato / non ha giocato).</p></div>` : ''}</aside>`}</div>` : html;
+  { const a2 = $('sheet').querySelector('.shAside'); if(a2) a2.scrollTop = asTop; }
 }
 function ovOptions(p, stat){
   const o = [['', 'Nessuna'], ['min', 'Minuti'], ['usg', 'Usage% (se caricato)']];
@@ -1705,6 +1720,7 @@ function ovLegend(p, a, stat, N){
 }
 const adj_ = c => c.adj!=null && !STATS[c.stat].bin;
 const wide = () => matchMedia('(min-width:1180px)').matches;
+const wideCols = () => matchMedia('(min-width:1400px)').matches;   // filtri in colonna a destra dentro il foglio
 function setDock(){ const open = $('sheetBg').classList.contains('open'), w = wide(); document.body.classList.toggle('dock', open && w); document.body.style.overflow = open && !w ? 'hidden' : ''; }   // desktop: la scheda è un pannello affiancato alla lista, non un modale
 
 const usDayOf = iso => new Date(Date.parse(iso) - 5*3600e3).toISOString().slice(0,10);   // data USA (ET)
@@ -1783,7 +1799,8 @@ document.addEventListener('click', e=>{
   if(d.g){ state.game = d.g==='all'?null:+d.g; renderGames(); renderList(); return; }
   if(d.s){ state.stat=d.s; renderChips(); renderList(); return; }
   if(d.side){ state.side=d.side; document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b===t)); renderList(); renderFavs(); return; }
-  if(d.p){ openSheet(d.p, d.st, d.sd); return; }
+  if(d.p){ if(t.closest('#favList')){ const fp = DATA.find(x=>x.name===d.p); if(fp) plSet(fp); }   // la card Preferiti mostra la linea PropLine: il foglio deve aprirsi sulla stessa
+    openSheet(d.p, d.st, d.sd); return; }
   if(!sheetCtx) return;
   if('close' in d){ closeSheet(); return; }
   if(d.ss){ sheetCtx.stat=d.ss; sheetCtx.sel=null; sheetCtx.adj=null; renderSheet(); return; }
@@ -2125,17 +2142,25 @@ function row(e, m = PP.mk){
     <div class="bk3">${L.nb ? BK.map(b=>{ const o = L.offers[b]; return o ? `<span>${ABBR[b]} <b class="${o.some(x=>x.dec===L.bestDec)?'best':''}">${o.slice().sort((x,y)=>y.dec-x.dec).map(x=>fmt(x.dec,2)).join(' · ')}</b></span>` : `<span class="na">${ABBR[b]} —</span>`; }).join('')
       : `<span>Nessuna quota PropLine · ${otherTxt(L)}</span>`}${L.e.p ? '' : '<span class="na">nessuno storico collegato</span>'}</div></article>`;
 }
+/* messaggio utile quando non c'è nessun risultato: dice se è il filtro partita o il mercato a escludere */
+function emptyWhy(){
+  const g = state.game, q = state.q.trim();
+  if(g!==null){ const sv = state.game; state.game = null; const n = entRows().length; state.game = sv;
+    if(n) return `Nessun giocatore con questi filtri <b>nella partita selezionata</b>.<br>In tutte le partite ce ne sono <b>${n}</b>.<br><button class="btn" style="margin-top:10px" data-bx="allgames">Cerca in tutte le partite</button>`; }
+  if(q && PP.ents.some(e=>e.name.toLowerCase().includes(q.toLowerCase()))) return `Nessun risultato per “${esc(q)}” nel mercato <b>${esc(mkLabel(PP.mk))}</b> con i filtri attivi: prova un altro mercato o azzera i filtri.`;
+  return 'Nessun giocatore con questi filtri.';
+}
 PP.renderCards = function(){
   const rows = entRows(), s = $('ppSort').value;
   const m = PP.mk, key = e => { const L = refLine(e,m), pj = projOf(L), mt = e.p && L.period==='full' ? matchup(e.p, m, 'over') : null;
     return {sea:()=>hitN(L,'sea').pct ?? -1, h2h:()=>hitN(L,'h2h').pct ?? -1, l5:()=>hitN(L,'l5').pct ?? -1, l10:()=>hitN(L,'l10').pct ?? -1, l20:()=>hitN(L,'l20').pct ?? -1,
       dvp:()=>mt ? -mt.rankMost : -99, grade:()=>mt ? mt.score : -1, edge:()=>pj&&!pj.bin ? pj.proj-L.line : -99, proj:()=>pj&&!pj.bin ? pj.proj : -1, best:()=>L.bestDec, offers:()=>L.nb*1000+e.n}[s](); };
   rows.sort((x,y)=> s==='name' ? x.name.localeCompare(y.name) : s==='game' ? ((x.start||0)-(y.start||0))||x.name.localeCompare(y.name) : (key(y)-key(x))||x.name.localeCompare(y.name));
-  $('count').textContent = rows.length + ' giocatori';
+  $('count').textContent = rows.length + (rows.length===1 ? ' giocatore' : ' giocatori');
   drawFilt();
   document.querySelectorAll('#ppTabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.m===PP.mk); b.setAttribute('aria-selected', b.dataset.m===PP.mk); });
   const el = $('list'), n = Math.min(PP.cardMax, rows.length);
-  el.innerHTML = '<div class="ppMeta bxMeta" style="margin-bottom:10px"></div>' + (!rows.length ? `<div class="empty" style="margin-top:12px">Nessun giocatore con questi filtri.</div>`
+  el.innerHTML = '<div class="ppMeta bxMeta" style="margin-bottom:10px"></div>' + (!rows.length ? `<div class="empty" style="margin-top:12px">${emptyWhy()}</div>`
     : `<div class="prl">${rows.slice(0,n).map(e=>row(e)).join('')}</div>${rows.length>n?`<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="cmore">Mostra altri ${Math.min(40,rows.length-n)} (${n} di ${rows.length})</button>`:''}`);
   drawMeta();
 };
@@ -2320,7 +2345,7 @@ PP.teamSheet = function(t){
 PP.openTeam = function(t){ T.mk = ''; T.max = 20; GX.go({team:t, p:null, stat:null, side:'over', sel:null, fopen:false}); };
 PP.open = function(id, mk){
   ensure(); const e = PP.byId.get(id); if(!e) return;
-  if(e.p){ const s = mk && e.p.lines[mk]!==undefined ? mk : (ORDER.find(m=>e.p.lines[m]!==undefined) || Object.keys(e.p.lines)[0]); openSheet(e.p.name, s, 'over'); return; }
+  if(e.p){ plSet(e.p); const s = mk && e.p.lines[mk]!==undefined ? mk : (ORDER.find(m=>e.p.lines[m]!==undefined) || Object.keys(e.p.lines)[0]); openSheet(e.p.name, s, 'over'); return; }
   GX.go({p:null, ent:e.id, stat:null, side:'over', sel:null, fopen:false});
 };
 
@@ -2369,11 +2394,11 @@ function toggleFav(L){
 /* ---------- Compare Odds: popover con le offerte della linea, bookmaker e provider distinti ---------- */
 function cmpHTML(en, mk){
   const L = refLine(en, mk); if(!L || !L.nb) return '<p class="sub">Nessuna quota per questa linea.</p>';
-  const a = Q.acq, others = (en.byMk.get(mk)||[]).filter(x=>x.period==='full' && x!==L && x.nb).sort((x,y)=>x.line-y.line);
+  const a = Q.acq, others = (en.byMk.get(mk)||[]).filter(x=>x.period==='full' && x!==L && x.nb).sort((x,y)=>Math.abs(x.line-L.line)-Math.abs(y.line-L.line)).slice(0, 8).sort((x,y)=>x.line-y.line);   // le 8 linee più vicine a quella mostrata
   return `<div class="cpH"><b>${esc(en.name)} · ${esc(mkLabel(mk))} Over ${lineTxt2(L)}</b><button data-bx="cmpx" aria-label="Chiudi">×</button></div>
     <table><thead><tr><th style="text-align:left">Bookmaker</th><th>Quota</th><th>Americana</th><th>Letta</th></tr></thead><tbody>${BK.map(b=>{ const o = L.offers[b];
       return o ? o.slice().sort((x,y)=>y.dec-x.dec).map((x,i)=>`<tr><td style="text-align:left">${i?'':'<b>'+esc(BOOKS[b])+'</b>'}${i?'<small>stessa linea, altra offerta</small>':''}</td><td><b class="${x.dec===L.bestDec?'best':''}">${fmt(x.dec,2)}</b></td><td>${x.am>0?'+':''}${x.am}</td><td><small>${x.ts?esc(when(x.ts*1000)):'–'}</small></td></tr>`).join('') : `<tr><td style="text-align:left"><b>${esc(BOOKS[b])}</b></td><td colspan="3" class="na">nessuna quota su questa linea</td></tr>`; }).join('')}</tbody></table>
-    ${others.length ? `<p class="sub" style="margin-top:8px">Altre linee dello stesso mercato (miglior quota): ${others.slice(0, 8).map(x=>'<b>'+lineTxt2(x)+'</b> '+fmt(x.bestDec,2)).join(' · ')}</p>` : ''}
+    ${others.length ? `<p class="sub" style="margin-top:8px">Altre linee dello stesso mercato (miglior quota): ${others.map(x=>'<b>'+lineTxt2(x)+'</b> '+fmt(x.bestDec,2)).join(' · ')}</p>` : ''}
     <p class="sub" style="margin-top:6px">Provider: <b>PropLine</b> · acquisizione ${a ? esc(when(a.fetched_at*1000))+' (Roma)' : 'n/d'}. Il provider non coincide con il bookmaker. Nessuna quota mancante viene stimata.</p>`;
 }
 let cmpEl = null;
@@ -2386,6 +2411,7 @@ function cmpOpen(b){
 }
 document.addEventListener('click', e=>{ if(cmpEl && !e.target.closest('.cmpPop') && !e.target.closest('[data-bx="cmp"]')) cmpClose(); }, true);
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') cmpClose(); });
+document.addEventListener('scroll', e=>{ if(cmpEl && !e.target.closest?.('.cmpPop')) cmpClose(); }, true);   // position:fixed: allo scroll resterebbe staccato dalla riga
 
 /* ---------- 9) eventi ---------- */
 document.addEventListener('click', e=>{
@@ -2401,6 +2427,7 @@ document.addEventListener('click', e=>{
   if(a==='team'){ e.stopPropagation(); PP.openTeam(b.dataset.t); return; }
   if(a==='tmk' || a==='tds' || a==='tmore'){ const T = PP.team; if(a==='tmk'){ T.mk = b.dataset.m; T.max = 20; } else if(a==='tds') T.ds = b.dataset.s; else T.max += 20; const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; drawMeta(); return; }
   if(a==='mk'){ PP.mk = b.dataset.m; PP.cardMax = 40; PP.renderCards(); return; }
+  if(a==='allgames'){ state.game = null; renderGames(); PP.cardMax = 40; renderList(); return; }
   if(a==='cmore'){ PP.cardMax += 40; PP.renderCards(); return; }
   if(a==='bmore'){ const from = BOARD2.limit; BOARD2.limit += +b.dataset.n || 150; const tb = document.querySelector('#boardList tbody'); if(tb) tb.insertAdjacentHTML('beforeend', PP.bRows.slice(from, BOARD2.limit).map(boardRow).join('')); moreBtns(); return; }
   if(a==='mmk'){ MKS.mk = b.dataset.m; PP.renderMarkets(); return; }
@@ -2972,6 +2999,7 @@ GX.act = (k, a) => {
 document.addEventListener('click', e=>{ const a = e.target.closest('[data-gx="tgame"]'); if(!a || sheetCtx) return; e.stopImmediatePropagation(); e.preventDefault(); openTick(a); }, true);
 // al cambio di larghezza (desktop ⇄ mobile) la scheda si ridisegna nel layout giusto
 matchMedia('(min-width:1180px)').addEventListener('change', ()=>{ setDock(); if(sheetCtx) renderSheet(); });
+matchMedia('(min-width:1400px)').addEventListener('change', ()=>{ if(sheetCtx) renderSheet(); });
 })();
 </script>
 </body>
