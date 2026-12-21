@@ -342,6 +342,7 @@
   .bxT td.ln{white-space:nowrap}.bxT td.na{color:var(--muted)}.bxT b.best{color:var(--over)}.bxT .sep{color:var(--muted)}.bxT .sr{position:absolute;left:-9999px}
   .bxFav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.bxFav:last-child{border-bottom:0}.bxFav .sub{color:var(--muted);font-size:12px}
   .sr{position:absolute;left:-9999px}
+  .lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
   .pillbar{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin-top:10px}
   .pillbar::-webkit-scrollbar{display:none}
   .pillbar button{flex:1 0 auto;padding:8px 13px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
@@ -1524,6 +1525,7 @@ function summaryHTML(p, stat, side, a){
     ${imp!==null?`<div class="imp">Le quote implicano ${fmt(side==='over'?imp:100-imp)}% ${side==='over'?'Over':'Under'}</div>`:''}</div>${cells}</div>`;
 }
 function renderSheet(){
+  if(sheetCtx.team){ $('sheet').innerHTML = PP.teamSheet(sheetCtx.team); return; }
   if(sheetCtx.ent){ const en = PP.byId.get(sheetCtx.ent); if(!en) return closeSheet(); $('sheet').innerHTML = PP.entSheet(en); return; }
   const {p, stat, side} = sheetCtx, L = p.lines[stat], tc = teamColor(p.team);
   const a = analyze(p, stat, side), N = a.N;
@@ -1536,7 +1538,7 @@ function renderSheet(){
   $('sheet').innerHTML = `
     <div class="shh">
       <button class="rb" data-close aria-label="Chiudi">←</button>
-      <div class="t"><b>${esc(p.name)}</b><small>${esc(teamName(p.team))}</small></div>
+      <div class="t"><b>${esc(p.name)}</b><small class="lk" data-bx="team" data-t="${esc(p.team)}">${esc(teamName(p.team))} ›</small></div>
       <button class="rb favBtn ${isFav?'on':''}" data-fav aria-label="Preferito">${isFav?'★':'☆'}</button>
     </div>
     <div class="pillbar">${Object.entries(STATS).filter(([k])=>p.lines[k]!==undefined).map(([k,s])=>`<button class="${k===stat?'on':''}" data-ss="${k}">${s.label}</button>`).join('')}</div>
@@ -1983,12 +1985,12 @@ function tiles(L){   // 2026 / H2H / DvP / L5 / L10 / L20, sempre Over sulla lin
   const t = (lab, h) => `<div class="tile"><small>${lab}</small><b style="color:${col(h.pct)}">${h.pct==null?'–':h.pct+'%'}</b></div>`;
   return `<div class="tiles">${t('Stag.',hitN(L,'sea'))}${t('H2H',hitN(L,'h2h'))}<div class="tile"><small>DvP</small><b style="color:${mt?(mt.rankMost<=10?'var(--over)':mt.rankMost>=21?'var(--under)':'var(--text)'):'var(--muted)'}">${mt?ord(mt.rankMost):'–'}</b></div>${t('L5',hitN(L,'l5'))}${t('L10',hitN(L,'l10'))}${t('L20',hitN(L,'l20'))}</div>`;
 }
-function row(e){
-  const m = PP.mk, L = refLine(e,m), nl = (e.byMk.get(m)||[]).filter(x=>x.period==='full').length, pj = projOf(L);
+function row(e, m = PP.mk){
+  const L = refLine(e,m), nl = (e.byMk.get(m)||[]).filter(x=>x.period==='full').length, pj = projOf(L);
   const tag = e.ident==='verificata' || e.ident==='espn' ? '' : ' '+identTag(e);
   const ed = pj && !pj.bin ? pj.proj-L.line : null;
   return `<article class="pr" data-bx="open" data-e="${esc(e.id)}" data-mk="${esc(m)}" tabindex="0" role="button" aria-label="Apri il dettaglio di ${esc(e.name)}">
-    <div class="top"><div style="min-width:0;flex:1"><div class="nm">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}<span class="tp">${e.team?esc(e.team)+(e.p&&e.p.pos?', '+esc(e.p.pos):''):esc(e.label)}</span>${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div>
+    <div class="top"><div style="min-width:0;flex:1"><div class="nm">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}<span class="tp">${e.team?`<span class="lk" data-bx="team" data-t="${esc(e.team)}">${esc(e.team)}</span>`+(e.p&&e.p.pos?', '+esc(e.p.pos):''):esc(e.label)}</span>${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div>
       <div class="ln">Over <b>${lineTxt2(L)}</b> ${esc(mkLabel(m))}${nl>1?`<em>+${nl-1} linee</em>`:''}${e.start?' · '+itTime(e.start):''}</div></div>
       <div class="kv"><small>QUOTA</small><b>${L.nb?fmt(L.bestDec,2):'–'}</b></div>
       <div class="kv"><small>EDGE</small><b style="color:${ed==null?'var(--muted)':ed>=0?'var(--over)':'var(--under)'}">${ed==null?'–':(ed>=0?'+':'')+fmt(ed)}</b></div></div>
@@ -2007,7 +2009,7 @@ PP.renderCards = function(){
   document.querySelectorAll('#ppTabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.m===PP.mk); b.setAttribute('aria-selected', b.dataset.m===PP.mk); });
   const el = $('list'), n = Math.min(PP.cardMax, rows.length);
   el.innerHTML = '<div class="ppMeta bxMeta" style="margin-bottom:10px"></div>' + (!rows.length ? `<div class="empty" style="margin-top:12px">Nessun giocatore con questi filtri.</div>`
-    : `<div class="prl">${rows.slice(0,n).map(row).join('')}</div>${rows.length>n?`<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="cmore">Mostra altri ${Math.min(40,rows.length-n)} (${n} di ${rows.length})</button>`:''}`);
+    : `<div class="prl">${rows.slice(0,n).map(e=>row(e)).join('')}</div>${rows.length>n?`<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="cmore">Mostra altri ${Math.min(40,rows.length-n)} (${n} di ${rows.length})</button>`:''}`);
   drawMeta();
 };
 
@@ -2108,6 +2110,62 @@ PP.entSheet = function(e){   // giocatore senza statistiche storiche collegate: 
   return `<div class="shh"><button class="rb" data-close aria-label="Chiudi">←</button><div class="t"><b>${esc(e.name)}</b><small>${esc(e.label)}${e.start?' · ore '+itTime(e.start):''}</small></div><span></span></div>${PP.quotesHTML(e)}
     <p style="color:var(--muted);font-size:11.5px;margin-top:14px">Quote dei bookmaker via PropLine, a scopo informativo. 18+</p>`;
 };
+/* ---------- pagina squadra: stessa raccolta PP (giocatori, linee, quote) + difesa dell'avversario ---------- */
+const TCOL = ['#ff7a1a','#22c55e','#60a5fa','#a78bfa','#ec4899','#eab308','#8b97b3'];
+const DEF_COLS = [['pts','PTS'],['reb','REB'],['ast','AST'],['fg3','3PM'],['pa','P+A'],['pr','P+R'],['ra','R+A'],['pra','PRA']];
+const T = PP.team = {mk:'', ds:'pts', max:20};
+const withQuote = L => L && (L.nb || (L.leg && L.leg.kind!=='stima'));
+function teamLines(t){   // una riga per giocatore e mercato (linea di riferimento), ordinata per hit rate L10
+  const out = [];
+  for(const e of PP.ents) if(e.team===t) for(const m of ORDER){ if(T.mk && m!==T.mk) continue; const L = refLine(e,m); if(withQuote(L) && L.nb) out.push([e,m,L]); }
+  return out.sort((x,y)=>(hitN(y[2],'l10').pct ?? -1)-(hitN(x[2],'l10').pct ?? -1) || y[2].nb-x[2].nb || x[0].name.localeCompare(y[0].name));
+}
+function topPerformers(t){   // per ogni giocatore il mercato con l'hit rate L10 più alto; primi 3
+  const best = [];
+  for(const e of PP.ents){ if(e.team!==t) continue; let b = null;
+    for(const m of ORDER){ const L = refLine(e,m); if(!L || !L.nb) continue; const h = hitN(L,'l10').pct; if(h!=null && (!b || h>b.h)) b = {e, m, L, h}; }
+    if(b) best.push(b); }
+  return best.sort((x,y)=>y.h-x.h || x.e.name.localeCompare(y.e.name)).slice(0,3);
+}
+function donut(t){
+  const s = T.ds, pl = PP.ents.filter(e=>e.team===t && e.p).map(e=>({e, v:e.p.logs.filter(g=>g.season===CUR_SEASON).reduce((a,g)=>a+(g[s]||0),0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  const tot = pl.reduce((a,x)=>a+x.v,0); if(!tot) return '<div class="empty">Nessun dato di stagione per questa squadra.</div>';
+  const top = pl.slice(0,6), rest = pl.slice(6).reduce((a,x)=>a+x.v,0); if(rest) top.push({e:{name:'Altri monitorati', p:{pos:''}}, v:rest});
+  const R = 70, C = 2*Math.PI*R; let off = 0, arcs = '', lab = '';
+  top.forEach((x,i)=>{ const f = x.v/tot, a0 = off/tot*2*Math.PI - Math.PI/2, am = a0 + f*Math.PI;
+    arcs += `<circle r="${R}" cx="100" cy="100" fill="none" stroke="${TCOL[i]}" stroke-width="34" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off/tot*C).toFixed(2)}" transform="rotate(-90 100 100)"/>`;
+    if(f>=.07) lab += `<text x="${(100+R*Math.cos(am)).toFixed(1)}" y="${(104+R*Math.sin(am)).toFixed(1)}" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${Math.round(f*100)}%</text>`;
+    off += x.v; x.f = f; });
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Distribuzione ${esc(STATS[s].label)}" style="width:min(260px,70%);display:block;margin:12px auto">${arcs}${lab}</svg>
+    <div class="bxWrap"><table class="bxT"><thead><tr><th>Giocatore</th><th>${esc(STATS[s].short)}</th><th>% sul totale</th></tr></thead><tbody>${top.map((x,i)=>`<tr><td><span style="color:${TCOL[i]}">●</span> ${esc(x.e.name)} <span class="sub">${esc(x.e.p.pos||'')}</span></td><td>${x.v}</td><td>${Math.round(x.f*100)}%</td></tr>`).join('')}</tbody></table></div>
+    <p class="sub" style="margin-top:6px">Stagione ${esc(CUR_SEASON)}, somma dei soli giocatori monitorati dall'app (non l'intera rosa): ESPN, box score.</p>`;
+}
+function defTable(opp){
+  const d = DEF && DEF.teams && DEF.teams[opp]; if(!d) return '<div class="empty">Dati difensivi non disponibili.</div>';
+  const cell = (pos,k) => { const v = d[pos] && d[pos][k]; if(!v) return '<td>–</td>'; const r = v[1];
+    return `<td style="color:${r<=10?'var(--over)':r>=21?'var(--under)':'var(--text)'}" title="${esc(teamName(opp))} concede in media ${fmt(v[0])} a questo ruolo">${r<=10?'▲':r>=21?'▼':''} ${ord(r)}</td>`; };
+  return `<div class="bxWrap"><table class="bxT"><thead><tr><th>Ruolo</th>${DEF_COLS.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${[['G','Guardie'],['F','Ali'],['C','Centri']].map(([p,l])=>`<tr><td>${l}</td>${DEF_COLS.map(c=>cell(p,c[0])).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="sub" style="margin-top:6px">1ª = la difesa che concede di più in quella statistica (più favorevole all'Over), su ${DEF.n} partite recenti. Fonte: ESPN, calcolo dell'app.</p>`;
+}
+PP.teamSheet = function(t){
+  ensure();
+  const any = PP.ents.find(e=>e.team===t && e.gi!=null), g = any && GAMES[any.gi], opp = any && any.opp;
+  const lines = teamLines(t), shown = lines.slice(0, T.max), tp = topPerformers(t);
+  return `<div class="shh"><button class="rb" data-close aria-label="Chiudi">←</button><div class="t"><b>${esc(teamName(t))}</b><small>${g?`${any.home?'vs':'@'} ${esc(opp)} · ore ${esc(g[2])}`:''}</small></div><span></span></div>
+    <div class="ppMeta"></div>
+    <h2 style="margin-top:14px">Top performer</h2>
+    ${tp.length ? `<div class="prl">${tp.map(x=>`<div class="pr" data-bx="open" data-e="${esc(x.e.id)}" data-mk="${x.m}" tabindex="0" role="button"><div class="top"><div style="min-width:0;flex:1"><div class="nm">${esc(x.e.name)}<span class="tp">${esc(x.e.p.pos||'')}, ${esc(t)}</span></div><div class="ln">${esc(mkLabel(x.m))} · Over <b>${lineTxt2(x.L)}</b></div></div><div class="kv"><small>HIT RATE</small><b style="color:${col(x.h)}">${x.h}%</b></div></div></div>`).join('')}</div>` : '<div class="empty">Nessuna linea con quote per questa squadra.</div>'}
+    <h2 style="margin-top:18px">Props della squadra</h2>
+    <div class="pillbar">${[['','Tutti'],['pts','Punti'],['reb','Rimb.'],['ast','Assist'],['pra','P+R+A'],['pa','P+A'],['pr','P+R'],['ra','R+A']].map(([k,l])=>`<button class="${T.mk===k?'on':''}" data-bx="tmk" data-m="${k}">${l}</button>`).join('')}</div>
+    <div class="prl">${shown.map(([e,m])=>row(e,m)).join('') || '<div class="empty" style="margin-top:12px">Nessuna riga con quote.</div>'}</div>
+    ${lines.length>T.max?`<button class="btn" data-bx="tmore" style="width:100%;justify-content:center;margin-top:8px">Mostra altre ${Math.min(20,lines.length-T.max)} (${T.max} di ${lines.length})</button>`:''}
+    <h2 style="margin-top:18px">Distribuzione</h2>
+    <div class="pillbar">${['pts','reb','ast','fg3'].map(k=>`<button class="${T.ds===k?'on':''}" data-bx="tds" data-s="${k}">${esc(STATS[k].label)}</button>`).join('')}</div>
+    ${donut(t)}
+    ${opp ? `<h2 style="margin-top:18px">Difesa di ${esc(opp)} (avversario)</h2>${defTable(opp)}` : ''}
+    <p style="color:var(--muted);font-size:11.5px;margin-top:14px">Quote dei bookmaker via PropLine, a scopo informativo. 18+</p>`;
+};
+PP.openTeam = function(t){ T.mk = ''; T.max = 20; sheetCtx = {team:t, p:null, stat:null, side:'over', sel:null, fopen:false}; renderSheet(); $('sheetBg').classList.add('open'); document.body.style.overflow = 'hidden'; $('sheet').scrollTop = 0; };
 PP.open = function(id, mk){
   ensure(); const e = PP.byId.get(id); if(!e) return;
   if(e.p){ const s = mk && e.p.lines[mk]!==undefined ? mk : (ORDER.find(m=>e.p.lines[m]!==undefined) || Object.keys(e.p.lines)[0]); openSheet(e.p.name, s, 'over'); return; }
@@ -2144,6 +2202,8 @@ document.addEventListener('click', e=>{
   if(a==='fav'){ e.stopPropagation(); ensure(); const en = PP.byId.get(b.dataset.e); const L = en && en.idx.get(b.dataset.lk); if(!L) return;
     toggleFav(L); const sc = sheetCtx ? $('sheet').scrollTop : 0; rerenderAll(); drawFavs(); if(sheetCtx) $('sheet').scrollTop = sc; return; }
   if(a==='unfav'){ BF = BF.filter(f=>f.k!==b.dataset.k); saveBF(); rerenderAll(); drawFavs(); return; }
+  if(a==='team'){ e.stopPropagation(); PP.openTeam(b.dataset.t); return; }
+  if(a==='tmk' || a==='tds' || a==='tmore'){ const T = PP.team; if(a==='tmk'){ T.mk = b.dataset.m; T.max = 20; } else if(a==='tds') T.ds = b.dataset.s; else T.max += 20; const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; drawMeta(); return; }
   if(a==='mk'){ PP.mk = b.dataset.m; PP.cardMax = 40; PP.renderCards(); return; }
   if(a==='cmore'){ PP.cardMax += 40; PP.renderCards(); return; }
   if(a==='bmore'){ const from = BOARD2.limit; BOARD2.limit += +b.dataset.n || 150; const tb = document.querySelector('#boardList tbody'); if(tb) tb.insertAdjacentHTML('beforeend', PP.bRows.slice(from, BOARD2.limit).map(boardRow).join('')); moreBtns(); return; }
