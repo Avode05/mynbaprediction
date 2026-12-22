@@ -120,7 +120,7 @@ if (typeof document !== 'undefined') globalThis.TIRO = (() => {
     return nomi.map((p, i) => `<article class="tcard" style="--t:${teamColor(p.team)}">
       <div class="tmap">${mappa(p, 10, i < 3)}</div>
       <div class="tinfo"><div class="aiTop">${AV(p.name, p.team, 54)}<div style="min-width:0;flex:1"><h3>${esc(p.name)}${p.doubt ? ' <span class="tag dub">IN DUBBIO</span>' : ''}</h3><div class="aiMeta">${p.team} ${p.home ? 'vs' : '@'} ${p.opp} · ore ${p.time}</div></div>
-        <button class="rb favBtn ${PP.isWL(p.name) ? 'on' : ''}" data-bx="wl" data-n="${esc(p.name)}" aria-pressed="${PP.isWL(p.name)}" aria-label="Segui ${esc(p.name)}">👁</button></div>
+        <button class="rb favBtn ${PP.isWL(p.name) ? 'on' : ''}" data-bx="wl" data-n="${esc(p.name)}" aria-pressed="${PP.isWL(p.name)}" aria-label="Segui ${esc(p.name)}">${EYE}</button></div>
         ${voci.filter(v => v.p === p).map(({ s }) => riga(p, s)).join('') || '<p class="sub" style="margin-top:14px">Lo segui, ma non hai prop salvate. Aprilo e tocca ☆ sul mercato che ti interessa.</p>'}
         <button class="btn wide" data-p="${esc(p.name)}" data-st="${voci.find(v => v.p === p)?.s || Object.keys(p.lines)[0]}" data-sd="over">Analisi completa</button></div></article>`).join('');
   }

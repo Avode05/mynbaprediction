@@ -259,7 +259,7 @@
   .lstep button{width:34px;flex:0 0 auto;border-radius:9px;background:var(--card2);font-weight:800;font-size:16px}
   .manActions{display:flex;gap:8px;margin-top:10px}
 
-  /* consigli AI */
+  /* linee scelte dal modello */
   .aiList{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   @media(min-width:900px){.aiList{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .aiCard{position:relative;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:16px;padding:14px 14px 14px 16px;min-width:0}
@@ -344,19 +344,17 @@
   .prl{margin-top:10px;border-top:1px solid var(--line)}
   .pr{display:block;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
   .pr .top{display:flex;gap:12px;align-items:flex-start}.pr .kv{text-align:center;min-width:46px}.pr .kv small{display:block;font-size:10px;letter-spacing:.5px;color:var(--muted);font-weight:700}.pr .kv b{font-size:16px}
-  .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:10px}.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 2px;text-align:center}.tile small{display:block;font-size:9.5px;color:var(--muted);font-weight:700}.tile b{font-size:13px}
   .pr:hover{background:rgba(255,255,255,.025)}.pr:focus-visible{outline:2px solid var(--accent)}
   .pr .nm{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pr .nm .tp{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.3px;margin-left:4px}
   .pr .nm .star{color:var(--accent)}
   .pr .ln{font-size:14px;color:var(--muted);margin-top:3px}.pr .ln b{color:var(--text)}.pr .ln em{font-style:normal;font-size:11.5px;margin-left:6px;color:var(--blue)}
-  .pr .bk3{margin-top:8px;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted)}.pr .bk3 b{color:var(--text);font-variant-numeric:tabular-nums}.pr .bk3 b.best{color:var(--over)}.pr .bk3 .na{opacity:.6}
   .shh{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;text-align:center}.shh .t{min-width:0}.shh .t b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shh .t small{color:var(--muted);font-size:12.5px}
   .rb{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:18px;color:var(--text)}
   .stg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin-top:16px}.stg small{display:block;font-size:11px;letter-spacing:.4px;color:var(--muted);font-weight:700;text-transform:uppercase}.stg b{font-size:19px}
   .stg .mt{grid-row:1/3;grid-column:3;display:grid;place-items:center;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px}
   .kpis{border-radius:999px}
-  #tab-props[data-v=players] .lg,#tab-props[data-v=markets] .lg,#tab-props:not([data-v=players]) .pp{display:none}
+  #tab-props[data-v=markets] :is(#ppTabs,#ppSort,#ppFiltBtn){display:none}
   .hs{border-radius:50%;object-fit:cover;object-position:top;background:#26304a;vertical-align:middle;margin-right:7px}
   .tag.nooff{background:rgba(148,163,184,.18);color:#cbd5e1}
   .thr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 4px 2px;font-size:12px;color:var(--muted)}.thr button{min-width:34px;height:30px;padding:0 8px;border-radius:9px;background:var(--card2);border:1px solid var(--line);color:var(--text);font-weight:800}.thr button.on{color:var(--blue)}.thr b{font-size:16px;color:var(--text)}.thr select{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:5px 8px;max-width:60%}
@@ -400,11 +398,10 @@
 
   /* ===== aspetto VNext ===== */
   :root{--bg:#080b12;--bg2:#0e131f;--card:#131a29;--card2:#1d2639;--line:#212b41;--radius:18px}
-  h1{font-family:var(--num);font-weight:800;font-size:clamp(34px,6vw,54px);line-height:.95;letter-spacing:-.5px;text-wrap:balance}
+  h1{font-family:var(--num);font-weight:800;font-size:clamp(26px,3vw,32px);line-height:1.05;margin:18px 0 10px}
   h2{font-size:24px;margin:28px 0 10px}
   .demo,.demo.live{background:none;border:0;padding:0;margin:14px 0 0;color:var(--muted)}.demo:not(.live){color:#facc15}
   .demo summary{cursor:pointer}.demo.live summary b{color:#86efac}
-  .hero{margin:22px 0 14px}.hero small{display:block;color:var(--accent);font-weight:800;font-size:13px;margin-bottom:6px}
   .bxMeta,.bxMeta.old{border:0;border-radius:12px;background:var(--bg2);color:#cfd7ea}.bxMeta.old{color:#facc15}
   .games{margin:14px 0}.game{border:0;border-radius:14px;padding:12px 16px;min-width:132px}.game .teams{font-family:var(--num);font-size:21px}.game.on{background:var(--accent);color:#1a0d02}.game.on .time,.game.on .teams span{color:#4a2500}
   .cols2{display:grid;gap:0 24px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}}body.dock .cols2{grid-template-columns:minmax(0,1fr)}
@@ -417,14 +414,11 @@
   .aiCard{border:0;border-radius:20px;padding:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--t,var(--card2)) 20%,var(--card)),var(--card) 55%);display:flex;flex-direction:column}
   .aiMid{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:14px}.aiMid{flex-wrap:wrap}.aiPick{margin:0;flex:1 1 150px;min-width:0}.aiPick .tag{font-size:10px}.aiPick b{font-size:52px}.aiOdds{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
   .aiMore{margin-top:6px}.aiWhy{margin-top:0}.btn.wide{width:100%;justify-content:center;margin-top:auto}
-  @media(min-width:900px){body:not(.dock) .aiCard.first{grid-column:1/-1;padding:26px}body:not(.dock) .first .aiName{font-family:var(--num);font-size:34px}body:not(.dock) .first .aiPick b{font-size:92px}body:not(.dock) .first .aiPick{font-size:20px}body:not(.dock) .first .aiPick span:not(.tag){font-size:20px}body:not(.dock) .first .bars{flex-basis:320px;height:104px}body:not(.dock) .first .ringp{--sz:98px}body:not(.dock) .first .ringp b{font-size:38px}}
+  @media(min-width:900px){body:not(.dock) .aiCard.first{grid-column:1/-1}body:not(.dock) .first .bars{flex-basis:280px;height:64px}}
   .pillbar.pp{position:sticky;top:58px;z-index:10;margin:0;border:0;background:var(--bg2)}.pillbar button.on{background:var(--text);color:#0b0f17;box-shadow:none}
   .pr{background:var(--card);border:0;border-radius:18px;padding:14px}.pr:hover{background:#182033}.prl{border:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
   @media(min-width:900px){.prl{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .pr .top{align-items:center}.pr .ln{font-size:12.5px;margin-top:2px}.pr .kv small{letter-spacing:0}.pr .kv b{font-family:var(--num);font-size:24px;line-height:1.05}.pr .kv.q[role]{cursor:pointer}
-  .prMid{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:12px}.prMid .big{color:#86efac;font-weight:700;font-size:14px;line-height:1.1}.prMid .big>b{font-family:var(--num);font-size:38px;line-height:.9}.prMid .big span{color:var(--text)}.prMid .big em{font-style:normal;font-size:11.5px;color:var(--blue);margin-left:6px}.prMid .big>small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:6px}
-  .tiles{gap:3px;margin-top:12px}.tile{border:0;border-radius:4px;background:color-mix(in srgb,var(--c,transparent) 14%,var(--card2))}.tile:first-child{border-radius:10px 4px 4px 10px}.tile:last-child{border-radius:4px 10px 10px 4px}
-  .evp{font-weight:800;border-radius:6px;padding:1px 7px;background:var(--card2)}
   .shh.pl{grid-template-columns:44px auto minmax(0,1fr) auto;text-align:left}.shh.pl .t b{font-family:var(--num);font-size:25px;line-height:1.05;white-space:normal}
   @media(max-width:480px){.shh.pl{gap:8px}.shh.pl .avx{--s:40px!important}.shh.pl .t b{font-size:20px}.shh.pl .rb{width:38px;height:38px}.shh.pl{grid-template-columns:38px auto minmax(0,1fr) auto}}
   .verd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin-top:14px;padding:18px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--t) 24%,var(--card)),var(--card) 60%)}
@@ -436,6 +430,26 @@
   .shPan[hidden]{display:none}.sheet .box,.sheet .chart,.sheet .kpi,.sheet .summary,.sheet .manBox{border-color:transparent}.shPan>h2:first-child{margin-top:18px}
   @media(max-width:560px){#viewSeg{flex:1 1 100%}#viewSeg button{flex:1 0 auto;padding:8px 6px;font-size:12.5px}}
   nav.tabs button.on svg{stroke-width:2.6}
+  /* VNext 2 */
+  .ppMeta{padding:0;background:none!important;font-size:12.5px;line-height:1.55;margin:4px 0 10px}.ppMeta summary{cursor:pointer;color:var(--muted)}.ppMeta.old>div{margin-top:4px}
+  .chip.on.def{background:var(--card2);border-color:#3a4768;color:var(--text)}
+  .nota{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 10px}.nota .lk,.tnote .lk{background:none;color:var(--accent);font-weight:700;text-decoration:underline}
+  #ppFilt h4{font-size:13px;margin:4px 0 8px}#ppFilt .row{flex-wrap:wrap;margin-bottom:10px}.fpiega{border-top:1px solid var(--line)}.fpiega summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:13.5px}.fpiega[open]{padding-bottom:12px}#ppFilt .fpiega+.row{margin-top:12px}
+  .aiPick b{font-size:44px}
+  .tblWrap{border:0;border-radius:12px}.ptable{min-width:0;font-variant-numeric:tabular-nums;font-size:13.5px}.ptable tbody tr{cursor:pointer}.ptable tbody tr:hover td{background:#182033}
+  .ptable th{padding:0;text-transform:none;letter-spacing:0;font-size:12px;text-align:right}.ptable th button{display:block;width:100%;padding:11px 9px;text-align:right;color:var(--muted);font-weight:600}.ptable th.pl button{text-align:left}.ptable th i{font-style:normal;margin-left:3px;color:var(--accent)}.ptable th:not([aria-sort=none]) button{color:var(--text)}
+  .ptable td{text-align:right;padding:8px 9px}.ptable td>small{display:block;font-size:11px;color:var(--muted)}.ptable td>b{font-family:var(--num);font-size:19px}.ptable td.vt{font-family:var(--num);font-size:19px;font-weight:800}.ptable td.pl>button{font-weight:700;text-align:left}.ptable .dubbio{color:#facc15;font-weight:600}
+  .ptable .pl{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:1px 0 0 var(--line)}.ptable th.pl{background:var(--bg2);z-index:3}.ptable tbody tr:hover td.pl{background:#182033}.ptable .sr{position:absolute;left:-9999px}
+  @media(max-width:560px){.ptable td.pl{max-width:138px;white-space:normal}.ptable td,.ptable th button{padding-left:7px;padding-right:7px}}
+  @media(min-width:1180px){body:not(.dock):has(#tab-props[data-v=table]:not(.hidden)) .wrap{max-width:1280px}}
+  #tab-props .sub{color:var(--muted);font-size:12.5px;line-height:1.5}.ppMeta.bxMsg{padding:10px 12px}.bxWrap+.secHint{margin-top:8px}.vMain>span{display:inline-block}
+  #ppFilt>.row:has(select,input[type=number]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px 24px}#ppFilt .toggle:has(select,input[type=number]){display:flex;align-items:center;gap:6px;min-width:0}#ppFilt .toggle select{margin-left:auto;min-width:0;max-width:170px;padding:8px}
+  #ppFilt input[type=number]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text);font:inherit}
+  .aiPick .altra{display:block;font:500 12.5px/1.4 system-ui,sans-serif;color:var(--muted);margin-top:4px}
+  .pr.aiCard{cursor:pointer;padding:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--t,var(--card2)) 20%,var(--card)),var(--card) 55%)}.pr.aiCard .lk{color:inherit}.pr.aiCard .star{color:var(--accent)}
+  .tnote{color:var(--muted);font-size:12px;margin-top:8px}
+  body.nodata :is(#tab-ai>h2,#tab-ai>.secHint,#tab-ai>.cols2,#tab-ai>.how,#aiMulti,#tab-props .controls,.games){display:none}
+
   /* mappe di tiro */
   .tiro svg{display:block;width:100%;height:auto}.tiro .sub{color:var(--muted);font-size:12px;line-height:1.45;margin-top:8px}
   .tx{font:800 3.2px var(--num);fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#05070c;stroke-width:.7px}.tz{font:600 1.65px system-ui,sans-serif;fill:#fff;text-anchor:middle}.tz.b{font:800 2.3px var(--num)}
@@ -465,21 +479,22 @@
 </header>
 
 <main class="wrap">
-  <div class="demo" id="demoBanner">⏳ Caricamento dei dati…</div>
+  <div class="demo" id="demoBanner">Caricamento dei dati…</div>
 
 
-  <!-- CONSIGLI AI -->
+  <!-- HOME -->
   <section id="tab-ai">
-    <div class="hero"><small>AI Prediction · solo Over</small><h1>Le occasioni <span class="dlOf">della prossima giornata</span></h1></div>
+    <h1 id="homeT">Partite NBA</h1>
     <div class="ppMeta bxMeta"></div>
     <div class="games" id="homeGames"></div>
     <div id="liveBox"></div>
+    <h2>Linee Over scelte dal modello</h2>
+    <p class="secHint">Al massimo cinque, una per giocatore. Sono stime statistiche, non pronostici sicuri. 18+</p>
     <div id="aiList" class="aiList"></div>
     <div id="aiMulti" style="margin-top:12px"></div>
     <div class="cols2"><div><h2>In serie positiva</h2><div class="hlist one" id="trends"></div></div><div><h2>Matchup favorevoli</h2><div class="hlist one" id="goodMatch"></div></div></div>
     <p class="secHint" id="aiInfo" style="margin-top:16px"></p>
-    <details class="how"><summary>Come sceglie le giocate</summary><p class="secHint">Proiezione (produzione per minuto × minuti attesi × difesa avversaria), hit rate su 10 e 20 partite, matchup per ruolo, stabilità dei minuti e serie aperte. Esclude i giocatori in dubbio e quelli con minuti instabili (media sotto 24, oscillazioni forti o crolli recenti).</p></details>
-    <p class="secHint">È un modello statistico: nessuna giocata è sicura. 18+ · gioca responsabilmente.</p>
+    <details class="how"><summary>Come vengono scelte</summary><p class="secHint">Proiezione (produzione per minuto × minuti attesi × difesa avversaria), hit rate su 10 e 20 partite, matchup per ruolo, stabilità dei minuti e serie aperte. Esclude i giocatori in dubbio e quelli con minuti instabili (media sotto 24, oscillazioni forti o crolli recenti).</p></details>
   </section>
 
   <!-- PROPS -->
@@ -487,56 +502,40 @@
     <div class="games" id="games"></div>
 
     <div class="controls">
-      <div class="chips lg" id="statChips"></div>
-      <div class="pillbar pp" id="ppTabs" role="tablist" aria-label="Mercato"><button role="tab" data-bx="mk" data-m="pts" class="on">Punti</button><button role="tab" data-bx="mk" data-m="reb" class="">Rimbalzi</button><button role="tab" data-bx="mk" data-m="ast" class="">Assist</button><button role="tab" data-bx="mk" data-m="pts1q" class="">Punti 1Q</button><button role="tab" data-bx="mk" data-m="reb1q" class="">Rimbalzi 1Q</button><button role="tab" data-bx="mk" data-m="ast1q" class="">Assist 1Q</button><button role="tab" data-bx="mk" data-m="pra" class="">P+R+A</button><button role="tab" data-bx="mk" data-m="pa" class="">P+A</button><button role="tab" data-bx="mk" data-m="pr" class="">P+R</button><button role="tab" data-bx="mk" data-m="ra" class="">R+A</button><button role="tab" data-bx="mk" data-m="fg3" class="">Triple</button><button role="tab" data-bx="mk" data-m="stl" class="">Recuperi</button><button role="tab" data-bx="mk" data-m="blk" class="">Stoppate</button><button role="tab" data-bx="mk" data-m="stocks" class="">S+B</button><button role="tab" data-bx="mk" data-m="dd" class="">Doppia doppia</button><button role="tab" data-bx="mk" data-m="td" class="">Tripla doppia</button></div>
+      <div class="pillbar pp" id="ppTabs" role="tablist" aria-label="Mercato"></div>
       <div class="row">
         <input class="search" id="search" type="search" placeholder="Cerca giocatori o squadre…" autocomplete="off" enterkeyhint="search">
-                <select id="ppSort" class="pp" aria-label="Ordina"><option value="offers">Più bookmaker</option><option value="sea">Stagione</option><option value="h2h">Head to head</option><option value="dvp">Difesa vs ruolo</option><option value="l5">Ultime 5</option><option value="l10">Ultime 10</option><option value="l20">Ultime 20</option><option value="grade">Voto matchup</option><option value="edge">Margine modello</option><option value="proj">Proiezione</option><option value="best">Quota migliore</option><option value="game">Orario partita</option><option value="name">Nome</option></select>
-        <button class="btn pp" id="ppFiltBtn" aria-expanded="false">⚙️ Filtri <span class="dot hidden" id="ppFiltN"></span></button>
-        <select id="sort" class="lg" aria-label="Ordina">
-          <option value="match" selected>Ordina: Matchup</option>
-          <option value="proj">Proiezione (probabilità)</option>
-          <option value="conf">Fiducia</option>
-          <option value="hn">Hit rate (partite scelte)</option>
-          <option value="l5">Hit rate L5</option>
-          <option value="l10">Hit rate L10</option>
-          <option value="l20">Hit rate L20</option>
-          <option value="edge">Margine sulla linea</option>
-        </select>
+                <select id="ppSort" aria-label="Ordina per"><option value="offers">Più bookmaker</option><option value="sea">Stagione</option><option value="h2h">Head to head</option><option value="dvp">Difesa vs ruolo</option><option value="l5">Ultime 5</option><option value="l10">Ultime 10</option><option value="l20">Ultime 20</option><option value="grade">Voto matchup</option><option value="edge">Margine modello</option><option value="proj">Proiezione</option><option value="best">Quota migliore</option><option value="game">Orario partita</option><option value="name">Nome</option><option value="line">Linea</option><option value="prob">Voto del modello</option><option value="ev">Valore atteso</option><option value="a10">Media ultime 10</option></select>
+        <button class="btn" id="ppFiltBtn" aria-expanded="false">Filtri <span class="dot hidden" id="ppFiltN"></span></button>
       </div>
       <div class="row">
-        <div class="seg lg" id="side">
-          <button class="o on" data-side="over">OVER</button>
-          <button class="u" data-side="under">UNDER</button>
-        </div>
-        <button class="btn lg" id="filtBtn" data-fopen="list">⚙️ Filtri <span class="dot hidden" id="filtCount"></span></button>
-        <button class="btn lg" id="onoffBtn" data-onoff>👥 Con/Senza</button>
-        <div class="seg" id="viewSeg"><button class="on n" data-view="players">Giocatori</button><button data-view="cards">Per statistica</button><button data-view="table">Tabella</button><button data-view="markets">Classifiche</button></div>
-        <label class="toggle"><input type="checkbox" id="realOnly"> Solo le mie linee</label>
+        <div class="seg" id="viewSeg"><button class="on n" data-view="players">Giocatori</button><button data-view="table">Tabella</button><button data-view="markets">Classifiche</button></div>
+        <div class="seg hidden" id="side"><button class="o on" data-side="over">OVER</button><button class="u" data-side="under">UNDER</button></div>
         <div class="count" id="count"></div>
       </div>
-      <div class="row"><label class="toggle lg"><input type="checkbox" id="overOnly" checked> Solo OVER (bookmaker italiani)</label>
-        </div>
-      <div class="panel hidden pp" id="ppFilt">
+      <div class="activeF hidden" id="activeF"></div>
+      <div class="panel hidden" id="ppFilt">
+        <h4>Quote e linea</h4>
         <div class="row"><label class="toggle">Bookmaker <select id="ppBook"></select></label><label class="toggle">Squadra <select id="ppTeam"></select></label><label class="toggle">Ruolo <select id="ppPos"></select></label></div>
         <div class="row"><label class="toggle">Hit rate minimo <input type="number" id="ppMinL" min="0" max="100" step="10" value="0" style="width:62px"> % su <select id="ppSplit"><option value="sea">Stagione</option><option value="h2h">H2H</option><option value="l3">L3</option><option value="l5">L5</option><option value="l10">L10</option><option value="l15">L15</option><option value="l20">L20</option></select></label>
           <label class="toggle">Difesa vs ruolo <select id="ppDvp"></select></label></div>
         <div class="row"><label class="toggle">Linea da <input type="number" id="ppLMin" min="0" step="0.5" style="width:64px"> a <input type="number" id="ppLMax" min="0" step="0.5" style="width:64px"></label>
           <label class="toggle">Quota da <input type="number" id="ppOMin" min="1" step="0.1" placeholder="1,01" style="width:64px"> a <input type="number" id="ppOMax" min="1" step="0.1" placeholder="∞" style="width:64px"></label></div>
-        <div class="row"><button class="btn" id="ppReset">Azzera tutto</button><button class="btn on" id="ppOk">OK</button></div>
+        <div class="row"><label class="toggle"><input type="checkbox" id="realOnly"> Solo le mie linee</label><label class="toggle"><input type="checkbox" id="overOnly" checked> Solo Over</label></div>
+        <details class="fpiega"><summary>Partite considerate: stagione, minuti, casa o fuori, avversari</summary><div id="filterPanel"></div></details>
+        <details class="fpiega"><summary>Con o senza compagni</summary><div id="onoffPanel"></div></details>
+        <div class="row"><button class="btn primary" id="ppOk">OK</button><button class="btn" id="ppReset">Azzera tutto</button></div>
+        <h4>Preset</h4>
         <div class="row"><input class="search" id="ppPName" placeholder="Nome del preset" maxlength="30" autocomplete="off" aria-label="Nome del preset"><button class="btn" id="ppPSave">Salva preset</button></div>
         <div class="chips" id="ppPresets"></div>
-        <p class="sub">Partita: usa la fascia delle partite sopra. Giocatore: usa la ricerca. Over/Under: per questi mercati PropLine fornisce solo l'Over, quindi non c'è un filtro Under. Mercato: barra in alto.</p></div>
-      <div class="activeF hidden lg" id="activeF"></div>
-      <div class="panel hidden lg" id="filterPanel"></div>
-      <div class="panel hidden lg" id="onoffPanel"></div>
+        <p class="sub">I bookmaker collegati danno solo quote Over. Togliendo «Solo Over» compare la scelta Under nella scheda e nella Tabella.</p></div>
     </div>
     <div id="list"></div>
   </section>
 
   <!-- PREFERITI -->
   <section id="tab-fav" class="hidden">
-    <div class="hero"><small>Preferiti</small><h1>I tuoi giocatori</h1></div>
+    <h1>Preferiti</h1>
     <div class="tcards" id="favList"></div>
     <div id="bkFavs"></div>
     <div id="trackBox"></div>
@@ -544,29 +543,29 @@
 
   <!-- INFO -->
   <section id="tab-info" class="hidden">
+    <h1>Lab</h1>
     <div id="labBox"></div>
     <h2>Guida</h2>
     <div class="guida">
     <details class="info"><summary>Hit rate</summary><p>La percentuale di partite in cui il giocatore è andato sopra (OVER) o sotto (UNDER) la linea. L5/L10/L20 = ultime 5, 10, 20 partite. Verde 70%+, giallo 50-69%, rosso sotto 50%.</p></details>
-    <details class="info"><summary>⚙️ Filtri</summary><p>Valgono per tutta l'app (lista, scheda, proiezioni): stagione, numero di partite, minuti giocati, solo contro l'avversario della partita (H2H), casa/trasferta, vittorie/sconfitte, back-to-back e partite contro avversari con una classifica simile (es. squadre con ritmo simile a quello dell'avversario della partita). Con "Salva come predefiniti" li ritrovi alla prossima apertura.</p></details>
+    <details class="info"><summary>Filtri e preset</summary><p>In Props un solo pannello raccoglie quote e linea (bookmaker, squadra, ruolo, hit rate, difesa), partite considerate (stagione, minuti, casa o fuori, risultato, riposo, avversari simili) e compagni presenti o assenti. Le partite considerate valgono anche nella scheda e nelle proiezioni. I filtri attivi sono scritti sopra l'elenco: toccane uno per toglierlo. Puoi salvarli con un nome. In Tabella tocca una colonna per ordinare.</p></details>
     <details class="info"><summary>Classifiche avversario (#)</summary><p>Calcolate sulle partite NBA degli ultimi 45 giorni. <b>#1 è sempre la più favorevole all'OVER</b> di chi affronta quella squadra: ritmo più alto, difesa peggiore, più punti/rimbalzi/assist concessi. Verde = 1-10, rosso = 21-30.</p></details>
-    <details class="info"><summary>🎯 Matchup (0-100 e voto)</summary><p>Quanto l'avversario concede in quella statistica al ruolo del giocatore (guardie, ali, centri) rispetto alle altre 29 squadre. Per l'UNDER la scala si inverte. Il voto a lettere (A+ … F) è la stessa cosa in forma di pagella.</p></details>
-    <details class="info"><summary>🅰️ Voto del modello (F – A+)</summary><p>È la probabilità stimata che la linea venga superata, in forma di pagella: <b>A</b> da 77% in su (A+ da 93%), <b>B</b> 55–76%, <b>C</b> 33–54%, <b>D</b> 25–32%, <b>F</b> sotto 25%. Una C+ è quindi circa testa o croce. Il voto <b>non guarda la quota</b>: una A pagata troppo poco può non convenire, per questo c'è il valore atteso. La percentuale esatta è nella scheda del giocatore, in Quote.</p></details>
-    <details class="info"><summary>📈 Proiezioni</summary><p>Produzione per minuto (le partite recenti pesano di più, con poche partite ci si avvicina alla media del ruolo) × minuti attesi × quanto l'avversario concede al ruolo. La probabilità viene da una distribuzione di conteggi calibrata su stagioni passate: i risultati della prova sono in cima a questa pagina. Punti, rimbalzi e assist del <b>primo quarto</b> hanno modelli propri, stimati solo su dati del primo quarto: mai partita intera divisa per 4. Per doppia doppia e tripla doppia la probabilità è la frequenza recente.</p></details>
-    <details class="info"><summary>🆚 Giocatori simili</summary><p>Le ultime guardie, ali o centri che hanno affrontato l'avversario della partita, confrontati con la loro media: scarto medio, scarto % e quante volte hanno fatto meglio della loro media.</p></details>
-    <details class="info"><summary>👥 Con / Senza compagni</summary><p>Scegli uno o più compagni: CON (era in campo) o SENZA (non ha giocato). Tutto viene ricalcolato solo sulle partite che rispettano le condizioni.</p></details>
-    <details class="info"><summary>🔗 Props correlate</summary><p>Nella scheda giocatore: nelle partite giocate insieme, quanto spesso un altro giocatore della partita è andato Over la sua linea quando questo giocatore ha superato la sua, confrontato con quanto succede di solito. Servono almeno 5 partite. È una tendenza, non una causa.</p></details>
-    <details class="info"><summary>🔴 Live</summary><p>Durante le partite, nella Home: i Consigli AI e i tuoi preferiti con il valore attuale, la barra verso la linea e quanto manca. Dati ESPN, aggiornati ogni minuto mentre una partita è in corso.</p></details>
+    <details class="info"><summary>Matchup</summary><p>Quanto l'avversario concede in quella statistica al ruolo del giocatore (guardie, ali, centri): la posizione è fra le 30 squadre, 1ª = concede di più. La lettera traduce la posizione e per l'Under si inverte. Descrive le partite già giocate: a differenza del voto del modello, non è una probabilità.</p></details>
+    <details class="info"><summary>Voto del modello (F – A+)</summary><p>È la probabilità stimata che la linea venga superata, in forma di pagella: <b>A</b> da 77% in su (A+ da 93%), <b>B</b> 55–76%, <b>C</b> 33–54%, <b>D</b> 25–32%, <b>F</b> sotto 25%. Una C+ è quindi circa testa o croce. Nel Lab trovi la prova: per ogni lettera, quante volte la linea è stata superata davvero. Il voto <b>non guarda la quota</b>: una A pagata troppo poco può non convenire, per questo c'è il valore atteso. La percentuale esatta è nella scheda del giocatore, in Quote.</p></details>
+    <details class="info"><summary>Proiezioni</summary><p>Produzione per minuto (le partite recenti pesano di più, con poche partite ci si avvicina alla media del ruolo) × minuti attesi × quanto l'avversario concede al ruolo. La probabilità viene da una distribuzione di conteggi calibrata su stagioni passate: i risultati della prova sono in cima a questa pagina. Punti, rimbalzi e assist del <b>primo quarto</b> hanno modelli propri, stimati solo su dati del primo quarto: mai partita intera divisa per 4. Per doppia doppia e tripla doppia la probabilità è la frequenza recente.</p></details>
+    <details class="info"><summary>Giocatori simili</summary><p>Le ultime guardie, ali o centri che hanno affrontato l'avversario della partita, confrontati con la loro media: scarto medio, scarto % e quante volte hanno fatto meglio della loro media.</p></details>
+    <details class="info"><summary>Con / Senza compagni</summary><p>Scegli uno o più compagni: CON (era in campo) o SENZA (non ha giocato). Tutto viene ricalcolato solo sulle partite che rispettano le condizioni.</p></details>
+    <details class="info"><summary>Props correlate</summary><p>Nella scheda giocatore: nelle partite giocate insieme, quanto spesso un altro giocatore della partita è andato Over la sua linea quando questo giocatore ha superato la sua, confrontato con quanto succede di solito. Servono almeno 5 partite. È una tendenza, non una causa.</p></details>
+    <details class="info"><summary>Live</summary><p>Durante le partite, nella Home: le linee scelte dal modello e i tuoi preferiti con il valore attuale, la barra verso la linea e quanto manca. Dati ESPN, aggiornati ogni minuto mentre una partita è in corso.</p></details>
     <details class="info"><summary>Linee</summary><p><span class="tag man">MIA LINEA</span> inserita da te · <span class="tag book">BOOKMAKER</span> letta da un bookmaker con concessione ADM · <span class="tag est">STIMATA</span> calcolata dalle medie. Le quote che inserisci servono anche per la probabilità implicita.</p></details>
     <details class="info"><summary>Quote dei bookmaker</summary><p>In <b>Props</b> ogni carta è un giocatore, con la linea più quotata; nella sua scheda trovi tutte le linee con le quote Over di ePlay24, Lottomatica e William Hill (private: si apre una volta il link di attivazione o si inserisce la password, poi il dispositivo si aggiorna da solo; via PropLine, solo Full Game, soglie "N+" = linea N−0,5). Se lo stesso bookmaker ha più offerte sulla stessa linea le vedi tutte (es. 2,08 · 2,06). Tocca un giocatore o una riga per il dettaglio completo, con tutte le linee e le fonti con data. <span class="tag dub">IDENTITÀ NON VERIFICATA</span> = giocatore presente solo nelle quote PropLine: non c'è una corrispondenza sicura con le statistiche ESPN, quindi i dati restano separati. Le stime del modello e le linee storiche sono sempre etichettate e non sono quote.</p></details>
-    <details class="info"><summary>📊 Grafico partita (Prop Progress)</summary><p>Tocca una barra dello storico: si apre la partita con l'andamento cumulativo per quarto (Q1–Q4/OT) e la linea della prop, le statistiche del giocatore e il boxscore di entrambe le squadre. Fonte: play-by-play e boxscore ESPN, scaricati solo all'apertura. Se per una partita ESPN non fornisce il play-by-play, lo dice e mostra solo il boxscore: la progressione non viene mai ricostruita. Se i totali del play-by-play differiscono dal boxscore compare un avviso. Per la partita in corso si aggiorna ogni 30 secondi.</p></details>
-    <details class="info"><summary>🎚️ Soglia ±, linea blu e dettaglio per partita</summary><p>Nella scheda giocatore i pulsanti − / + spostano una <b>soglia di analisi</b> (passi di 1, minimo 0,5): barre, hit rate e medie si ricalcolano, mentre la linea del bookmaker resta invariata (↺ torna al mercato). La <b>linea blu</b> sovrappone al grafico minuti, Usage% o una classifica avversaria con scala propria. Passando sopra una barra (su telefono: un tocco) compaiono data, avversario, casa/trasferta, risultato, minuti, Usage%, tiri, +/−, compagni assenti e rank attuale dell'avversario; la linea di chiusura storica non viene conservata e resta <b>N/D</b>. Su schermi larghi (≥1180 px) la scheda si affianca alla lista; da 1400 px i filtri stanno in una colonna a destra, sotto compaiono dal pulsante Filtri.</p></details>
-    <details class="info"><summary>📐 Usage%, classifiche avversarie e Giocatori simili</summary><p><b>Usage%</b> è calcolato dal boxscore ESPN (formula standard con tiri, tiri liberi, palle perse e minuti di squadra), solo su richiesta (~0,5 MB a partita); le partite senza dato restano escluse dal filtro. <b>Classifiche avversarie</b>: #1 = difesa più permissiva (più favorevole all'Over), il contrario di alcuni siti; le finestre L5/L10/L15 esistono solo per i <i>punti concessi</i> (calcolati dallo scoreboard ESPN), le altre metriche sono N/D. <b>Giocatori simili</b>: "Per ruolo" usa la posizione; "Per MyNbaPrediction" prende i 10 giocatori monitorati più vicini (distanza su minuti, punti, rimbalzi, assist, triple, tiri e tiri liberi nelle ultime 20) e mostra le loro partite contro lo stesso avversario. <b>Play Type</b> (Spot Up, Transition, Pull Up, Catch &amp; Shoot…) non è disponibile da fonti gratuite: resta N/D. Le foto vengono dalla CDN pubblica NBA e scompaiono se non caricano. Le categorie Triple, Recuperi, Stoppate, S+B, Doppia/Tripla doppia usano le linee PropLine quando ci sono.</p></details>
-    <details class="info"><summary>🏀 Shot Chart</summary><p>Nella scheda giocatore: tiri reali (coordinate ESPN) come palle da basket, grandi dove si tira spesso, e zone con segnati/tentati. Voto dal rosso al verde, in base allo scarto dal riferimento: <b>A</b> da +10 punti, <b>B</b> da +4, <b>C</b> in linea, <b>D</b> da −4, <b>F</b> da −10; sotto 3 tiri nessun voto. In Defense una A vuol dire che la difesa concede molto. Le percentuali sono nella tabella zona per zona. La mappa con le palle è anche nei Preferiti. Ci sono, modalità Giocatore / Edge / Difesa, filtri Stagione, L5, L10, L20, H2H e periodo, con tentativi, segnati, % e confronto per zona con la media del campione caricato. Si scaricano circa 0,5 MB a partita: per i primi tre Preferiti parte da solo, altrove quando lo chiedi. Limiti: niente classifica 1–30 per zona (servirebbero i tiri di tutte le squadre); la difesa usa le ultime 10 partite dell'avversario; i tiri liberi e i tiri oltre metà campo non entrano nelle zone.</p></details>
-    <details class="info"><summary>🆚 Pagina Matchup e Squadra</summary><p>Dal giocatore tocca <b>Matchup</b>, dal matchup tocca il badge della squadra avversaria: classifica, ultime 5 partite, infortuni (ESPN, con data e stato), difesa per ruolo e risultati recenti dei giocatori monitorati nello stesso ruolo. La favorevolezza usa la posizione della difesa avversaria nel concedere la statistica a quel ruolo (1ª = concede di più). Da una squadra si naviga alle sue props e ai giocatori; il selettore copre tutte le 30 squadre.</p></details>
-    <details class="info"><summary>🏷️ Classifiche (Props)</summary><p>Vista <b>Classifiche</b>: cinque liste con la metrica scritta sopra ciascuna (hit rate L10, crescita L5 contro stagione, media L10 meno linea, margine del modello, rank del matchup). Solo linee con quote reali. Nessuna popolarità o fantamedia.</p></details>
-    <details class="info"><summary>⭐ Preferiti e giocatori seguiti</summary><p>La stella salva una linea con giocatore, partita, mercato, linea, bookmaker e identificativi delle offerte; alla riapertura le quote sono quelle attuali e, se un'offerta è cambiata o non c'è più, lo segnala senza cancellare il preferito. L'occhio nella scheda segue un giocatore. I preferiti salvati prima dell'aggiornamento continuano a funzionare.</p></details>
-    <details class="info"><summary>🔎 Filtri avanzati e preset</summary><p>Bookmaker, squadra, ruolo, periodo di hit rate, linea e quota minime/massime, matchup: ogni opzione mostra quanti giocatori restano e quelle senza risultati sono disattivate. Puoi salvare i filtri con un nome e ricaricarli (restano sul dispositivo). Non c'è il filtro Under perché i bookmaker collegati forniscono solo Over.</p></details>
+    <details class="info"><summary>Grafico partita (Prop Progress)</summary><p>Tocca una barra dello storico: si apre la partita con l'andamento cumulativo per quarto (Q1–Q4/OT) e la linea della prop, le statistiche del giocatore e il boxscore di entrambe le squadre. Fonte: play-by-play e boxscore ESPN, scaricati solo all'apertura. Se per una partita ESPN non fornisce il play-by-play, lo dice e mostra solo il boxscore: la progressione non viene mai ricostruita. Se i totali del play-by-play differiscono dal boxscore compare un avviso. Per la partita in corso si aggiorna ogni 30 secondi.</p></details>
+    <details class="info"><summary>Soglia ±, linea blu e dettaglio per partita</summary><p>Nella scheda giocatore i pulsanti − / + spostano una <b>soglia di analisi</b> (passi di 1, minimo 0,5): barre, hit rate e medie si ricalcolano, mentre la linea del bookmaker resta invariata (↺ torna al mercato). La <b>linea blu</b> sovrappone al grafico minuti, Usage% o una classifica avversaria con scala propria. Passando sopra una barra (su telefono: un tocco) compaiono data, avversario, casa/trasferta, risultato, minuti, Usage%, tiri, +/−, compagni assenti e rank attuale dell'avversario; la linea di chiusura storica non viene conservata e resta <b>N/D</b>. Su schermi larghi (≥1180 px) la scheda si affianca alla lista; da 1400 px i filtri stanno in una colonna a destra, sotto compaiono dal pulsante Filtri.</p></details>
+    <details class="info"><summary>Usage%, classifiche avversarie e Giocatori simili</summary><p><b>Usage%</b> è calcolato dal boxscore ESPN (formula standard con tiri, tiri liberi, palle perse e minuti di squadra), solo su richiesta (~0,5 MB a partita); le partite senza dato restano escluse dal filtro. <b>Classifiche avversarie</b>: #1 = difesa più permissiva (più favorevole all'Over), il contrario di alcuni siti; le finestre L5/L10/L15 esistono solo per i <i>punti concessi</i> (calcolati dallo scoreboard ESPN), le altre metriche sono N/D. <b>Giocatori simili</b>: "Per ruolo" usa la posizione; "Per MyNbaPrediction" prende i 10 giocatori monitorati più vicini (distanza su minuti, punti, rimbalzi, assist, triple, tiri e tiri liberi nelle ultime 20) e mostra le loro partite contro lo stesso avversario. <b>Play Type</b> (Spot Up, Transition, Pull Up, Catch &amp; Shoot…) non è disponibile da fonti gratuite: resta N/D. Le foto vengono dalla CDN pubblica NBA e scompaiono se non caricano. Le categorie Triple, Recuperi, Stoppate, S+B, Doppia/Tripla doppia usano le linee PropLine quando ci sono.</p></details>
+    <details class="info"><summary>Shot Chart</summary><p>Nella scheda giocatore: tiri reali (coordinate ESPN) come palle da basket, grandi dove si tira spesso, e zone con segnati/tentati. Voto dal rosso al verde, in base allo scarto dal riferimento: <b>A</b> da +10 punti, <b>B</b> da +4, <b>C</b> in linea, <b>D</b> da −4, <b>F</b> da −10; sotto 3 tiri nessun voto. In Defense una A vuol dire che la difesa concede molto. Le percentuali sono nella tabella zona per zona. La mappa con le palle è anche nei Preferiti. Ci sono, modalità Giocatore / Edge / Difesa, filtri Stagione, L5, L10, L20, H2H e periodo, con tentativi, segnati, % e confronto per zona con la media del campione caricato. Si scaricano circa 0,5 MB a partita: per i primi tre Preferiti parte da solo, altrove quando lo chiedi. Limiti: niente classifica 1–30 per zona (servirebbero i tiri di tutte le squadre); la difesa usa le ultime 10 partite dell'avversario; i tiri liberi e i tiri oltre metà campo non entrano nelle zone.</p></details>
+    <details class="info"><summary>Pagina Matchup e Squadra</summary><p>Dal giocatore tocca <b>Matchup</b>, dal matchup tocca il badge della squadra avversaria: classifica, ultime 5 partite, infortuni (ESPN, con data e stato), difesa per ruolo e risultati recenti dei giocatori monitorati nello stesso ruolo. La favorevolezza usa la posizione della difesa avversaria nel concedere la statistica a quel ruolo (1ª = concede di più). Da una squadra si naviga alle sue props e ai giocatori; il selettore copre tutte le 30 squadre.</p></details>
+    <details class="info"><summary>Classifiche (Props)</summary><p>Vista <b>Classifiche</b>: cinque liste con la metrica scritta sopra ciascuna (hit rate L10, crescita L5 contro stagione, media L10 meno linea, margine del modello, rank del matchup). Solo linee con quote reali. Nessuna popolarità o fantamedia.</p></details>
+    <details class="info"><summary>Preferiti e giocatori seguiti</summary><p>La stella salva una linea con giocatore, partita, mercato, linea, bookmaker e identificativi delle offerte; alla riapertura le quote sono quelle attuali e, se un'offerta è cambiata o non c'è più, lo segnala senza cancellare il preferito. L'occhio nella scheda segue un giocatore. I preferiti salvati prima dell'aggiornamento continuano a funzionare.</p></details>
     <details class="info"><summary>Limiti dei dati</summary><p>Le linee storiche dei bookmaker non vengono conservate, quindi lo storico delle quote non è disponibile. Il feed ESPN può omettere qualche evento: in quel caso la differenza è segnalata. Punteggi e stato partita compaiono solo quando ESPN li fornisce.</p></details>
     <details class="info"><summary>Cosa non c'è (dati non gratuiti)</summary><p>Passaggi effettuati, assist potenziali, occasioni di rimbalzo, tipi di gioco (pick-and-roll) e linee storiche dei bookmaker partita per partita: richiedono dati di tracking a pagamento.</p></details>
     </div>
@@ -665,60 +664,11 @@ function finishLogs(logs){ // ordinate dalla più recente: aggiunge giorni di ri
   return logs;
 }
 
-/* ---------------- Dati di esempio (se manca data.json) ---------------- */
-let TEAMS = {
-  OKC:{name:'Oklahoma City Thunder',c:'#007ac1'}, DEN:{name:'Denver Nuggets',c:'#fec524'},
-  LAL:{name:'Los Angeles Lakers',c:'#552583'}, GSW:{name:'Golden State Warriors',c:'#1d428a'},
-  MIN:{name:'Minnesota Timberwolves',c:'#236192'}, NYK:{name:'New York Knicks',c:'#f58426'}
-};
-const ALL_OPP = ['ATL','BOS','BKN','CHA','CHI','CLE','DAL','DEN','DET','GSW','HOU','IND','LAC','LAL','MEM','MIA','MIL','MIN','NOP','NYK','OKC','ORL','PHI','PHX','POR','SAC','SAS','TOR','UTA','WAS'];
-let GAMES = [['OKC','DEN','01:00'],['LAL','GSW','04:00'],['MIN','NYK','01:30']];
-const DEMO_PLAYERS = [
-  ['Shai Gilgeous-Alexander','OKC',[31.5,5.0,6.3,2.0]], ['Chet Holmgren','OKC',[16.5,8.0,2.0,1.6]],
-  ['Nikola Jokić','DEN',[28.0,12.5,10.0,1.9]], ['Jamal Murray','DEN',[21.5,4.3,6.0,2.6]],
-  ['Luka Dončić','LAL',[29.0,8.3,8.0,3.4]], ['Austin Reaves','LAL',[20.0,4.4,5.5,2.4]],
-  ['Stephen Curry','GSW',[25.0,4.5,6.0,4.3]], ['Jimmy Butler','GSW',[19.0,5.5,5.5,0.8]],
-  ['Anthony Edwards','MIN',[27.5,5.8,4.5,4.0]], ['Rudy Gobert','MIN',[11.5,11.0,1.5,0]],
-  ['Jalen Brunson','NYK',[26.5,3.0,7.0,2.6]], ['Karl-Anthony Towns','NYK',[24.0,12.5,3.0,2.2]]
-];
-function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
-function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+let TEAMS = {}, GAMES = [];
 const half = v => Math.max(0.5, Math.floor(v)+0.5);
-function buildDemo(){
-  const gameOf = {}, key = new Date().toISOString().slice(0,10);
-  GAMES.forEach(([a,h,t],i)=>{gameOf[a]={id:i,opp:h,home:false,time:t};gameOf[h]={id:i,opp:a,home:true,time:t}});
-  return DEMO_PLAYERS.map(([name,team,avg])=>{
-    const r = rng(hash(name+key));
-    const sd = [avg[0]*.24, Math.max(1.4,avg[1]*.28), Math.max(1.2,avg[2]*.32), Math.max(.6,avg[3]*.55)];
-    const logs = [];
-    for(let i=0;i<30;i++){
-      const d = new Date(); d.setDate(d.getDate()-2-i*2);
-      const v = avg.map((a,k)=>Math.max(0,Math.round(a + gauss(r)*sd[k])));
-      logs.push(derive({id:String(i), date:d, opp:ALL_OPP[Math.floor(r()*30)], home:r()>.5, min:Math.round(30+gauss(r)*4),
-        pts:v[0], reb:v[1], ast:v[2], fg3:avg[3]===0?0:v[3], stl:Math.round(r()*2), blk:Math.round(r()*1.5), tov:Math.round(1+r()*3),
-        ...(fa => ({fta:fa, ftm:Math.round(fa*(0.7+r()*0.2))}))(Math.max(0,Math.round(avg[0]*0.2 + gauss(r)*2))), fga:Math.max(0,Math.round(avg[0]*0.8 + gauss(r)*3)),
-        win:r()>.5, margin:Math.round(gauss(r)*12)}));
-    }
-    finishLogs(logs);
-    const g = gameOf[team], lines = {}, odds = {};
-    const mean = s => logs.reduce((t,x)=>t+x[s],0)/logs.length;
-    for(const s in STATS){
-      if(logs[0][s]===undefined) continue; // fgm/fg3a/pf: non nei dati demo
-      if(STATS[s].bin){ if(mean(s)>=.15){ lines[s]=0.5; } continue; }
-      if(s==='fg3' && avg[3]<0.5) continue;
-      if((s==='ftm'||s==='fta') && mean('fta')<2) continue;
-      lines[s] = half(mean(s));
-      const o = +(1.72 + r()*.33).toFixed(2);
-      odds[s] = {over:o, under:+(1/(1.06 - 1/o)).toFixed(2)};
-    }
-    return {name, team, pos:'G', opp:g.opp, home:g.home, gameId:g.id, time:g.time, day:key, logs, lines, odds, est:{}};
-  });
-}
-
 /* ---------------- Caricamento dati veri ---------------- */
 let DATA = [], META = null, DEF = null;
-let DL = {of:'della prossima giornata', on:'nella prossima giornata', On:'Nella prossima giornata'};   // etichetta del giorno: data effettiva dei dati, mai "oggi"
+let DL = {t:'Partite NBA', of:'della prossima giornata', on:'nella prossima giornata', On:'Nella prossima giornata'};   // etichetta del giorno: data effettiva dei dati, mai "oggi"
 const itTime = iso => new Date(iso).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
 async function loadData(){
   try{
@@ -743,16 +693,15 @@ async function loadData(){
     }
     return true;
   }catch(e){
-    DATA = buildDemo();
-    DATA.forEach(p=>p.logs.forEach(g=>g.win=!!g.win));
+    TEAMS = {}; GAMES = []; DATA = []; META = DEF = null;   // nessun numero di ripiego: si dice che mancano
     return false;
   }
 }
 
 /* ---------------- Stato ---------------- */
 const DEFAULT_F = {season:'all', n:10, minMin:0, maxMin:48, h2h:false, venue:'all', result:'all', rest:'all', opp:null, usgMin:0, usgMax:100};
-const state = {stat:'pts', side:'over', game:null, q:'', sort:'match', tab:'ai', overOnly:true, aiCheck:{}, onoff:{}, panel:false, fpanel:false,
-  realOnly:false, view:'players', tsort:'match', tdir:-1, f:{...DEFAULT_F}};
+const state = {side:'over', game:null, q:'', tab:'ai', overOnly:true, aiCheck:{}, onoff:{},
+  realOnly:false, view:'players', f:{...DEFAULT_F}};
 try{ const sv = JSON.parse(localStorage.getItem('mnp-filters')||'null'); if(sv) state.f = {...DEFAULT_F, ...sv}; }catch(e){}
 try{ const oo = localStorage.getItem('mnp-overonly'); if(oo!==null) state.overOnly = oo==='1'; }catch(e){}
 function applyOverOnly(){
@@ -774,14 +723,12 @@ const manKey = (p,s) => p.name+'|'+s+'|'+p.day;
 function applyManual(p){
   if(!p.orig) p.orig = {lines:{...p.lines}, odds:JSON.parse(JSON.stringify(p.odds||{})), est:{...(p.est||{})}};
   p.lines = {...p.orig.lines}; p.odds = JSON.parse(JSON.stringify(p.orig.odds)); p.est = {...p.orig.est}; p.man = {}; p.pl = {};
-  if(p.plPick && typeof PP !== 'undefined'){   // scheda aperta da una riga PropLine: stessa linea e stessa quota della riga cliccata
-    const en = PP.entOf(p.name);
-    if(en) for(const s in STATS){ const L = PP.refLine(en, s); if(L && L.nb){ p.lines[s] = L.line; p.odds[s] = {over:L.bestDec||null, under:L.bestUnder||null, mix:!Object.values(L.offers).flat().some(o=>o.dec===L.bestDec && o.under===L.bestUnder)}; p.est[s] = false; p.pl[s] = true; } }
-  }
   for(const s in STATS){
     const m = MAN[manKey(p,s)]; if(!m) continue;
     p.lines[s] = m.line; p.odds[s] = {over:m.over||null, under:m.under||null}; p.est[s] = false; p.man[s] = true;
   }
+  const en = window.PP && PP.entOf(p.name);   // dopo le tue linee: la raccolta PP si ricostruisce leggendole
+  if(en) for(const s in STATS){ const L = !p.man[s] && PP.refLine(en, s); if(L && L.nb){ p.lines[s] = L.line; p.odds[s] = {over:L.bestDec||null, under:L.bestUnder||null, mix:!Object.values(L.offers).flat().some(o=>o.dec===L.bestDec && o.under===L.bestUnder)}; p.est[s] = false; p.pl[s] = true; } }
 }
 function initManual(){
   const valid = new Set(); DATA.forEach(p=>Object.keys(STATS).forEach(s=>valid.add(manKey(p,s))));
@@ -877,23 +824,22 @@ const pSide = (pj, side) => pj ? (side==='over' ? pj.pOver : pj.pUnder) : null;
 function analyze(p, stat, side){
   const g0 = games(p), L = p.lines[stat], conds = g0.conds, active = g0.active;
   const logs = STATS[stat].q1 ? g0.logs.filter(g=>g[stat]!=null) : g0.logs; // 1° quarto: solo partite con dati
-  const pj = project(p, stat, logs);
+  const pj = project(p, stat, g0.logs);
   const N = state.f.n || 10;
   const l5=rate(logs.slice(0,5),stat,L,side), l10=rate(logs.slice(0,10),stat,L,side), l20=rate(logs.slice(0,20),stat,L,side);
   const hn=rate(logs.slice(0,N),stat,L,side), hits=logs.slice(0,N).filter(g=>passes(g[stat],L,side)).length;
   const a10 = avgOf(logs.slice(0,10),stat);
   const edge = side==='over' ? a10-L : L-a10;
-  const conf = l10===null ? 0 : Math.round(l10*.5+(l20??l10)*.3+(l5??l10)*.2);
   const m = matchup(p, stat, side);
-  return {l5,l10,l20,hn,hits,N:Math.min(N,logs.length),conf,edge,a10,n:logs.length,logs,conds,active,m,match:m?m.score:-1, pj, proj: pj ? pSide(pj,side) : -1};
+  return {l5,l10,l20,hn,hits,N:Math.min(N,logs.length),edge,a10,n:logs.length,logs,conds,active,m,match:m?m.score:-1, pj, proj: pj ? pSide(pj,side) : -1};
 }
 const col = v => v===null||v===undefined?'var(--muted)':v>=70?'var(--over)':v>=50?'var(--mid)':'var(--under)';
 const mCol = v => v>=77?'#22c55e':v>=55?'#a3e635':v>=33?'#facc15':v>=25?'#fb923c':'#ef4444';   // un colore per lettera: A, B, C, D, F
 const rCol = r => r<=10?'var(--over)':r>=21?'var(--under)':'var(--text)';
-const mLabel = v => v>=70?'Ottimo':v>=55?'Buono':v>=40?'Neutro':v>=25?'Difficile':'Pessimo';
 const grade = v => v>=93?'A+':v>=85?'A':v>=77?'A-':v>=70?'B+':v>=62?'B':v>=55?'B-':v>=47?'C+':v>=40?'C':v>=33?'C-':v>=25?'D':'F';
 const gradeHTML = v => v==null||v<0 ? '–' : `<span class="grade" style="background:${mCol(v)}22;color:${mCol(v)}">${grade(v)}</span>`;
 const votoHTML = v => v==null ? '–' : `<span title="Probabilità stimata ${v}%" style="color:${mCol(v)}">${grade(v)}</span>`;   // voto del modello: stessa scala del matchup
+const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const initials = n => n.split(' ').map(w=>w[0]).slice(0,2).join('');
 const fmt = (n,d=1) => Number(n).toFixed(d).replace('.',',');
 const fv = v => Number.isInteger(v) ? String(v) : fmt(v);
@@ -914,13 +860,9 @@ function renderGames(){
   $('games').innerHTML = `<button class="game ${state.game===null?'on':''}" data-g="all"><div class="teams">Tutte</div><div class="time">${GAMES.length} partite</div></button>` +
     GAMES.map(([a,h,t],i)=>`<button class="game ${state.game===i?'on':''}" data-g="${i}"><div class="teams">${a} <span>@</span> ${h}</div><div class="time">${window.GX && GX.chip ? GX.chip(a,h,t) : 'ore '+t}</div></button>`).join('');
 }
-function renderChips(){
-  $('statChips').innerHTML = Object.entries(STATS).map(([k,v])=>`<button class="chip ${state.stat===k?'on':''}" data-s="${k}">${v.label}</button>`).join('');
-}
-
 function filtersHTML(p){
   const f = state.f, seasons = ['all', ...new Set(DATA.flatMap(x=>x.logs.map(g=>g.season)))].sort().reverse();
-  const ch = (k,v,label) => `<button class="chip sm ${String(f[k])===String(v)?'on':''}" data-fset="${k}:${v}">${label}</button>`;
+  const ch = (k,v,label) => `<button class="chip sm ${String(f[k])===String(v)?(String(DEFAULT_F[k])===String(v)?'on def':'on'):''}" data-fset="${k}:${v}">${label}</button>`;
   const oppM = f.opp ? f.opp.m : '', oppMode = f.opp ? f.opp.mode : 'sim';
   return `
   <div class="fsec"><h4>Stagione</h4><div class="chips">${seasons.map(s=>ch('season', s, s==='all'?'Tutte':s)).join('')}</div></div>
@@ -935,7 +877,7 @@ function filtersHTML(p){
     <div class="range2" style="margin-top:6px"><span>Max</span><input type="range" min="0" max="100" value="${f.usgMax}" data-fk="usgMax"><b>${f.usgMax}</b></div>
     <p class="hint">${usgNote(p)}</p></div>
   <div class="fsec"><h4>Situazione</h4>
-    <div class="chips">${ch('h2h',!f.h2h,f.h2h?'✓ Solo H2H':'Solo H2H')}${ch('venue','all','Casa e fuori')}${ch('venue','home','In casa')}${ch('venue','away','In trasferta')}</div>
+    <div class="chips"><button class="chip sm ${f.h2h?'on':''}" data-fset="h2h:${!f.h2h}" aria-pressed="${f.h2h}">Solo H2H</button>${ch('venue','all','Casa e fuori')}${ch('venue','home','In casa')}${ch('venue','away','In trasferta')}</div>
     <div class="chips" style="margin-top:6px">${ch('result','all','Tutti i risultati')}${ch('result','W','Vittorie')}${ch('result','L','Sconfitte')}</div>
     <div class="chips" style="margin-top:6px">${ch('rest','all','Ogni riposo')}${ch('rest','b2b','Back-to-back')}${ch('rest','rest','1+ giorni di riposo')}</div></div>
   <div class="fsec"><h4>Avversari per classifica</h4>
@@ -960,113 +902,32 @@ function mateChips(teamAbbr, exclude){
     return `<button class="mate ${m||''}" data-mate="${esc(n)}">${m==='with'?'✓ ':m==='without'?'✕ ':''}${esc(n)}${out.has(n)?'<small>OUT</small>':''}</button>`;
   }).join('');
 }
-function activePillsHTML(){
+function activePillsHTML(pp = []){
   const fa = activeFilters(), oo = Object.entries(state.onoff);
-  if(!fa.length && !oo.length) return '';
-  return 'Filtri:' + fa.map(([k,l])=>`<button class="fpill" data-fclear="${k}">${esc(l)} ✕</button>`).join('') +
+  if(!fa.length && !oo.length && !pp.length) return '';
+  return 'Filtri:' + pp.map(([k,l])=>`<button class="fpill" data-bx="fx" data-k="${k}">${esc(l)} ✕</button>`).join('') + fa.map(([k,l])=>`<button class="fpill" data-fclear="${k}">${esc(l)} ✕</button>`).join('') +
     oo.map(([k,m])=>`<button class="fpill ${m}" data-mate="${esc(k)}">${m==='with'?'Con':'Senza'} ${esc(k)}</button>`).join('') +
     `<button class="fpill" data-freset style="background:var(--card2);color:var(--muted)">Azzera tutto</button>`;
 }
 function renderPanels(){
-  const nf = activeFilters().length, no = Object.keys(state.onoff).length;
-  $('filtCount').classList.toggle('hidden', !nf); $('filtCount').textContent = nf;
-  $('filtBtn').classList.toggle('on', state.fpanel || nf>0);
-  $('onoffBtn').classList.toggle('hidden', !hasOnOff());
-  $('onoffBtn').classList.toggle('on', state.panel || no>0);
-  $('activeF').classList.toggle('hidden', !(nf||no)); $('activeF').innerHTML = activePillsHTML();
-  $('filterPanel').classList.toggle('hidden', !state.fpanel);
-  if(state.fpanel) $('filterPanel').innerHTML = filtersHTML(null);
-  $('onoffPanel').classList.toggle('hidden', !state.panel);
-  if(state.panel){
+  const pp = state.view==='markets' ? [] : PP.pills(), nf = pp.length + activeFilters().length + Object.keys(state.onoff).length, open = !$('ppFilt').classList.contains('hidden');
+  $('ppFiltN').textContent = nf; $('ppFiltN').classList.toggle('hidden', !nf); $('ppFiltBtn').classList.toggle('on', open);
+  $('activeF').classList.toggle('hidden', !nf); $('activeF').innerHTML = activePillsHTML(pp);
+  $('realOnly').checked = state.realOnly;
+  $('onoffPanel').parentElement.classList.toggle('hidden', !hasOnOff());
+  if(open){
+    $('filterPanel').innerHTML = filtersHTML(null);
     const teams = state.game===null ? Object.keys(TEAMS).filter(t=>TEAMS[t].played) : [GAMES[state.game][0], GAMES[state.game][1]];
     $('onoffPanel').innerHTML = `<p class="hint">Tocca un giocatore: 1 volta = <b style="color:#86efac">CON</b>, 2 volte = <b style="color:#fca5a5">SENZA</b>, 3 volte = nessun filtro. ${state.game===null?'Seleziona una partita in alto per vedere solo le sue due squadre.':''}</p>
-      <div class="row" style="margin-bottom:12px"><button class="btn" data-outs>🚑 Senza gli assenti della partita</button><button class="btn" data-clearoo>Azzera</button></div>
+      <div class="row" style="margin-bottom:12px"><button class="btn" data-outs>Senza gli assenti della partita</button><button class="btn" data-clearoo>Azzera</button></div>
       ${teams.map(t=>`<div class="teamBlock"><h4>${esc(teamName(t))}</h4><div class="mates">${mateChips(t)}</div></div>`).join('')}`;
   }
 }
 
-function propCard(p, stat, side){
-  const a = analyze(p, stat, side), L = p.lines[stat], tc = teamColor(p.team);
-  const last = a.logs.slice(0,10).reverse();
-  const mx = Math.max(L*1.6, ...last.map(g=>g[stat]), 1);
-  const isFav = favs.includes(favKey(p,stat));
-  const o = p.odds && p.odds[stat] && p.odds[stat][side];
-  const bin = STATS[stat].bin;
-  return `<button class="prop" data-p="${esc(p.name)}" data-st="${stat}">
-    <div class="ph">
-      <div class="av" style="background:${tc}33;border:2px solid ${tc}">${initials(p.name)}</div>
-      <div class="pn"><div class="n">${isFav?'<span class="star">★</span> ':''}${esc(p.name)}${p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}</div>
-        <div class="m">${p.team} ${p.home?'vs':'@'} ${p.opp} · ${POS1[p.pos]||''} · ${STATS[stat].label}${a.active?` · 🔎 ${a.n} partite`:''}</div></div>
-      <div class="lineBox"><div class="s">${bin?(side==='over'?'SÌ':'NO'):(side==='over'?'OVER':'UNDER')}</div><div class="l">${lineTxt(p,stat)}</div></div>
-    </div>
-    <div class="pb">
-      <div class="hits">${[['L5',a.l5],['L10',a.l10],['L20',a.l20]].map(([k,v])=>`<div class="hit" style="color:${col(v)}"><small>${k}</small>${pct(v)}</div>`).join('')}</div>
-      <div class="spark" title="Ultime 10 partite">${last.map(g=>`<i style="height:${Math.max(8,g[stat]/mx*100)}%;background:${passes(g[stat],L,side)?'var(--over)':'var(--under)'}"></i>`).join('')}</div>
-    </div>
-    <div class="meters">
-      <div class="meter">Fiducia <div class="bar"><i style="width:${a.conf}%;background:${col(a.conf)}"></i></div><b style="color:${col(a.conf)}">${a.conf}</b></div>
-      ${a.m ? `<div class="meter">Matchup <div class="bar"><i style="width:${a.m.score}%;background:${mCol(a.m.score)}"></i></div>${gradeHTML(a.m.score)}</div>` : '<div></div>'}
-    </div>
-    ${a.pj ? `<div class="projRow">📈 ${a.pj.bin?`Probabilità <b>${a.pj.pOver}%</b>`:`Proiezione <b>${fmt(a.pj.proj)}</b>
-      <span style="color:${a.pj.diff>=0?'var(--over)':'var(--under)'}">(${a.pj.diff>=0?'+':''}${fmt(a.pj.diff)})</span>`}
-      <span class="pp">Prob. ${side==='over'?(bin?'SÌ':'OVER'):(bin?'NO':'UNDER')} <b style="color:${col(pSide(a.pj,side))}">${pSide(a.pj,side)}%</b></span></div>` : ''}
-    <div class="foot">${isMan(p,stat) ? `<span><span class="tag man">MIA LINEA</span>${o?` quota <b>${fmt(o,2)}</b>`:''}</span>`
-      : o ? `<span><span class="tag book">BOOKMAKER</span> quota <b>${fmt(o,2)}</b></span>` : `<span class="tag est">LINEA STIMATA</span>`}
-      ${a.m ? `<span>vs ${p.opp}: <b style="color:${mCol(a.m.score)}">${mLabel(a.m.score)}</b></span>` : ''}</div>
-  </button>`;
-}
-
-function visibleRows(){
-  const q = state.q.trim().toLowerCase();
-  return DATA.filter(p => p.lines[state.stat]!==undefined)
-    .filter(p => !state.realOnly || !isEst(p,state.stat))
-    .filter(p => state.game===null || p.gameId===state.game)
-    .filter(p => !q || p.name.toLowerCase().includes(q) || p.team.toLowerCase().includes(q) || teamName(p.team).toLowerCase().includes(q))
-    .map(p => ({p, a:analyze(p,state.stat,state.side)}))
-    .filter(r => r.a.n > 0);
-}
-function tableSortVal(r, k){
-  const p = r.p, a = r.a, s = state.stat;
-  const rk = m => { const x = oppRank(p.opp, m); return x ? 31-x[1] : -1; };
-  const dp = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][dstat(s)];
-  return {name:p.name, line:p.lines[s], hn:a.hn??-1, l10:a.l10??-1, a10:a.a10, proj:a.proj, pj:a.pj?a.pj.diff:-99, match:a.match, defpos:dp?31-dp[1]:-1, drtg:rk('drtg'), pace:rk('pace'), conf:a.conf}[k];
-}
-function tableHTML(rows){
-  const s = state.stat, side = state.side, N = state.f.n>=82 ? 'Max' : state.f.n;
-  const cols = [['#',''],['Giocatore','name'],['Linea','line'],['Quote O/U',''],[`Grafico L10`,''],[`Hit ${N==='Max'?'Max':'L'+N}`,'hn'],['Media L10','a10'],['Proiez.','pj'],['Prob.','proj'],['Matchup','match'],[`Def vs ruolo (${STATS[s].short})`,'defpos'],['Eff. dif.','drtg'],['Ritmo','pace']];
-  const sorted = [...rows].sort((x,y)=>{ const a=tableSortVal(x,state.tsort), b=tableSortVal(y,state.tsort); return (typeof a==='string' ? a.localeCompare(b) : a-b) * state.tdir; });
-  const rnk = (p,m) => { const x = oppRank(p.opp,m); return x ? `<b style="color:${rCol(x[1])}">#${x[1]}</b>` : '–'; };
-  return `<div class="tblWrap"><table class="ptable"><thead><tr>${cols.map(([l,k])=>`<th ${k?`data-th="${k}"`:''} class="${k===state.tsort?'sorted':''}">${l}${k===state.tsort?(state.tdir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>
-  ${sorted.map((r,i)=>{ const p=r.p, a=r.a, L=p.lines[s], o=p.odds&&p.odds[s]||{};
-    const last = a.logs.slice(0,10).reverse(), mx = Math.max(L*1.6, ...last.map(g=>g[s]), 1);
-    const dp = DEF && DEF.teams[p.opp] && DEF.teams[p.opp][p.pos] && DEF.teams[p.opp][p.pos][dstat(s)];
-    return `<tr data-p="${esc(p.name)}" data-st="${s}"><td>${i+1}</td>
-      <td class="pl"><b>${esc(p.name)}</b>${p.doubt?' <span class="tag dub">?</span>':''}<small>${p.team} ${p.home?'vs':'@'} ${p.opp} · ${p.pos}</small></td>
-      <td><b>${lineTxt(p,s)}</b><br>${lineTag(p,s)}</td>
-      <td><span class="odds2"><span>O ${o.over?fmt(o.over,2):'–'}</span><span>U ${o.under?fmt(o.under,2):'–'}</span></span></td>
-      <td><span class="mini">${last.map(g=>`<i style="height:${Math.max(10,g[s]/mx*100)}%;background:${passes(g[s],L,side)?'var(--over)':'var(--under)'}"></i>`).join('')}</span></td>
-      <td style="color:${col(a.hn)};font-weight:800">${pct(a.hn)}</td>
-      <td style="color:${a.a10>L?'var(--over)':'var(--under)'}">${fmt(a.a10)}</td>
-      <td>${a.pj&&!a.pj.bin?`<b>${fmt(a.pj.proj)}</b> <small style="color:${a.pj.diff>=0?'var(--over)':'var(--under)'}">${a.pj.diff>=0?'+':''}${fmt(a.pj.diff)}</small>`:'–'}</td>
-      <td style="color:${col(a.proj)}">${a.proj>=0?a.proj+'%':'–'}</td>
-      <td>${gradeHTML(a.m?a.m.score:null)}</td>
-      <td>${dp?`<b style="color:${rCol(side==='over'?dp[1]:31-dp[1])}">#${dp[1]}</b>`:'–'}</td>
-      <td>${rnk(p,'drtg')}</td><td>${rnk(p,'pace')}</td></tr>`; }).join('')}
-  </tbody></table></div>`;
-}
 function renderList(){
-  $('tab-props').dataset.v = state.view==='players' ? 'players' : state.view==='markets' ? 'markets' : '';
-  if(state.view==='markets') return PP.renderMarkets();
-  if(state.view==='players') return PP.renderCards();   // vista unificata: giocatori + quote dalla raccolta PP
-  const rows = visibleRows();
-  rows.sort((x,y)=> ((y.a[state.sort]??-1)-(x.a[state.sort]??-1)) || (y.a.conf-x.a.conf));
-  $('count').textContent = rows.length + ' props';
-  let msg = 'Nessun risultato corrispondente ai filtri selezionati.';
-  if(state.realOnly && !DATA.some(p=>!isEst(p,state.stat))) msg = `Non hai ancora inserito linee per "${STATS[state.stat].label}".`;
-  else if(activeFilters().length || Object.keys(state.onoff).length) msg = 'Nessuna partita rispetta tutti i filtri.<br>Prova a toglierne qualcuno.';
-  if(!rows.length) $('list').innerHTML = `<div class="empty" style="margin-top:12px">${msg}</div>`;
-  else if(state.view==='table') $('list').innerHTML = tableHTML(rows);
-  else $('list').innerHTML = `<div class="list">${rows.map(r=>propCard(r.p,state.stat,state.side)).join('')}</div>`;
+  $('tab-props').dataset.v = state.view; PP.ensure();
+  $('side').classList.toggle('hidden', state.overOnly || state.view!=='table');
+  if(state.view==='markets') PP.renderMarkets(); else PP.renderCards();
   renderPanels();
 }
 
@@ -1077,15 +938,11 @@ function boardHit(logs, s, L, side){ // {pct, txt} sulle partite date
   return {pct:Math.round(k/logs.length*100), txt:k+'/'+logs.length};
 }
 function renderFavs(){
-  // la prop si salva da una riga PropLine: la card deve mostrare quella linea, non la stima legacy
-  const pls = [...new Set(favs.map(k=>DATA.find(x=>x.name===k.split('|')[0])).filter(p=>p && !p.plPick && window.PP))];
-  pls.forEach(p=>{ p.plPick = true; applyManual(p); });
   const items = favs.map(k=>{const [n,s]=k.split('|');const p=DATA.find(x=>x.name===n);return p&&p.lines[s]!==undefined?{p,s}:null}).filter(Boolean);
   const seg = DATA.filter(p=>PP.isWL(p.name));
   $('favList').innerHTML = items.length || seg.length ? TIRO.carte(items, seg)
-    : `<div class="empty">Non hai preferiti per le partite ${DL.of}.<br>Apri un giocatore e tocca ☆ per salvare una prop, o 👁 per seguirlo: qui vedrai la sua mappa di tiro.<br><button class="btn primary" style="margin-top:14px" data-tab="props">Vai a Props</button></div>`;
+    : `<div class="empty">Non hai preferiti per le partite ${DL.of}.<br>Apri un giocatore e tocca ☆ per salvare una prop, o l'occhio per seguirlo: qui vedrai la sua mappa di tiro.<br><button class="btn primary" style="margin-top:14px" data-tab="props">Vai a Props</button></div>`;
   if(window.TR) $('trackBox').innerHTML = TR.favHTML();
-  pls.forEach(p=>{ delete p.plPick; applyManual(p); });
   if(window.PP) PP.drawFavs();
 }
 
@@ -1125,7 +982,7 @@ function goodMatchups(){
     for(const side of (state.overOnly ? ['over'] : ['over','under'])){
       const a = analyze(p,s,side);
       if(!a.m || a.m.score<70 || a.l10===null || a.l10<50) continue;
-      res.push({p, s, side, a, rank: a.m.score*.6 + a.conf*.4});
+      res.push({p, s, side, a, rank: a.m.score*.6 + (a.l10||0)*.4});
     }
   }
   res.sort((x,y)=>y.rank-x.rank);
@@ -1154,7 +1011,7 @@ function renderHome(){
   }).join('') || '<div class="empty">Nessun matchup molto favorevole '+DL.on+'.</div>';
 }
 
-/* ---------------- 🤖 Consigli AI: 10 giocate OVER del giorno ----------------
+/* ---------------- Linee Over scelte dal modello ----------------
    Per ogni giocatore e statistica cerca la soglia di Over più alta che resta molto probabile
    (i bookmaker italiani propongono più soglie di Over), poi sceglie le migliori. */
 const AI_N = 5;
@@ -1200,7 +1057,7 @@ function aiCandidate(p, s, quote){
       if(pr < 0.5 || h10 < 5 || ev < 1) continue;
       const m = matchup(p, s, 'over');
       let streak = 0; for(const g of logs){ if(g[s]>X) streak++; else break; }
-      out.push({p, s, X, pr, h10, h20, pj, m, streak, mAvg, mSd, rest:tonightRest(p), real:true, odd, ev, books, push, ts,
+      out.push({p, s, X, pr, prM, h10, h20, pj, m, streak, mAvg, mSd, rest:tonightRest(p), real:true, odd, ev, books, push, ts,
         score:100*(0.45*pr + 0.25*h10/10 + 0.15*h20) + (m ? 0.15*(m.score-50) : 0) + (ev-1)*120 + 8 - (mSd>6 ? 5 : 0) + Math.min(streak,10)*0.5});
     }
     return out.sort((a,b)=>b.score-a.score)[0] || null;
@@ -1218,9 +1075,6 @@ function aiCandidate(p, s, quote){
   }
   return null;
 }
-// stake consigliato: dal valore stimato (probabilità × quota − 1). Più margine = puntata più alta.
-const AI_STAKE = [[0.12,10,'alto'],[0.09,8,'medio/alto'],[0.06,6,'medio'],[0.03,4,'medio/basso'],[-1,2,'basso']];
-function aiStake(pr, odd, push = 0){ const e = pr*odd + push - 1, [, pct, label] = AI_STAKE.find(([min])=>e >= min); return {pct, label, e}; }
 function aiPicks(){
   const all = quote => DATA.flatMap(p=>AI_STATS.filter(s=>p.lines[s]!==undefined).map(s=>aiCandidate(p, s, quote)).filter(Boolean));
   let c = all(true); if(!c.length) c = all(false);   // nessuna quota ADM utile: soglie del modello, dichiarate come tali nella scheda
@@ -1235,7 +1089,7 @@ function aiPicks(){
 }
 function aiReasons(x){
   const {p, s, X, pj, m} = x, st = STATS[s].low, r = [], risks = [];
-  r.push(`Proiezione <b>${fmt(pj.proj)}</b> ${st}: stima del ${Math.round(x.pr*100)}% di superare ${fmt(X)}${x.real?' (modello, corretto con la quota)':' (modello calibrato)'}.`);
+  r.push(`Proiezione <b>${fmt(pj.proj)}</b> ${st}: il modello stima il ${Math.round((x.prM ?? x.pr)*100)}% di superare ${fmt(X)}${x.real?`. Per sceglierla uso una stima più prudente, corretta con la quota: ${Math.round(x.pr*100)}%`:''}.`);
   r.push(`Ha superato ${fmt(X)} in <b>${x.h10} delle ultime 10</b> (${Math.round(x.h20*100)}% nelle ultime 20)${x.streak>=4?`, con <b>${x.streak} partite di fila</b>`:''}.`);
   if(m && m.score >= 60) r.push(`${p.opp} concede molto ${POS_TO[p.pos]} in questa statistica: matchup <b>${grade(m.score)}</b> (${m.rankMost}ª su ${m.n}).`);
   if(x.mSd <= 4) r.push(`Minuti stabili: circa <b>${Math.round(x.mAvg)}</b> a partita.`);
@@ -1248,7 +1102,7 @@ function aiReasons(x){
   return {r, risks};
 }
 function aiCard(x, i){
-  const {p, s, X} = x, k = p.name+'|'+s, prob = Math.round(x.pr*100), fair = (1-(x.push||0))/x.pr;
+  const {p, s, X} = x, k = p.name+'|'+s, pm = x.prM ?? x.pr, prob = Math.round(pm*100), fair = (1-(x.push||0))/pm, ev = x.odd ? x.odd*pm + (x.push||0) - 1 : 0;
   const {r, risks} = aiReasons(x), chk = (state.aiCheck||{})[k];
   let check = '';
   if(chk){ const pc = probAt(x.pj, chk.line, p.logs, s), pp = pushAt(x.pj, chk.line), pv = Math.round(pc*100);
@@ -1260,21 +1114,21 @@ function aiCard(x, i){
     <div class="aiTop">${AV(p.name, p.team, i?46:64)}
       <div style="min-width:0;flex:1"><div class="aiName">${esc(p.name)}</div><div class="aiMeta">${p.team} ${p.home?'vs':'@'} ${p.opp} · ore ${p.time}</div></div>
       ${ringHTML(prob)}</div>
-    <div class="aiMid"><div class="aiPick">Over <b>${fmt(X)}</b> <span>${STATS[s].label.toLowerCase()}</span>${x.real?` <span class="tag ${isMan(p,s)?'man':'book'}">${isMan(p,s)?'La mia linea':'Linea di '+x.books+' bookmaker ADM'}</span>`:''}</div>${barsHTML(p.logs, s, X)}</div>
-    <div class="aiOdds">${x.real && x.odd ? `Quota <b>${fmt(x.odd,2)}</b>${VN.old(x.ts)||''} · minima ${fmt(fair,2)} → <b style="color:${x.ev>=1.03?'var(--over)':'var(--mid)'}">${x.ev>=1.03?`valore +${Math.round((x.ev-1)*100)}%`:'quota giusta, poco margine'}</b>` : `Soglia scelta dal modello · conviene se la quota è almeno <b>${fmt(fair,2)}</b>`}</div>
-    ${risks.length?`<div class="aiRisk">⚠️ ${risks.join('; ')}.</div>`:''}
+    <div class="aiMid"><div class="aiPick">Over <b>${fmt(X)}</b> <span>${STATS[s].label.toLowerCase()}</span>${x.real?` <span class="tag ${isMan(p,s)?'man':'book'}">${isMan(p,s)?'La mia linea':'Linea di '+x.books+' bookmaker ADM'}</span>`:''}${X!==p.lines[s]?` <small class="altra">In Props la linea principale è ${lineTxt(p,s)}</small>`:''}</div>${barsHTML(p.logs, s, X)}</div>
+    <div class="aiOdds">${x.real && x.odd ? `Quota <b>${fmt(x.odd,2)}</b>${VN.old(x.ts)||''} · equa ${fmt(fair,2)} · valore atteso <b style="color:var(--${ev>0?'over':'under'})">${ev>=0?'+':''}${fmt(ev*100)}%</b>` : `Soglia scelta dal modello · conviene se la quota è almeno <b>${fmt(fair,2)}</b>`}</div>
+    ${risks.length?`<div class="aiRisk">${risks.join('; ')}.</div>`:''}
     ${check}
     <details class="aiMore" data-aik="${esc(k)}" ${(state.aiOpen||{})[k]?'open':''}><summary>Perché, e verifica la tua quota</summary>
       <ul class="aiWhy">${r.map(t=>`<li>${t}</li>`).join('')}</ul>
       <div class="aiIn"><input inputmode="decimal" aria-label="Linea del tuo bookmaker" placeholder="Linea (es. ${fmt(X+1)})" data-ailine="${esc(k)}" value="${chk?fmt(chk.line):''}">
         <input inputmode="decimal" aria-label="Quota del tuo bookmaker" placeholder="Quota" data-aiodd="${esc(k)}" value="${chk&&chk.odd?fmt(chk.odd,2):''}">
         <button class="btn" data-aicheck="${esc(k)}">Verifica</button></div>
-      ${!x.odd ? '' : (()=>{ const q = aiStake(x.pr, x.odd, x.push); return `<div class="pval">Stake <b>${q.label}</b> · ${q.pct}% del bankroll (valore stimato ${q.e>=0?'+':''}${Math.round(q.e*100)}%)</div>`; })()}
     </details>
-    <button class="btn wide" data-p="${esc(p.name)}" data-st="${s}" data-sd="over">Analisi completa</button>
+    <button class="btn wide" data-p="${esc(p.name)}" data-st="${s}" data-sd="over" data-ln="${X}">Analisi completa</button>
   </div>`;
 }
 function renderAI(){
+  if(!DATA.length){ $('aiList').innerHTML = '<div class="empty">Servono le statistiche per mostrare partite e selezioni.</div>'; return; }
   renderHome();
   const {picks, pool} = aiPicks();
   if(!picks.length){ $('aiList').innerHTML = '<div class="empty">'+DL.On+' non ci sono giocate OVER che superano i controlli (minuti stabili, probabilità e frequenza recente). Meglio non forzare.</div>'; $('aiMulti').innerHTML=''; return; }
@@ -1282,24 +1136,22 @@ function renderAI(){
   const sizes = [...new Set([3, 5, picks.length].filter(n=>n>=2 && n<=picks.length))];
   const rows = sizes.map(n=>{ const pr = picks.slice(0,n).reduce((t,x)=>t*x.pr, 1), v = Math.round(pr*100);
     return `<tr><td class="l">Le prime ${n}</td><td style="color:${col(v)};font-weight:800">${v}%</td><td><b>${fmt(1/pr,2)}</b></td></tr>`; }).join('');
-  $('aiMulti').innerHTML = `<div class="aiCard" style="border-style:dashed"><b>Se le metti in multipla</b>
+  $('aiMulti').innerHTML = `<details class="how"><summary>Se le metti in multipla</summary><div class="aiCard">
     <table style="margin-top:6px"><thead><tr><th style="text-align:left">Multipla</th><th>Prob. che vincano tutte</th><th>Quota minima</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="sub" style="margin-top:8px;color:var(--muted);font-size:13px;line-height:1.5">Più eventi metti insieme, più cala la probabilità che vincano tutti: anche giocate all'80% messe insieme in 10 vincono tutte circa 1 volta su 10. Le singole o le multiple corte sono più prudenti.</p></div>`;
+    <p class="sub" style="margin-top:8px;color:var(--muted);font-size:13px;line-height:1.5">Più eventi metti insieme, più cala la probabilità che vincano tutti: anche giocate all'80% messe insieme in 10 vincono tutte circa 1 volta su 10. Le singole o le multiple corte sono più prudenti.</p></div></details>`;
   $('aiInfo').textContent = `Analizzati ${DATA.length} giocatori e ${pool} soglie Over valide per le ${GAMES.length} partite ${DL.of}.`;
 }
 
 /* ---------------- Scheda giocatore ---------------- */
 let sheetCtx = null;
-let plP = null;   // giocatore la cui scheda usa le linee PropLine
-function plSet(p){ if(plP && plP!==p){ delete plP.plPick; applyManual(plP); } plP = p || null; if(p){ p.plPick = true; applyManual(p); } }
-function openSheet(name, stat, side){
-  const np = DATA.find(x=>x.name===name); if(plP && plP!==np){ plSet(null); rerenderAll(); }
-  sheetCtx = {p:np, stat, side:state.overOnly ? 'over' : (side||state.side), sel:null, fopen:false};
+function openSheet(name, stat, side, X){   // X = linea della riga toccata, se diversa da quella principale
+  const np = DATA.find(x=>x.name===name);
+  sheetCtx = {p:np, stat, side:state.overOnly ? 'over' : (side||state.side), sel:null, fopen:false, adj:X && X!==np.lines[stat] ? X : null};
   renderSheet();
   $('sheetBg').classList.add('open');
   setDock();
 }
-function closeSheet(){ $('sheetBg').classList.remove('open'); sheetCtx=null; setDock(); if(plP){ plSet(null); rerenderAll(); } }
+function closeSheet(){ $('sheetBg').classList.remove('open'); sheetCtx=null; setDock(); }
 
 function ovVals(p, arr, stat, ov){
   if(ov==='min') return arr.map(g=>g.min);
@@ -1379,10 +1231,10 @@ function matchupBox(p, stat, side){
   const m = matchup(p, stat, side); if(!m) return '';
   const all = DEF.teams[p.opp][p.pos];
   const R = DEF.ranks && DEF.ranks[p.opp];
-  return `<h2>🎯 Matchup contro ${p.opp}</h2>
+  return `<h2>Matchup contro ${p.opp}</h2>
   <div class="box">${perOf(stat)==='q1'?'<p class="sub">Dato difensivo di <b>partita intera</b>: una classifica del solo 1° quarto per ruolo non è disponibile.</p>':''}<div class="mBig">${ring(m.score)}
-    <div><b style="color:${mCol(m.score)};font-size:16px">${mLabel(m.score)} · ${m.score}/100</b> per l'${side==='over'?'OVER':'UNDER'}<br>
-    <span class="sub">${esc(teamName(p.opp))} concede <b style="color:var(--text)">${fmt(m.avg)}</b> ${STATS[stat].low} a partita ${POS_TO[p.pos]}: è la <b style="color:var(--text)">${m.rankMost}ª</b> difesa che ne concede di più su ${m.n}.</span></div></div>
+    <div><b style="font-size:16px">${m.rankMost}ª su ${m.n} per ${STATS[stat].low} concessi ${POS_TO[p.pos]}</b><br>
+    <span class="sub">${esc(teamName(p.opp))} ne concede <b style="color:var(--text)">${fmt(m.avg)}</b> a partita. 1ª = concede di più. La lettera traduce questa posizione per l'${side==='over'?'Over':'Under'}: descrive le partite giocate, non è una previsione.</span></div></div>
     <div class="defRow">${Object.keys(STATS).map(s=>{const d=all[s]; if(!d) return ''; const sc = side==='over'?d[2]:100-d[2];
       return `<div>${STATS[s].short}<b style="color:${mCol(sc)}">${grade(sc)}</b></div>`}).join('')}</div>
     ${R ? `<p class="sub" style="margin-top:10px">Classifiche di ${p.opp} (#1 = più favorevole all'OVER):</p>
@@ -1391,17 +1243,17 @@ function matchupBox(p, stat, side){
 }
 function projBox(p, stat, side, a){
   const pj = a.pj; if(!pj) return '';
-  const all = Object.keys(STATS).filter(s=>p.lines[s]!==undefined).map(s=>({s, pj:project(p,s,has(games(p).logs, s))})).filter(x=>x.pj);
+  const all = Object.keys(STATS).filter(s=>p.lines[s]!==undefined).map(s=>({s, pj:project(p,s,games(p).logs)})).filter(x=>x.pj);
   const table = `<table class="projTable"><thead><tr><th style="text-align:left">Stat</th><th>Linea</th><th>Proiez.</th><th>Diff.</th><th>Over</th><th>Under</th></tr></thead><tbody>
     ${all.map(x=>`<tr class="${x.s===stat?'cur':''}" data-ssr="${x.s}"><td class="l"><b>${STATS[x.s].short}</b></td><td>${lineTxt(p,x.s)}</td>
       <td><b>${x.pj.bin?x.pj.pOver+'%':fmt(x.pj.proj)}</b></td>
       <td style="color:${x.pj.diff>=0?'var(--over)':'var(--under)'}">${x.pj.bin?'–':(x.pj.diff>=0?'+':'')+fmt(x.pj.diff)}</td>
       <td style="color:${col(x.pj.pOver)}">${x.pj.pOver}%</td><td style="color:${col(x.pj.pUnder)}">${x.pj.pUnder}%</td></tr>`).join('')}
     </tbody></table><p class="sub" style="margin-top:6px">Tocca una riga per aprire quella statistica.</p>`;
-  if(pj.bin) return `<h2>📈 Proiezione</h2><div class="box"><div class="projBig"><div><div class="num" style="color:var(--accent)">${pj.pOver}%</div><span class="sub">probabilità di ${STATS[stat].low} (ultime ${pj.n} partite)</span></div></div>${table}</div>`;
+  if(pj.bin) return `<h2>Proiezione</h2><div class="box"><div class="projBig"><div><div class="num" style="color:var(--accent)">${pj.pOver}%</div><span class="sub">probabilità di ${STATS[stat].low} (ultime ${pj.n} partite)</span></div></div>${table}</div>`;
   const dc = pj.diff>=0 ? 'var(--over)' : 'var(--under)', defPct = Math.round((pj.defAdj-1)*100);
   const lean = pj.pOver>=pj.pUnder ? 'over' : 'under', lp = Math.max(pj.pOver, pj.pUnder);
-  return `<h2>📈 Proiezione${a.active?' <span style="text-transform:none;color:var(--blue)">(con i filtri)</span>':''}</h2>
+  return `<h2>Proiezione${a.active?' <span style="text-transform:none;color:var(--blue)">(con i filtri)</span>':''}</h2>
   <div class="box">
     <div class="projBig">
       <div><div class="num" style="color:var(--accent)">${fmt(pj.proj)}</div><span class="sub">${STATS[stat].low} previsti</span></div>
@@ -1433,7 +1285,7 @@ function similarBox(p, stat, side){
   const c = v => v>=0?'var(--over)':'var(--under)';
   const dd = s => `${+s.slice(6,8)}/${+s.slice(4,6)}`;
   const sameLine = rows.filter(r=>passes(r.v,p.lines[stat],side)).length;
-  return `<h2>🆚 ${POS[p.pos][0].toUpperCase()+POS[p.pos].slice(1)} simili contro ${p.opp} · ${STATS[stat].short}</h2>
+  return `<h2>${POS[p.pos][0].toUpperCase()+POS[p.pos].slice(1)} simili contro ${p.opp} · ${STATS[stat].short}</h2>
   <div class="box">
     <div class="cmp">
       <div class="kpi"><b style="color:${c(ad)}">${ad>=0?'+':''}${fmt(ad,2)}</b><small>Scarto medio</small></div>
@@ -1448,7 +1300,7 @@ function similarBox(p, stat, side){
     </tbody></table>${GX.pgHTML(rows.length)}
   </div>`;
 }
-/* ---------------- 🔗 Props correlate ---------------- */
+/* ---------------- Props correlate ---------------- */
 const CORR_STATS = ['pts','reb','ast','fg3','pra'], corrStats = s => perOf(s)==='q1' ? ['pts1q','reb1q','ast1q'] : CORR_STATS;
 function corrRows(p, stat, side){ // giocatori della stessa partita di stasera: % Over quando p supera la sua linea
   const L = p.lines[stat], mine = new Map(has(p.logs, stat).map(g=>[g.id,g])), rows = [];
@@ -1468,7 +1320,7 @@ function corrRows(p, stat, side){ // giocatori della stessa partita di stasera: 
 function corrBox(p, stat, side){
   const rows = corrRows(p, stat, side).filter(r=>r.cond>=0.5 && r.lift>=0.1).slice(0,6);
   if(!rows.length) return VN.corrSame(p, stat, side);
-  return VN.corrSame(p, stat, side) + `<h2>🔗 Props correlate</h2>
+  return VN.corrSame(p, stat, side) + `<h2>Props correlate</h2>
   <div class="box">
     <p class="sub">Quando ${esc(p.name.split(' ').slice(-1)[0])} va ${sideTxt(side)} ${lineTxt(p,stat)} ${STATS[stat].short}, quanto spesso questi giocatori della partita vanno Over la loro linea (partite giocate insieme).</p>
     <div class="bxWrap"><table><thead><tr><th style="text-align:left">Giocatore</th><th>Over</th><th>In quelle partite</th><th>Di solito</th><th>Diff</th><th>Correl.</th><th>Insieme</th></tr></thead><tbody>
@@ -1480,7 +1332,7 @@ function corrBox(p, stat, side){
   </div>`;
 }
 
-/* ---------------- 🔴 Live: Consigli AI e preferiti durante le partite (box score ESPN, gratis) ---------------- */
+/* ---------------- Live: linee del modello e preferiti durante le partite (box score ESPN, gratis) ---------------- */
 const ESPN_API = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/';
 let LIVE = null, liveTimer = null;
 function parseBox(sum){ // box score ESPN → {nome: statistiche come nei log}
@@ -1495,7 +1347,7 @@ function parseBox(sum){ // box score ESPN → {nome: statistiche come nei log}
   }
   return out;
 }
-function liveItems(){ // Consigli AI + preferiti, senza doppioni
+function liveItems(){ // linee del modello + preferiti, senza doppioni
   const seen = new Set(), out = [];
   const add = (p, s, X, side) => { const k = p.name+'|'+s; if(!seen.has(k)){ seen.add(k); out.push({p, s, X, side}); } };
   aiPicks().picks.forEach(x=>add(x.p, x.s, x.X, 'over'));
@@ -1537,8 +1389,8 @@ function renderLive(items){
       <div class="meter"><div class="bar"><i style="width:${Math.min(100, Math.round((v||0)/need*100))}%;background:${c}"></i></div><b style="color:${c}">${v==null?'N/D':fv(v)}</b></div>
       <small style="width:80px;text-align:right;color:${c}">${note}</small></div>`;
   }).join('');
-  box.innerHTML = rows ? `<h2>🔴 Live</h2><div class="box" style="margin-bottom:14px">${rows}
-    <p class="sub" style="margin-top:6px;color:var(--muted);font-size:12px">Consigli AI e preferiti · aggiornato alle ${LIVE.at.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} · dati ESPN</p></div>` : '';
+  box.innerHTML = rows ? `<h2>Live</h2><div class="box" style="margin-bottom:14px">${rows}
+    <p class="sub" style="margin-top:6px;color:var(--muted);font-size:12px">Linee del modello e preferiti · aggiornato alle ${LIVE.at.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} · dati ESPN</p></div>` : '';
 }
 
 function summaryHTML(p, stat, side, a){
@@ -1571,8 +1423,9 @@ function renderSheet(){
   if(sheetCtx.ent){ const en = PP.byId.get(sheetCtx.ent); if(!en) return closeSheet(); putSheet(PP.entSheet(en)); return; }
   const {p: p0, stat, side} = sheetCtx, tc = teamColor(p0.team), W = wideCols();
   const adj = sheetCtx.adj!=null && !STATS[stat].bin ? sheetCtx.adj : null, L0 = p0.lines[stat], L = adj ?? L0;
-  const p = adj==null ? p0 : Object.assign(Object.create(p0), {lines:{...p0.lines, [stat]:adj}, odds:adj===L0 ? p0.odds : {...p0.odds, [stat]:{}}});   // soglia di analisi: la quota vale solo per la linea del bookmaker, qui diventa N/D
-  const en = PP.entOf(p0.name), rl = en && PP.refLine(en, stat), noOff = !(rl && rl.nb) && !(p0.odds && p0.odds[stat] && p0.odds[stat].over);
+  const en = PP.entOf(p0.name), alt = adj!=null && en && (en.byMk.get(stat)||[]).find(x=>x.line===adj && x.nb);
+  const p = adj==null ? p0 : Object.assign(Object.create(p0), {lines:{...p0.lines, [stat]:adj}, odds:adj===L0 ? p0.odds : {...p0.odds, [stat]:alt ? {over:alt.bestDec||null, under:alt.bestUnder||null, mix:true} : {}}});   // la quota vale solo per la sua linea: senza un'offerta su questa soglia è N/D
+  const rl = alt || en && PP.refLine(en, stat), noOff = !(rl && rl.nb) && !(p0.odds && p0.odds[stat] && p0.odds[stat].over);
   const a = analyze(p, stat, side), N = a.N;
   const home = a.logs.filter(g=>g.home), away = a.logs.filter(g=>!g.home);
   const h2h = p.logs.filter(g=>g.opp===p.opp).slice(0,5);   // le partite senza dati del 1° quarto restano visibili come N/D
@@ -1588,11 +1441,11 @@ function renderSheet(){
       <button class="rb" data-close aria-label="Chiudi">←</button>
       ${AV(p.name, p.team, 52)}
       <div class="t"><b>${esc(p.name)}${p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}</b><small><span class="lk" data-bx="team" data-t="${esc(p.team)}">${esc(teamName(p.team))}</span> ${p.home?'vs':'@'} ${p.opp} · ${p.time}${POS1[p.pos]?' · '+POS1[p.pos]:''}</small></div>
-      <span style="display:flex;gap:6px"><button class="rb favBtn ${PP.isWL(p.name)?'on':''}" data-bx="wl" data-n="${esc(p.name)}" aria-label="Segui il giocatore" title="Segui il giocatore">👁</button><button class="rb favBtn ${isFav?'on':''}" data-fav aria-label="Preferito" title="Salva questa prop">${isFav?'★':'☆'}</button></span>
+      <span style="display:flex;gap:6px"><button class="rb favBtn ${PP.isWL(p.name)?'on':''}" data-bx="wl" data-n="${esc(p.name)}" aria-label="Segui il giocatore" title="Segui il giocatore">${EYE}</button><button class="rb favBtn ${isFav?'on':''}" data-fav aria-label="Preferito" title="Salva questa prop">${isFav?'★':'☆'}</button></span>
     </div>
     <div class="pillbar">${Object.entries(STATS).filter(([k])=>p.lines[k]!==undefined).map(([k,s])=>`<button class="${k===stat?'on':''}" data-ss="${k}">${s.label}</button>`).join('')}</div>
     <div class="verd" style="--t:${tc}">
-      <div class="vMain"><small>${bin?(side==='over'?'Sì':'No'):(side==='over'?'Over':'Under')}</small><b>${bin?STATS[stat].short:fmt(L)}</b><span>${STATS[stat].label}</span><div>${lineTag(p0,stat)}${noOff?' <span class="tag nooff">NESSUNA QUOTA</span>':''}${adj!=null?` <span style="color:var(--blue)">tua soglia, mercato ${lineTxt(p0,stat)}</span>`:''}</div></div>
+      <div class="vMain"><small>${bin?(side==='over'?'Sì':'No'):(side==='over'?'Over':'Under')}</small><b>${bin?STATS[stat].short:fmt(L)}</b><span>${STATS[stat].label}</span><div>${lineTag(p0,stat)}${noOff?' <span class="tag nooff">NESSUNA QUOTA</span>':''}${adj!=null?` <span style="color:var(--blue)">${alt?'altra linea quotata':'altra soglia, non quotata'}, principale ${lineTxt(p0,stat)}</span>`:''}</div></div>
       ${a.pj ? ringHTML(pSide(a.pj, side)) : ''}
       <div class="vStat">
         <div><small>Quota</small><b>${odd?fmt(odd,2):'N/D'}</b>${src?VN.old(src.ts)||'':''}</div>
@@ -1625,7 +1478,7 @@ function renderSheet(){
       <div class="kpi"><b style="color:${col(rate(a.logs,stat,L,side))}">${pct(rate(a.logs,stat,L,side))}</b><small>Tutte (${a.n})</small></div>
     </div>
     <div class="row" style="margin-top:12px">
-      <button class="btn ${sheetCtx.fopen||nf?'on':''}" ${W?'data-gx="fcol"':'data-fopen="sheet"'}>⚙️ Filtri ${nf?`<span class="dot">${nf}</span>`:''}</button>
+      <button class="btn ${sheetCtx.fopen||nf?'on':''}" ${W?'data-gx="fcol"':'data-fopen="sheet"'}>Filtri ${nf?`<span class="dot">${nf}</span>`:''}</button>
       <span style="font-size:12px;color:var(--muted)">${a.n} partite dopo i filtri</span>
     </div>
     <div class="activeF" style="margin-top:8px">${activePillsHTML()}</div>
@@ -1639,14 +1492,14 @@ function renderSheet(){
       <div class="kpi"><b>${fmt(avgOf(away.slice(0,20),stat))}</b><small>In trasferta</small></div>
     </div>
     ${!W && TEAMS[p.team] && TEAMS[p.team].played ? `
-    <h2>👥 Con / Senza compagni ${a.conds.length?`<span style="text-transform:none;color:var(--blue)">· ${a.n} partite</span>`:''}</h2>
+    <h2>Con / Senza compagni ${a.conds.length?`<span style="text-transform:none;color:var(--blue)">· ${a.n} partite</span>`:''}</h2>
     <div class="mates">${mateChips(p.team, p.name)}</div>
     <p style="color:var(--muted);font-size:11.5px;margin-top:6px">1 tocco = con · 2 tocchi = senza · 3 tocchi = rimuovi. Vale anche per la lista.</p>` : ''}
 `)}
     ${pan('mod', `
     ${PP.quotesHTML(PP.entOf(p.name))}
     <div class="manBox ${isMan(p,stat)?'set':''}">
-      <h4>✏️ ${isMan(p,stat)?'La tua linea':'Inserisci la linea del tuo bookmaker'} · ${STATS[stat].label}</h4>
+      <h4>${isMan(p,stat)?'La tua linea':'Inserisci la linea del tuo bookmaker'} · ${STATS[stat].label}</h4>
       <div class="manGrid">
         <label>Linea<div class="lstep"><button data-step="-0.5" aria-label="Meno 0,5">−</button><input id="manLine" inputmode="decimal" value="${fmt(L)}"><button data-step="0.5" aria-label="Più 0,5">+</button></div></label>
         <label>Quota ${bin?'sì':'over'}<input id="manOver" inputmode="decimal" placeholder="es. 1,85" value="${isMan(p,stat)&&p.odds[stat].over?fmt(p.odds[stat].over,2):''}"></label>
@@ -1707,6 +1560,7 @@ function goTab(tab){
   window.scrollTo(0,0);
 }
 function rerenderAll(){
+  PP.ver++; PP.ensure();
   renderList(); if(state.tab==='fav') renderFavs(); if(state.tab==='ai') renderAI();
   if(sheetCtx){ const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; }
 }
@@ -1729,8 +1583,6 @@ document.addEventListener('click', e=>{
   // righe tabella (non sono pulsanti)
   const tr = e.target.closest('tr[data-p], .liveRow[data-p]');
   if(tr && !e.target.closest('button')){ openSheet(tr.dataset.p, tr.dataset.st); return; }
-  const th = e.target.closest('th[data-th]');
-  if(th){ const k = th.dataset.th; if(state.tsort===k) state.tdir*=-1; else { state.tsort=k; state.tdir = k==='name'?1:-1; } renderList(); return; }
   const t = e.target.closest('button'); if(!t) return;
   const d = t.dataset;
   if(d.mate!==undefined){ cycleMate(d.mate); rerenderAll(); return; }
@@ -1753,18 +1605,15 @@ document.addEventListener('click', e=>{
   if(d.sugdef){ state.f.opp = (state.f.opp && state.f.opp.m==='defpos') ? null : {m:'defpos', s:d.sugdef, mode:'sim'}; rerenderAll(); return; }
   if(d.sug){ state.f.opp = (state.f.opp && state.f.opp.m===d.sug) ? null : {m:d.sug, mode:'sim'}; rerenderAll(); return; }
   if(d.fclear){ const k=d.fclear; if(k==='min'){state.f.minMin=0;state.f.maxMin=48;} else if(k==='usg'){state.f.usgMin=0;state.f.usgMax=100;} else state.f[k]=DEFAULT_F[k]; rerenderAll(); return; }
-  if('freset' in d){ state.f={...DEFAULT_F, n:state.f.n}; state.onoff={}; rerenderAll(); return; }
+  if('freset' in d){ state.f={...DEFAULT_F, n:state.f.n}; state.onoff={}; if(!t.closest('#sheet')) PP.noFilt(); rerenderAll(); return; }
   if('fsave' in d){ try{ localStorage.setItem('mnp-filters', JSON.stringify(state.f)); t.textContent='✓ Salvati'; }catch(err){} return; }
-  if(d.fopen){ if(d.fopen==='sheet'){ sheetCtx.fopen=!sheetCtx.fopen; renderSheet(); } else { state.fpanel=!state.fpanel; renderPanels(); } return; }
-  if('onoff' in d){ state.panel=!state.panel; renderPanels(); return; }
+  if(d.fopen){ if(d.fopen==='sheet'){ sheetCtx.fopen=!sheetCtx.fopen; renderSheet(); } return; }
   if(d.view){ state.view=d.view; document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b===t)); document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('n',b===t)); renderList(); return; }
   if(d.tab){ goTab(d.tab); return; }
-  if(d.wg!==undefined){ state.game=+d.wg; state.sort='match'; $('sort').value='match'; renderGames(); renderList(); goTab('props'); return; }
+  if(d.wg!==undefined){ state.game=+d.wg; renderGames(); renderList(); goTab('props'); return; }
   if(d.g){ state.game = d.g==='all'?null:+d.g; renderGames(); renderList(); return; }
-  if(d.s){ state.stat=d.s; renderChips(); renderList(); return; }
   if(d.side){ state.side=d.side; document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b===t)); renderList(); renderFavs(); return; }
-  if(d.p){ if(t.closest('#favList')){ const fp = DATA.find(x=>x.name===d.p); if(fp) plSet(fp); }   // la card Preferiti mostra la linea PropLine: il foglio deve aprirsi sulla stessa
-    openSheet(d.p, d.st, d.sd); return; }
+  if(d.p){ openSheet(d.p, d.st, d.sd, +d.ln); return; }
   if(!sheetCtx) return;
   if('close' in d){ closeSheet(); return; }
   if(d.shtab){ sheetCtx.tab=d.shtab; renderSheet(); const t = $('sheet').querySelector('.shTabs'), top = $('sheet').querySelector('.verd').offsetTop + $('sheet').querySelector('.verd').offsetHeight; if($('sheet').scrollTop>top) $('sheet').scrollTop = top; t.querySelector('.on').focus({preventScroll:true}); return; }
@@ -1812,7 +1661,6 @@ document.addEventListener('keydown', e=>{
   if(e.key==='Enter' && e.target.closest && e.target.closest('.manBox')) saveManual();
 });
 $('search').addEventListener('input', e=>{ state.q=e.target.value; renderList(); });
-$('sort').addEventListener('change', e=>{ state.sort=e.target.value; renderList(); });
 $('aiList').addEventListener('toggle', e=>{ const k = e.target.dataset.aik; if(k) (state.aiOpen ||= {})[k] = e.target.open; }, true);   // i consigli aperti restano aperti quando arrivano nuove quote
 $('realOnly').addEventListener('change', e=>{ state.realOnly=e.target.checked; renderList(); });
 $('overOnly').addEventListener('change', e=>{ state.overOnly=e.target.checked; try{ localStorage.setItem('mnp-overonly', state.overOnly?'1':'0'); }catch(err){} applyOverOnly(); rerenderAll(); });
@@ -1827,27 +1675,26 @@ loadData().then(real => document.readyState==='loading' ? new Promise(ok => docu
     const ageH = (Date.now()-upd)/36e5, old = !(ageH<24) || lastTip < Date.now()-4*36e5, started = firstTip < Date.now();
     const dl = (t,o) => new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'long',...o});
     const usD = dl(firstTip-5*36e5,{timeZone:'UTC'}), usS = usD.replace(/(\w{3})\w*$/,'$1');
-    DL = {of:`della giornata NBA del ${usS}`, on:`nella giornata NBA del ${usS}`, On:`Nella giornata NBA del ${usS}`};
+    DL = {t:`Giornata NBA del ${usS}`, of:`della giornata NBA del ${usS}`, on:`nella giornata NBA del ${usS}`, On:`Nella giornata NBA del ${usS}`};
     const lastLog = Math.max(0,...DATA.flatMap(p=>p.logs.map(g=>+g.date)));
     const cnt = {api:0, est:0, man:0};   // conteggio reale delle linee presenti, per provenienza; le linee 1° quarto dei bookmaker hanno la loro riga (bl)
     for(const p of DATA) for(const s of Object.keys(p.lines)){ if(p.man && p.man[s]) cnt.man++; else if(p.est && p.est[s]) cnt.est++; else if(!(STATS[s] && STATS[s].q1)) cnt.api++; }
     const when = t => new Date(t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
     b.className = old ? 'demo' : 'demo live';
-    b.innerHTML = '<details><summary>'+(old ? '⚠️ <b>Dati storici non aggiornati</b>' : '<b>Dati reali</b>') + ` · aggiornati ${when(upd)} (${ageH<1?'meno di 1 ora':ageH<48?fmt(ageH,1)+' ore':Math.round(ageH/24)+' giorni'} fa)`+(old ? '<br><b>Probabilità, proiezioni e linee non sono state ricalcolate</b>: non sono previsioni aggiornate.' : started ? '<br>⚠️ Alcune partite sono già iniziate: probabilità e linee sono pre-partita.' : '')+'</summary>'+
-      `📅 Partite NBA del ${usD} (in Italia dalle ${itTime(firstTip)} del ${dl(firstTip,{timeZone:'Europe/Rome'})}) · statistiche: box score ESPN fino al ${dl(lastLog)}<br>`+
-      (old ? '' : (`✏️ Linee di partenza: <b>${fmt(cnt.est,0)}</b> stime del modello${cnt.man?` e ${cnt.man} tue linee`:''}.`
+    b.innerHTML = '<details><summary>'+(old ? '<b>Dati storici non aggiornati</b>' : '<b>Dati reali</b>') + ` · aggiornati ${when(upd)} (${ageH<1?'meno di 1 ora':ageH<48?fmt(ageH,1)+' ore':Math.round(ageH/24)+' giorni'} fa)`+(old ? '<br><b>Probabilità, proiezioni e linee non sono state ricalcolate</b>: non sono previsioni aggiornate.' : started ? '<br>Alcune partite sono già iniziate: probabilità e linee sono pre-partita.' : '')+'</summary>'+
+      `Partite NBA del ${usD} (in Italia dalle ${itTime(firstTip)} del ${dl(firstTip,{timeZone:'Europe/Rome'})}) · statistiche: box score ESPN fino al ${dl(lastLog)}<br>`+
+      (old ? '' : (`Linee di partenza: <b>${fmt(cnt.est,0)}</b> stime del modello${cnt.man?` e ${cnt.man} tue linee`:''}.`
           + (META.extraAdm ? ` <span class="sub">${META.extraAdm} linee di bookmaker senza concessione ADM escluse.</span>` : '')
           + (bl && MNP_BOOKS.trova(bl.book) ? ` 1° quarto: ${esc(bl.book)}, letto il ${when(Date.parse(bl.at))}.` : ''))
           + '<span id="bnPl"></span>') + '</details>';
     if(window.PP) PP.drawBn();
   } else {
-    DL = {of:'dei dati di esempio', on:'nei dati di esempio', On:'Nei dati di esempio'};
     b.className = 'demo';
-    b.innerHTML = '⚠️ <b>DATI DI ESEMPIO (demo)</b>: i dati reali non si sono caricati, quindi statistiche e linee sono generate a caso. Non usarle per scommettere. Ricarica la pagina per riprovare.';
+    b.innerHTML = '<b>Statistiche non caricate.</b> Non mostro numeri al loro posto. <button class="btn" data-bx="ricarica">Riprova</button>';
   }
-  document.querySelectorAll('.dlOf').forEach(e=>{ e.textContent = DL.of; });
+  document.body.classList.toggle('nodata', !real); $('homeT').textContent = DL.t;
   applyOverOnly();
-  renderGames(); renderChips(); renderList(); renderAI();
+  renderGames(); renderList(); renderAI();
   if(real) liveUpdate();
 });
 
@@ -1912,7 +1759,6 @@ takeKey();
 window.addEventListener('hashchange', ()=>{ if(takeKey()) refresh(true); });
 const PP = window.PP = {ents:[], byId:new Map(), byFk:new Map(), byPl:new Map(), stats:{}, dirty:true, sig:null, cardMax:40, mk:'pts', f:{book:'', pos:'', minl:0, omin:0, omax:0, split:'l10', lmin:0, lmax:0, dvp:'', team:''}};
 const DEFF = {book:'', pos:'', minl:0, omin:0, omax:0, split:'l10', lmin:0, lmax:0, dvp:'', team:''};
-const nAct = f => ['book','pos','team','dvp','minl','omin','omax','lmin','lmax'].filter(k=>f[k]).length;
 let BF = []; try{ BF = JSON.parse(localStorage.getItem('mnp-bfavs')||'[]'); }catch(e){ BF = []; }
 const saveBF = () => { try{ localStorage.setItem('mnp-bfavs', JSON.stringify(BF)); }catch(e){} };
 const when = ms => new Date(ms).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
@@ -2020,9 +1866,9 @@ function build(){
     for(const s of Object.keys(p.lines)){
       const src0 = p.orig || p, o0 = src0.odds && src0.odds[s], bk0 = o0 && o0.book && MNP_BOOKS.trova(o0.book);   // dai dati originali: la scheda aperta o una linea tua non la cancellano
       if(bk0){ const L = line(e, s, perOf(s), src0.lines[s]), o = o0; L.offers[bk0] = [{id:'dati', am:null, dec:o.over||null, under:o.under||null, ts:bl ? Date.parse(bl.at)/1000 : null, src:'lettura manuale (book-lines.json)'}]; L.n++; if(!(p.man && p.man[s])) continue; }
-      if(p.pl && p.pl[s]) continue;   // linea presa in prestito dalle offerte: ci pensano le offerte
-      const L = line(e, s, STATS[s] && STATS[s].q1 ? 'q1' : 'full', p.lines[s]), o = p.odds && p.odds[s] || {};
-      const man = !!(p.man && p.man[s]), est = !man && !!(p.est && p.est[s]);
+      const pr = p.pl && p.pl[s] ? src0 : p; if(pr.lines[s]===undefined) continue;   // linea presa in prestito dalle offerte: qui vale quella di partenza
+      const L = line(e, s, STATS[s] && STATS[s].q1 ? 'q1' : 'full', pr.lines[s]), o = pr.odds && pr.odds[s] || {};
+      const man = !!(p.man && p.man[s]), est = !man && !!(pr.est && pr.est[s]);
       L.leg = {kind: man ? 'manuale' : est ? 'stima' : (L.period==='q1' ? 'q1' : 'oddsapi'), over:o.over||null, under:o.under||null, books:o.books||null,
         src: man ? 'La tua linea' : est ? 'Stima del modello' : (L.period==='q1' ? (bl ? bl.book : 'Bookmaker')+' (1° quarto)' : 'The Odds API'), at: !man && !est && L.period==='q1' && bl ? Date.parse(bl.at) : null};
     }
@@ -2078,7 +1924,8 @@ function build(){
       perBook:Object.keys(WL).reduce((o,b)=>(o[b]=ents.reduce((s,e)=>s+e.lines.reduce((t,L)=>t+(L.offers[b]?L.offers[b].length:0),0),0),o),{}),
       ident:ents.reduce((o,e)=>(o[e.ident]=(o[e.ident]||0)+1,o),{})}});
 }
-const ensure = () => { const sg = typeof DATA!=='undefined' ? DATA.length+JSON.stringify(typeof MAN!=='undefined'?MAN:'') : ''; if(PP.dirty || PP.sig!==sg){ build(); PP.sig = sg; } };
+const ensure = () => { const sg = typeof DATA!=='undefined' ? DATA.length+JSON.stringify(typeof MAN!=='undefined'?MAN:'') : ''; if(PP.dirty || PP.sig!==sg){ build(); PP.sig = sg; if(typeof DATA!=='undefined') DATA.forEach(applyManual); } };
+PP.ensure = ensure; PP.ver = 0;   // ver cambia a ogni ridisegno: hit rate e proiezioni seguono i filtri
 PP.build = () => { PP.dirty = true; ensure(); };
 PP.info = () => ({Q, WL, BOOKS, STALE_H, get BK(){ return BK; }, when, dec});
 window.addEventListener('mnp-tr', ()=>{ PP.dirty = true; DATA.forEach(applyManual); rerenderAll(); });
@@ -2091,37 +1938,34 @@ const identTag = e => e.ident==='verificata' ? `<span class="tag book" title="${
   : e.ident==='non_associata' ? '<span class="tag dub" title="Nessun giocatore storico con lo stesso nome nella partita: solo quote PropLine, senza statistiche">IDENTITÀ NON VERIFICATA</span>' : '';
 function metaHtml(){
   const a = Q.acq, st = PP.stats || {};
-  if(Q.st==='loading') return {cls:'bxMeta old', html:'⏳ Caricamento delle quote dei bookmaker…'};
-  if(Q.st==='login') return {cls:'bxMeta old', html:'🔒 Le quote dei bookmaker sono private: restano visibili i dati storici. <button class="btn" data-bx="login">Accedi</button>'};
-  if(Q.st==='error') return {cls:'bxMsg err', html:`⚠️ ${esc(Q.err)} Non ho quote salvate da mostrare: restano i dati storici. <button class="btn" data-bx="reload">Riprova</button>`};
+  if(Q.st==='loading') return {cls:'bxMeta old', html:'Caricamento delle quote dei bookmaker…'};
+  if(Q.st==='login') return {cls:'bxMeta old', html:'Le quote dei bookmaker sono private: restano visibili i dati storici. <button class="btn" data-bx="login">Accedi</button>'};
+  if(Q.st==='error') return {cls:'bxMsg err', html:`${esc(Q.err)} Non ho quote salvate da mostrare. <button class="btn" data-bx="reload">Riprova</button>`};
   if(Q.st==='empty' || !a) return {cls:'bxMeta old', html:'Nessuna quota disponibile nel backend. <button class="btn" data-bx="reload">Ricarica</button>'};
   const ageH = (Date.now()/1000 - a.fetched_at)/3600, real = a.provider==='propline', down = Q.cached && Q.err;
   const evs = [...new Set(Q.rows.map(r=>r.event))], started = evs.filter(k=>{ const t = (/:(\d{8}T\d{4})$/.exec(k)||[])[1]; if(!t) return false;
     return Date.UTC(+t.slice(0,4), +t.slice(4,6)-1, +t.slice(6,8), +t.slice(9,11), +t.slice(11,13)) < Date.now(); }).length;
-  return {cls:'bxMeta '+((ageH>STALE_H || !real || down || Q.locked)?'old':''), html:`
-    ${real&&!down&&!Q.locked?'✅':'⚠️'} <b>Quote ${real?'PropLine':esc(a.provider)}</b> · ${esc(when(a.fetched_at*1000))} (Roma) · ${ageH<1?Math.max(1,Math.round(ageH*60))+' min':fmt(ageH,1)+' ore'} fa<br>
-    ${AUTO.map(k=>[k,BOOKS[k]]).map(([k,n])=>`${n}: <b>${(st.perBook||{})[k]||0}</b>`).join(' · ')} · ${evs.length} partite · ${Q.rows.length} offerte
-    ${!real?'<br>⚠️ Questa acquisizione NON viene da PropLine (dati di prova): non sono quote reali.':''}
-    ${down?`<br>⚠️ <b>${esc(Q.err)}</b> Sto mostrando l'ultima copia salvata nel browser, acquisita il ${esc(when(a.fetched_at*1000))}: non è detto che sia aggiornata.`
-      : Q.locked ? '<br>🔒 C\'è un\'acquisizione più recente: questa è la copia salvata nel browser. <button class="btn" data-bx="login">Accedi per aggiornare</button>'
-      : Q.cached ? '<br>Copia salvata nel browser: controllo se ci sono quote più recenti…'
-      : Q.checked ? `<br><span class="sub">Controllato alle ${esc(hhmm(Q.checked))} · si aggiorna da solo ogni 5 minuti.</span>` : ''}
-    ${ageH>STALE_H?`<br>⚠️ <b>Quote vecchie</b>: lette più di ${STALE_H} ore fa, possono essere cambiate o ritirate.`:''}
-    ${started?`<br>⚠️ ${started} partite su ${evs.length} sono già iniziate: le loro quote prematch non valgono più.`:''}`};
+  const alert = [!real && 'Questa acquisizione NON viene da PropLine (dati di prova): non sono quote reali.',
+    down && `<b>${esc(Q.err)}</b> Mostro l'ultima copia salvata nel browser: può non essere aggiornata.`,
+    Q.locked && 'C\'è un\'acquisizione più recente: questa è la copia salvata nel browser. <button class="btn" data-bx="login">Accedi per aggiornare</button>',
+    ageH>STALE_H && `<b>Quote vecchie</b>: lette più di ${STALE_H} ore fa, possono essere cambiate o ritirate.`,
+    started && `${started} partite su ${evs.length} sono già iniziate: le loro quote prematch non valgono più.`].filter(Boolean);
+  return {cls:'bxMeta '+(alert.length?'old':''), html:`<details><summary>Quote ${real?'PropLine':esc(a.provider)} · ${esc(when(a.fetched_at*1000))} · ${ageH<1?Math.max(1,Math.round(ageH*60))+' min':fmt(ageH,1)+' ore'} fa</summary>
+    ${AUTO.map(k=>`${BOOKS[k]}: <b>${(st.perBook||{})[k]||0}</b>`).join(' · ')} · ${evs.length} partite · ${Q.rows.length} offerte<br>${Q.cached && !down && !Q.locked ? 'Copia salvata nel browser: controllo se ci sono quote più recenti…' : Q.checked ? `Controllato alle ${esc(hhmm(Q.checked))}, si aggiorna da solo ogni 5 minuti.` : ''}</details>${alert.map(x=>`<div>${x}</div>`).join('')}`};
 }
 /* riga PropLine del banner in alto: solo ciò che è verificato nell'ultima acquisizione, mai mescolato con The Odds API */
 function bnHtml(){
   const a = Q.acq; 
-  if(Q.st==='loading') return '<br>📈 Quote PropLine: caricamento…';
-  if(Q.st==='error') return '<br>📈 Quote PropLine: non disponibili in questo momento.';
-  if(Q.st==='login') return '<br>📈 Quote PropLine: private, serve l\'accesso.';
-  if(Q.st==='empty' || !a) return '<br>📈 Quote PropLine: nessuna acquisizione disponibile.';
+  if(Q.st==='loading') return '<br>Quote PropLine: caricamento…';
+  if(Q.st==='error') return '<br>Quote PropLine: non disponibili in questo momento.';
+  if(Q.st==='login') return '<br>Quote PropLine: private, serve l\'accesso.';
+  if(Q.st==='empty' || !a) return '<br>Quote PropLine: nessuna acquisizione disponibile.';
   ensure(); const st = PP.stats || {}, ageH = (Date.now()/1000 - a.fetched_at)/3600;
-  return `<br>📈 Quote PropLine (ePlay24, Lottomatica, William Hill): <b>${st.quoteLines||0}</b> linee e <b>${st.offers||0}</b> offerte, acquisite il ${esc(when(a.fetched_at*1000))} (Roma)${ageH>STALE_H?' · <b>vecchie</b>':''}${Q.cached&&(Q.err||Q.locked)?' · ultima copia salvata':''}. Fonte distinta da The Odds API.`;
+  return `<br>Quote PropLine (ePlay24, Lottomatica, William Hill): <b>${st.quoteLines||0}</b> linee e <b>${st.offers||0}</b> offerte, acquisite il ${esc(when(a.fetched_at*1000))} (Roma)${ageH>STALE_H?' · <b>vecchie</b>':''}${Q.cached&&(Q.err||Q.locked)?' · ultima copia salvata':''}. Fonte distinta da The Odds API.`;
 }
 function drawBn(){ const el = document.getElementById('bnPl'); if(el) el.innerHTML = bnHtml(); }
 PP.drawBn = drawBn;
-function drawMeta(){ const x = metaHtml(); document.querySelectorAll('.ppMeta').forEach(m=>{ m.className = 'ppMeta '+x.cls; m.innerHTML = x.html; }); drawBn(); }
+function drawMeta(){ const x = metaHtml(); document.querySelectorAll('.ppMeta').forEach(m=>{ m.className = 'ppMeta '+x.cls; const o = m.querySelector('details'), op = o && o.open; m.innerHTML = x.html; if(op && m.querySelector('details')) m.querySelector('details').open = true; }); drawBn(); }
 
 /* ---------- 4) pezzi di interfaccia condivisi ---------- */
 const isFavL = L => L.fk ? BF.some(f=>f.k===L.fk) : !!(L.e.p && favs.includes(L.e.p.name+'|'+L.mk));
@@ -2137,19 +1981,22 @@ const otherTxt = L => !L.leg ? '' : L.leg.kind==='stima' ? '<span class="tag est
   : `<span class="tag book" title="${esc(L.leg.src)}${L.leg.at?' · letto '+esc(when(L.leg.at)):''}">${L.leg.kind==='q1'?'1Q':'ODDS API'}</span>${L.leg.over?` O <b>${fmt(L.leg.over,2)}</b>`:''}${L.leg.under?` U ${fmt(L.leg.under,2)}`:''}${L.leg.books?` <small>(${L.leg.books} book)</small>`:''}`;
 function refLine(e, mk){
   const ls = e.byMk.get(mk)||[]; if(!ls.length) return null;
-  const score = L => L.nb*100 - (L.nb ? Math.abs(Object.values(L.offers).map(best).reduce((s,x)=>s+x,0)/L.nb - 2)*10 : 0) + (L.leg && L.leg.kind!=='stima' ? 50 : 0);
+  const score = L => (L.leg && L.leg.kind==='manuale' ? 1e4 : 0) + L.nb*100 - (L.nb ? Math.abs(Object.values(L.offers).map(best).reduce((s,x)=>s+x,0)/L.nb - 2)*10 : 0) + (L.leg && L.leg.kind!=='stima' ? 50 : 0);
   return ls.reduce((a,b)=>score(b)>score(a)?b:a);
 }
 const HN = {l3:l=>l.slice(0,3), l15:l=>l.slice(0,15), l5:l=>l.slice(0,5), l10:l=>l.slice(0,10), l20:l=>l.slice(0,20)};
-function hitN(L, k){   // sempre Over, sulla linea della riga (non sulla linea storica del giocatore)
-  if(L._h[k]!==undefined) return L._h[k];
-  const p = L.e.p; if(!p) return L._h[k] = {pct:null, txt:'–'};
-  const all = has(p.logs, L.mk), lg = k==='sea' ? all.filter(g=>g.season===CUR_SEASON) : k==='h2h' ? all.filter(g=>g.opp===p.opp) : HN[k](all);
-  return L._h[k] = boardHit(lg, L.mk, L.line, 'over');
+function hitN(L, k, side = 'over'){   // sulla linea della riga; L3–L20 seguono i filtri, stagione e H2H no (come nella scheda)
+  if(L._v!==PP.ver){ L._h = {}; L._v = PP.ver; }
+  const id = k+side; if(L._h[id]) return L._h[id];
+  const p = L.e.p; if(!p) return L._h[id] = {pct:null, txt:'–'};
+  const all = has(p.logs, L.mk), lg = k==='sea' ? all.filter(g=>g.season===CUR_SEASON) : k==='h2h' ? all.filter(g=>g.opp===p.opp) : HN[k](has(games(p).logs, L.mk));
+  return L._h[id] = boardHit(lg, L.mk, L.line, side);
 }
-const hit10 = L => hitN(L, 'l10');
-function projOf(L){ const e = L.e; if(!e.p) return null; const c = e._pj || (e._pj = {});
-  if(c[L.mk]===undefined){ const m = e.p.lines[L.mk]!==undefined ? project(e.p, L.mk, e.p.logs) : null; c[L.mk] = m; } return c[L.mk]; }
+function projOf(L){ const e = L.e; if(!e.p) return null; if(e._v!==PP.ver){ e._pj = {}; e._v = PP.ver; }
+  if(e._pj[L.mk]===undefined) e._pj[L.mk] = e.p.lines[L.mk]!==undefined ? project(e.p, L.mk, games(e.p).logs) : null; return e._pj[L.mk]; }
+const oddOf = PP.oddOf = (L, side = 'over') => side==='over' ? L.bestDec || (L.leg && L.leg.over) || 0 : L.bestUnder || (L.leg && L.leg.under) || 0;
+const probOf = (L, side = 'over') => { const pj = projOf(L); if(!pj) return null; if(pj.bin || pj.line===L.line) return pSide(pj, side); const v = Math.round(probAt(pj, L.line, games(L.e.p).logs, L.mk)*100); return side==='over' ? v : 100-v-Math.round(pushAt(pj, L.line)*100); };
+const evOf = PP.evOf = (L, side = 'over') => { const pj = projOf(L), od = oddOf(L, side); if(!od || !pj || !pj.pmf) return null; const q = MNPEngine.probs(pj.pmf, L.line); return q[side]*od + q.push - 1; };
 
 /* ---------- 5) vista a schede (Props) ---------- */
 function entRows(f = PP.f){
@@ -2183,58 +2030,85 @@ function drawFilt(){
   fill('ppTeam', [...new Set(PP.ents.map(e=>e.team).filter(Boolean))].sort().map(t=>[t, teamName(t)]), 'team');
   const sv = (id, v) => { const el = $(id); if(el !== document.activeElement) el.value = v; };   // non si riscrive il campo in cui l'utente sta digitando
   sv('ppSplit', f.split); sv('ppMinL', f.minl || 0); sv('ppLMin', f.lmin || ''); sv('ppLMax', f.lmax || ''); sv('ppOMin', f.omin || ''); sv('ppOMax', f.omax || '');
-  $('ppOk').textContent = 'OK (' + rows.length + ')'; const n = nAct(f); $('ppFiltN').textContent = n; $('ppFiltN').classList.toggle('hidden', !n);
+  $('ppOk').textContent = 'OK (' + rows.length + ')'; 
   const P = lsP(); $('ppPresets').innerHTML = P.length ? P.map((x, i)=>`<span class="chip sm on" style="display:inline-flex;gap:6px"><span data-bx="pload" data-i="${i}" role="button" tabindex="0">${esc(x.name)}</span><span data-bx="pdel" data-i="${i}" role="button" tabindex="0" aria-label="Elimina il preset ${esc(x.name)}">×</span></span>`).join('') : '<span class="sub">Nessun preset salvato.</span>';
 }
 PP.drawFilt = drawFilt;
 const ABBR = {...BOOKS, lottomatica:'Lottom.', williamhill_it:'W.Hill'};
 const ord = n => n+'ª';
-function tiles(L){   // 2026 / H2H / DvP / L5 / L10 / L20, sempre Over sulla linea della riga
-  const p = L.e.p, mt = p ? matchup(p, L.mk, 'over') : null;
-  const t = (lab, h) => `<div class="tile" style="--c:${h.pct==null?'transparent':col(h.pct)}"><small>${lab}</small><b style="color:${col(h.pct)}">${h.pct==null?'–':h.pct+'%'}</b></div>`;
-  return `<div class="tiles">${t('L5',hitN(L,'l5'))}${t('L10',hitN(L,'l10'))}${t('L20',hitN(L,'l20'))}${t('Stag.',hitN(L,'sea'))}${t('H2H',hitN(L,'h2h'))}<div class="tile"><small>DvP</small><b style="color:${mt?(mt.rankMost<=10?'var(--over)':mt.rankMost>=21?'var(--under)':'var(--text)'):'var(--muted)'}">${mt?ord(mt.rankMost):'–'}</b></div></div>`;
-}
 function row(e, m = PP.mk){
   const L = refLine(e,m), nl = (e.byMk.get(m)||[]).length, pj = projOf(L);
   const tag = e.ident==='verificata' || e.ident==='espn' ? '' : ' '+identTag(e);
   const ed = pj && !pj.bin ? pj.proj-L.line : null;
-  const pr = !pj ? null : pj.bin ? pj.pOver : Math.round(probAt(pj, L.line, L.e.p.logs, m)*100);   // sulla linea della riga, non su quella stimata
-  return `<article class="pr" data-bx="open" data-e="${esc(e.id)}" data-mk="${esc(m)}" tabindex="0" role="button" aria-label="Apri il dettaglio di ${esc(e.name)}">
-    <div class="top">${AV(e.name, e.team, 44)}<div style="min-width:0;flex:1"><div class="nm">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div>
-      <div class="ln"><span class="tp">${e.team?`<span class="lk" data-bx="team" data-t="${esc(e.team)}">${esc(e.team)}</span>`+(e.p&&e.p.pos?', '+esc(e.p.pos):''):esc(e.label)}</span>${e.start?' · '+itTime(e.start):''}</div></div>
-      <div class="kv q" ${L.nb?`data-bx="cmp" data-e="${esc(e.id)}" data-mk="${esc(m)}" role="button" tabindex="0" title="Confronta le quote dei bookmaker"`:''}><small>QUOTA${L.nb?' ▾':''}</small><b>${L.bestDec?fmt(L.bestDec,2):'–'}</b></div>
-      <div class="kv" ><small>MODELLO</small><b>${votoHTML(pr)}</b></div></div>
-    <div class="prMid"><div class="big">Over <b>${lineTxt2(L)}</b> <span>${esc(mkLabel(m))}</span>${nl>1?`<em>+${nl-1} linee</em>`:''}${ed==null?'':`<small>proiezione ${fmt(pj.proj)} <b style="color:var(--${ed>=0?'over':'under'})">${ed>=0?'+':''}${fmt(ed)}</b></small>`}</div>${L.e.p && !(STATS[m]||{}).bin ? barsHTML(L.e.p.logs, m, L.line) : ''}</div>
-    ${L.e.p ? tiles(L) : ''}
-    <div class="bk3">${VN.evHTML(L, pj)}${L.nb ? BK.map(b=>{ const o = L.offers[b]; return o ? `<span>${ABBR[b]} <b class="${o.some(x=>x.dec===L.bestDec)?'best':''}">${o.slice().sort((x,y)=>y.dec-x.dec).map(x=>(x.dec?fmt(x.dec,2):'–')+(x.under?' / U '+fmt(x.under,2):'')).join(' · ')}</b>${VN.old(o[0].ts)}</span>` : `<span class="na">${ABBR[b]} —</span>`; }).join('')
-      : `<span>Nessuna quota ADM (N/D) · ${otherTxt(L)}</span>`}${L.e.p ? '' : '<span class="na">nessuno storico collegato</span>'}</div></article>`;
+  const pr = probOf(L);
+  const ev = evOf(L), h = L.e.p ? hitN(L,'l10') : {pct:null};
+  return `<article class="pr aiCard" style="--t:${teamColor(e.team)}" data-bx="open" data-e="${esc(e.id)}" data-mk="${esc(m)}" tabindex="0" role="button" aria-label="Apri il dettaglio di ${esc(e.name)}">
+    <div class="aiTop">${AV(e.name, e.team, 46)}<div style="min-width:0;flex:1"><div class="aiName">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}</div>
+      <div class="aiMeta">${e.team?`<span class="lk" data-bx="team" data-t="${esc(e.team)}">${esc(e.team)}</span>`+(e.p?` ${e.p.home?'vs':'@'} ${esc(e.p.opp)}`:''):esc(e.label)}${e.start?' · ore '+itTime(e.start):''}${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div></div>
+      ${pr==null?'':ringHTML(pr)}</div>
+    <div class="aiMid"><div class="aiPick">Over <b>${lineTxt2(L)}</b> <span>${esc(mkLabel(m).toLowerCase())}</span>${ed==null?'':`<small class="altra">proiezione ${fmt(pj.proj)} (${ed>=0?'+':''}${fmt(ed)})${h.pct==null?'':` · ultime 10: ${h.pct}%`}</small>`}</div>${L.e.p && !(STATS[m]||{}).bin ? barsHTML(games(L.e.p).logs, m, L.line) : ''}</div>
+    <div class="aiOdds">${L.nb ? `<span data-bx="cmp" data-e="${esc(e.id)}" data-mk="${esc(m)}" role="button" tabindex="0" class="lk" title="Confronta le quote dei bookmaker">Quota <b>${oddOf(L)?fmt(oddOf(L),2):'–'}</b></span>${nl>1?` · ${nl===2?'1 altra linea':`altre ${nl-1} linee`}`:''}`
+      : `Nessuna quota ADM (N/D) · ${otherTxt(L)}`}${ev==null?'':` · valore atteso <b style="color:var(--${ev>0?'over':'under'})">${ev>=0?'+':''}${fmt(ev*100)}%</b>`}${e.p ? '' : ' · nessuno storico collegato'}</div></article>`;
 }
 /* messaggio utile quando non c'è nessun risultato: dice se è il filtro partita o il mercato a escludere */
 function emptyWhy(){
-  const g = state.game, q = state.q.trim();
+  const g = state.game, q = state.q.trim(); if(!DATA.length) return 'Servono le statistiche per mostrare i giocatori.';
   if(g!==null){ const sv = state.game; state.game = null; const n = entRows().length; state.game = sv;
     if(n) return `Nessun giocatore con questi filtri <b>nella partita selezionata</b>.<br>In tutte le partite ce ne sono <b>${n}</b>.<br><button class="btn" style="margin-top:10px" data-bx="allgames">Cerca in tutte le partite</button>`; }
   if(q && PP.ents.some(e=>e.name.toLowerCase().includes(q.toLowerCase()))) return `Nessun risultato per “${esc(q)}” nel mercato <b>${esc(mkLabel(PP.mk))}</b> con i filtri attivi: prova un altro mercato o azzera i filtri.`;
   return 'Nessun risultato corrispondente ai filtri selezionati.';
 }
+$('ppTabs').innerHTML = [...ORD1.slice(0,3), ...ORD1.slice(7), ...ORD1.slice(3,7), ...Object.keys(STATS).filter(k=>!ORD1.includes(k) && k!=='fant')].map(k=>`<button role="tab" data-bx="mk" data-m="${k}">${mkLabel(k)}</button>`).join('');
+/* filtri attivi, uno per uno, con lo stesso nome del pannello */
+const FN = {book:v=>BOOKS[v], team:teamName, pos:v=>({G:'Guardie',F:'Ali',C:'Centri'})[v], dvp:v=>'Difesa '+({fav:'favorevole',neu:'neutra',sfav:'sfavorevole'})[v], minl:v=>`Hit rate da ${v}%`, lmin:v=>'Linea da '+fmt(v), lmax:v=>'Linea fino a '+fmt(v), omin:v=>'Quota da '+fmt(v,2), omax:v=>'Quota fino a '+fmt(v,2)};
+PP.pills = () => [...Object.keys(FN).filter(k=>PP.f[k]).map(k=>[k, FN[k](PP.f[k])]), ...(state.realOnly ? [['mie','Solo le mie linee']] : [])];
+PP.noFilt = () => { PP.f = {...DEFF}; state.realOnly = false; };
+const SORT = {   // valore di ordinamento per colonna: più alto = prima
+  offers:(e,L)=>L.nb*1000+e.n, line:(e,L)=>L.line, best:(e,L,sd)=>oddOf(L,sd), ev:(e,L,sd)=>evOf(L,sd), prob:(e,L,sd)=>probOf(L,sd),
+  proj:(e,L)=>{ const pj = projOf(L); return pj && !pj.bin ? pj.proj : null; }, edge:(e,L)=>{ const pj = projOf(L); return pj && !pj.bin ? pj.proj-L.line : null; },
+  a10:(e,L)=>e.p ? avgN(e, L.mk) : null, dvp:(e,L)=>{ const mt = e.p && matchup(e.p, L.mk, 'over'); return mt ? -mt.rankMost : null; }, grade:(e,L)=>{ const mt = e.p && matchup(e.p, L.mk, 'over'); return mt ? mt.score : null; },
+  game:e=>-(e.start||0)};
+PP.sort = {k:'offers', dir:1};   // dir -1 = ordine invertito
+function sorted(rows, sd = 'over'){
+  const {k, dir} = PP.sort, f = SORT[k] || ((e,L)=>k.startsWith('bk:') ? (L.offers[k.slice(3)] ? best(L.offers[k.slice(3)]) : null) : hitN(L, k, sd).pct);
+  const v = new Map(rows.map(e=>[e, k==='name' ? 0 : f(e, refLine(e, PP.mk), sd)]));
+  return rows.sort((x,y)=>{ const a = v.get(x), b = v.get(y), n = x.name.localeCompare(y.name);
+    return k==='name' ? n*dir : a==null || b==null ? (a==null)-(b==null) || n : (b-a)*dir || n; });   // chi non ha il dato resta in fondo in entrambi i versi
+}
+function tableHTML(rows){
+  const m = PP.mk, sd = state.overOnly ? 'over' : state.side, bin = STATS[m].bin, qt = rows.some(e=>refLine(e,m).n), bks = qt && sd==='over' ? BK : [];
+  const H = [['name','Giocatore'],['line',bin?'Esito':sd==='over'?'Over':'Under'],['prob','Voto'], ...bks.map(b=>['bk:'+b, ABBR[b]]), ...(qt?[['ev','Valore atteso']]:[]), ...(bin?[]:[['proj','Proiez.']]),['l5','L5'],['l10','L10'],['l20','L20'],['sea','Stag.'],['h2h','H2H'], ...(bin?[]:[['a10','Media L10']]), ['dvp','Difesa vs ruolo']];
+  const pc = h => `<td style="color:${col(h.pct)}" title="${h.txt}">${h.pct==null?'–':h.pct+'%'}</td>`;
+  return `<div class="tblWrap"><table class="ptable"><thead><tr>${H.map(([k,l])=>{ const on = PP.sort.k===k; return `<th scope="col" class="${k==='name'?'pl':''}" aria-sort="${on?(PP.sort.dir>0===(k==='name')?'ascending':'descending'):'none'}"><button data-bx="th" data-k="${k}">${esc(l)}<i>${on?(PP.sort.dir>0===(k==='name')?'↑':'↓'):''}</i></button></th>`; }).join('')}<th><span class="sr">Preferito</span></th></tr></thead><tbody>
+  ${rows.map(e=>{ const L = refLine(e,m), pj = projOf(L), pr = probOf(L, sd), v = evOf(L, sd), a = e.p ? avgN(e, m) : null, mt = e.p ? matchup(e.p, m, 'over') : null, ed = pj && !pj.bin ? pj.proj-L.line : null, up = x => sd==='over' ? x>0 : x<0;
+    const src = L.nb ? '' : L.leg && L.leg.kind==='manuale' ? 'mia linea' : 'stima';
+    return `<tr data-bx="open" data-e="${esc(e.id)}" data-mk="${m}"><td class="pl"><button data-bx="open" data-e="${esc(e.id)}" data-mk="${m}">${esc(e.name)}</button><small>${esc(e.team ? `${e.team} ${e.home?'vs':'@'} ${e.opp}` : e.label)}${e.p&&e.p.doubt?' · <b class="dubbio">in dubbio</b>':''}${e.p?'':' · identità non verificata'}</small></td>
+      <td><b>${lineTxt2(L)}</b>${src?`<small>${src}</small>`:''}</td><td class="vt">${votoHTML(pr)}</td>
+      ${bks.map(b=>{ const o = L.offers[b]; return o ? `<td><b class="${best(o)===L.bestDec && Object.values(L.offers).some(x=>best(x)<L.bestDec)?'best':''}">${fmt(best(o),2)}</b>${VN.old(o[0].ts)}</td>` : '<td class="na">–</td>'; }).join('')}
+      ${qt?`<td${v==null?' class="na">–':` style="color:var(--${v>0?'over':'under'})">${v>=0?'+':''}${fmt(v*100)}%`}</td>`:''}
+      ${bin?'':`<td>${ed==null?'–':`${fmt(pj.proj)}<small style="color:var(--${up(ed)?'over':'under'})">${ed>=0?'+':''}${fmt(ed)}</small>`}</td>`}
+      ${['l5','l10','l20','sea','h2h'].map(k=>pc(hitN(L,k,sd))).join('')}
+      ${bin?'':`<td>${a==null?'–':fmt(a)}</td>`}<td>${mt?`<span style="color:${rCol(sd==='over'?mt.rankMost:31-mt.rankMost)}">${ord(mt.rankMost)}</span>`:'–'}</td><td>${starBtn(L)}</td></tr>`; }).join('')}
+  </tbody></table></div><p class="sub tnote">Tocca una colonna per ordinare. Voto: probabilità stimata dal modello, in lettere. L5–H2H: quante volte è già successo, non una previsione. Difesa vs ruolo: 1ª = concede di più.</p>`;
+}
+/* 1° quarto senza quote: si dice, e si porta all'importazione */
+const q1Note = rows => perOf(PP.mk)==='q1' && !rows.some(e=>refLine(e,PP.mk).n) ? '<div class="nota">Quote del 1° quarto non disponibili in automatico: le linee qui sotto sono stime, calcolate solo su dati del 1° quarto. <button class="lk" data-bx="imp">Inserisci o importa quote</button></div>' : '';
 PP.renderCards = function(){
-  const rows = entRows(), s = $('ppSort').value;
-  const m = PP.mk, key = e => { const L = refLine(e,m), pj = projOf(L), mt = e.p ? matchup(e.p, m, 'over') : null;
-    return {sea:()=>hitN(L,'sea').pct ?? -1, h2h:()=>hitN(L,'h2h').pct ?? -1, l5:()=>hitN(L,'l5').pct ?? -1, l10:()=>hitN(L,'l10').pct ?? -1, l20:()=>hitN(L,'l20').pct ?? -1,
-      dvp:()=>mt ? -mt.rankMost : -99, grade:()=>mt ? mt.score : -1, edge:()=>pj&&!pj.bin ? pj.proj-L.line : -99, proj:()=>pj&&!pj.bin ? pj.proj : -1, best:()=>L.bestDec, offers:()=>L.nb*1000+e.n}[s](); };
-  rows.sort((x,y)=> s==='name' ? x.name.localeCompare(y.name) : s==='game' ? ((x.start||0)-(y.start||0))||x.name.localeCompare(y.name) : (key(y)-key(x))||x.name.localeCompare(y.name));
+  const tab = state.view==='table', rows = sorted(entRows(), tab && !state.overOnly ? state.side : 'over');
   $('count').textContent = rows.length + (rows.length===1 ? ' giocatore' : ' giocatori');
+  $('ppSort').value = PP.sort.k;
   drawFilt();
   document.querySelectorAll('#ppTabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.m===PP.mk); b.setAttribute('aria-selected', b.dataset.m===PP.mk); });
-  const el = $('list'), n = Math.min(PP.cardMax, rows.length);
-  el.innerHTML = '<div class="ppMeta bxMeta" style="margin-bottom:10px"></div>' + (!rows.length ? `<div class="empty" style="margin-top:12px">${emptyWhy()}</div>`
-    : `<div class="prl">${rows.slice(0,n).map(e=>row(e)).join('')}</div>${rows.length>n?`<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="cmore">Mostra altri ${Math.min(40,rows.length-n)} (${n} di ${rows.length})</button>`:''}`);
-  drawMeta();
+  const el = $('list'), n = Math.min(PP.cardMax, rows.length), sc = el.dataset.m===PP.mk && el.querySelector('.tblWrap')?.scrollLeft || 0;   // ordinando si resta sulla colonna; cambiando mercato si riparte
+  el.innerHTML = '<div class="ppMeta bxMeta"></div>' + (rows.length ? q1Note(rows) : '') + (!rows.length ? `<div class="empty" style="margin-top:12px">${emptyWhy()}</div>`
+    : tab ? tableHTML(rows) : `<div class="prl">${rows.slice(0,n).map(e=>row(e)).join('')}</div>${rows.length>n?`<button class="btn" style="width:100%;justify-content:center;margin-top:8px" data-bx="cmore">Mostra altri ${Math.min(40,rows.length-n)} (${n} di ${rows.length})</button>`:''}`);
+  if(sc && el.querySelector('.tblWrap')) el.querySelector('.tblWrap').scrollLeft = sc;
+  el.dataset.m = PP.mk; drawMeta();
 };
 
 /* ---------- Markets: classifiche con metrica esplicita; solo righe con quote e storico reale ---------- */
 const MKS = {mk:''};
-const avgN = (e, m, n = 10) => { const lg = has(e.p.logs, m).slice(0, n); return lg.length ? lg.reduce((a, g)=>a+g[m], 0)/lg.length : null; };
+const avgN = (e, m, n = 10) => { const lg = has(games(e.p).logs, m).slice(0, n); return lg.length ? lg.reduce((a, g)=>a+g[m], 0)/lg.length : null; };
 const mtOf = c => c[0].p ? matchup(c[0].p, c[1], 'over') : null;
 const SEC = [
   ['Hit rate più alto · ultime 10', '% di partite, sulle ultime 10, in cui il giocatore ha superato la linea.', c=>hitN(c[2],'l10').pct, v=>v+'%', v=>v>0],
@@ -2349,7 +2223,7 @@ PP.teamSheet = function(t){
 PP.openTeam = function(t){ T.mk = ''; T.max = 20; GX.go({team:t, p:null, stat:null, side:'over', sel:null, fopen:false}); };
 PP.open = function(id, mk){
   ensure(); const e = PP.byId.get(id); if(!e) return;
-  if(e.p){ plSet(e.p); const s = mk && e.p.lines[mk]!==undefined ? mk : (ORD1.find(m=>e.p.lines[m]!==undefined) || Object.keys(e.p.lines)[0]); openSheet(e.p.name, s, 'over'); return; }
+  if(e.p){ const s = mk && e.p.lines[mk]!==undefined ? mk : (ORD1.find(m=>e.p.lines[m]!==undefined) || Object.keys(e.p.lines)[0]); openSheet(e.p.name, s, 'over'); return; }
   GX.go({p:null, ent:e.id, stat:null, side:'over', sel:null, fopen:false});
 };
 
@@ -2432,32 +2306,36 @@ document.addEventListener('click', e=>{
   if(a==='unfav'){ BF = BF.filter(f=>f.k!==b.dataset.k); saveBF(); rerenderAll(); drawFavs(); return; }
   if(a==='team'){ e.stopPropagation(); PP.openTeam(b.dataset.t); return; }
   if(a==='tmk' || a==='tds' || a==='tmore'){ const T = PP.team; if(a==='tmk'){ T.mk = b.dataset.m; T.max = 20; } else if(a==='tds') T.ds = b.dataset.s; else T.max += 20; const sc = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = sc; drawMeta(); return; }
-  if(a==='mk'){ PP.mk = b.dataset.m; PP.cardMax = 40; PP.renderCards(); return; }
+  if(a==='mk'){ PP.mk = b.dataset.m; PP.cardMax = 40; renderList(); return; }
+  if(a==='th'){ const k = b.dataset.k; PP.sort = {k, dir:PP.sort.k===k ? -PP.sort.dir : 1}; PP.renderCards(); const x = document.querySelector(`#list [data-bx=th][data-k="${CSS.escape(k)}"]`); if(x) x.focus({preventScroll:true}); return; }
+  if(a==='fx'){ if(b.dataset.k==='mie') state.realOnly = false; else PP.f[b.dataset.k] = DEFF[b.dataset.k]; renderList(); return; }
+  if(a==='imp'){ goTab('fav'); const d = document.querySelector('#trImp').closest('details'); d.open = true; d.scrollIntoView({block:'center'}); return; }
   if(a==='entgame' || a==='entsearch'){ const cl = $('sheet').querySelector('[data-close]'); if(cl) cl.click();
     if(a==='entgame'){ state.game = +b.dataset.gi; state.q = ''; $('search').value = ''; }
     else { state.game = null; state.q = b.dataset.n; $('search').value = b.dataset.n; }
     goTab('props'); renderGames(); PP.cardMax = 40; renderList(); return; }
+  if(a==='ricarica'){ location.reload(); return; }
   if(a==='allgames'){ state.game = null; renderGames(); PP.cardMax = 40; renderList(); return; }
   if(a==='cmore'){ PP.cardMax += 40; PP.renderCards(); return; }
   if(a==='mmk'){ MKS.mk = b.dataset.m; PP.renderMarkets(); return; }
-  if(a==='pload'){ const x = lsP()[+b.dataset.i]; if(!x) return; PP.f = {...DEFF, ...x.f}; PP.mk = x.mk || PP.mk; state.q = x.q || ''; $('search').value = state.q; state.game = (x.game!=null && x.game < GAMES.length) ? x.game : null; $('ppSort').value = x.sort || 'offers'; renderGames(); PP.cardMax = 40; renderList(); return; }
+  if(a==='pload'){ const x = lsP()[+b.dataset.i]; if(!x) return; PP.f = {...DEFF, ...x.f}; PP.mk = x.mk || PP.mk; state.q = x.q || ''; $('search').value = state.q; state.game = (x.game!=null && x.game < GAMES.length) ? x.game : null; PP.sort = {k:x.sort || 'offers', dir:1}; renderGames(); PP.cardMax = 40; renderList(); return; }
   if(a==='pdel'){ const P = lsP(); P.splice(+b.dataset.i, 1); saveP(P); drawFilt(); return; }
   if(a==='login'){ $('loginErr').textContent = ''; $('loginDlg').showModal(); return; }
   if(a==='reload'){ if(Q.st!=='ready'){ Q.st = 'loading'; drawMeta(); } refresh(true); }
 }, true);
-document.addEventListener('change', e=>{ if(e.target.id==='ppSort'){ PP.cardMax = 40; PP.renderCards(); } });
+document.addEventListener('change', e=>{ if(e.target.id==='ppSort'){ PP.sort = {k:e.target.value, dir:1}; PP.cardMax = 40; PP.renderCards(); } });
 document.addEventListener('input', e=>{ const t = e.target, f = PP.f, M = {ppBook:'book', ppPos:'pos', ppTeam:'team', ppDvp:'dvp', ppSplit:'split'}, N = {ppMinL:'minl', ppOMin:'omin', ppOMax:'omax', ppLMin:'lmin', ppLMax:'lmax'};
   if(M[t.id]) f[M[t.id]] = t.value; else if(N[t.id]) f[N[t.id]] = Math.max(0, +t.value || 0); else return;
-  PP.cardMax = 40; PP.renderCards(); });
+  PP.cardMax = 40; renderList(); });
 let rst = 0;
 document.addEventListener('click', e=>{
-  if(e.target.closest('#ppFiltBtn')){ const p = $('ppFilt'); p.classList.toggle('hidden'); $('ppFiltBtn').setAttribute('aria-expanded', !p.classList.contains('hidden')); }
-  if(e.target.closest('#ppOk')){ $('ppFilt').classList.add('hidden'); $('ppFiltBtn').setAttribute('aria-expanded', 'false'); }
+  if(e.target.closest('#ppFiltBtn')){ const p = $('ppFilt'); p.classList.toggle('hidden'); $('ppFiltBtn').setAttribute('aria-expanded', !p.classList.contains('hidden')); renderPanels(); }
+  if(e.target.closest('#ppOk')){ $('ppFilt').classList.add('hidden'); $('ppFiltBtn').setAttribute('aria-expanded', 'false'); renderPanels(); }
   const rb = e.target.closest('#ppReset');   // conferma in due tocchi: nessun filtro si perde per sbaglio
   if(rb){ if(!rst){ rb.textContent = 'Confermi? Tocca ancora'; rst = setTimeout(()=>{ rst = 0; rb.textContent = 'Azzera tutto'; }, 4000); return; }
-    clearTimeout(rst); rst = 0; rb.textContent = 'Azzera tutto'; PP.f = {...DEFF}; state.q = ''; $('search').value = ''; state.game = null; renderGames(); PP.cardMax = 40; renderList(); }
+    clearTimeout(rst); rst = 0; rb.textContent = 'Azzera tutto'; PP.noFilt(); state.f = {...DEFAULT_F, n:state.f.n}; state.onoff = {}; state.q = ''; $('search').value = ''; state.game = null; renderGames(); PP.cardMax = 40; rerenderAll(); }
   if(e.target.closest('#ppPSave')){ const nm = $('ppPName').value.trim(); if(!nm) { $('ppPName').focus(); return; }
-    const P = lsP().filter(x=>x.name!==nm); P.push({name:nm, f:{...PP.f}, mk:PP.mk, sort:$('ppSort').value, game:state.game, q:state.q}); if(saveP(P)) $('ppPName').value = ''; drawFilt(); }
+    const P = lsP().filter(x=>x.name!==nm); P.push({name:nm, f:{...PP.f}, mk:PP.mk, sort:PP.sort.k, game:state.game, q:state.q}); if(saveP(P)) $('ppPName').value = ''; drawFilt(); }
 });
 document.addEventListener('keydown', e=>{ if((e.key==='Enter' || e.key===' ') && e.target.matches && e.target.matches('[data-bx=open][tabindex]')){ e.preventDefault(); PP.open(e.target.dataset.e, e.target.dataset.mk); } });
 loadCache(); drawMeta(); drawFavs(); refresh();
@@ -2546,9 +2424,9 @@ GX.go = ctx => {
 };
 GX.back = () => { if(GX.stack.length){ sheetCtx = GX.stack.pop(); renderSheet(); $('sheet').scrollTop = 0; } else closeSheet(); };
 const _close = window.closeSheet; window.closeSheet = function(){ GX.stack.length = 0; clearTimeout(GX.timer); _close(); };
-const _open = window.openSheet; window.openSheet = function(name, stat, side){
-  const ctx = {p:DATA.find(x=>x.name===name), stat, side:state.overOnly ? 'over' : (side||state.side), sel:null, fopen:false};
-  if(sheetCtx && $('sheetBg').classList.contains('open')) GX.go(ctx); else _open(name, stat, side);
+const _open = window.openSheet; window.openSheet = function(name, stat, side, X){
+  const np = DATA.find(x=>x.name===name), ctx = {p:np, stat, side:state.overOnly ? 'over' : (side||state.side), sel:null, fopen:false, adj:X && X!==np.lines[stat] ? X : null};
+  if(sheetCtx && $('sheetBg').classList.contains('open')) GX.go(ctx); else _open(name, stat, side, X);
 };
 
 /* --- 5) pagina partita: Prop Progress Chart + riepilogo + boxscore --- */
@@ -2587,7 +2465,7 @@ GX.gameSheet = function(c){
   const g = GX.mem.get(c.eid);
   if(!g){
     if(!c.err && !GX.pend.has(c.eid)) GX.game(c.eid).then(()=>{ if(sheetCtx===c) renderSheet(); }, e=>{ c.err = humanErr(e, 'partita ESPN'); if(sheetCtx===c) renderSheet(); });
-    return shh(c, c.err ? 'errore' : 'caricamento…') + (c.err ? `<div class="bxMeta err">⚠️ Partita non scaricabile da ESPN (${esc(c.err)}). I dati del grafico storico restano validi.<br><button class="btn" data-gx="retry">Riprova</button></div>` : '<div class="bxMeta">⏳ Carico play-by-play e boxscore da ESPN…</div>');
+    return shh(c, c.err ? 'errore' : 'caricamento…') + (c.err ? `<div class="bxMeta err">Partita non scaricabile da ESPN (${esc(c.err)}). I dati del grafico storico restano validi.<br><button class="btn" data-gx="retry">Riprova</button></div>` : '<div class="bxMeta">Carico play-by-play e boxscore da ESPN…</div>');
   }
   const q1 = perOf(c.stat)==='q1', GL = q1 ? GSQ : GS, row = c.p ? GX.aid(g, c.p.name) : null, stat = GL.some(s=>s[0]===c.stat) ? c.stat : GL[0][0], L = c.p && c.p.lines && c.p.lines[stat];
   const live = g.st==='in', tms = [...g.teams].sort((a,b)=>a.home-b.home);   // trasferta, poi casa
@@ -2602,13 +2480,13 @@ GX.gameSheet = function(c){
   return `${shh(c, `${esc(c.tm)} ${c.home?'vs':'@'} ${esc(c.opp)} · ${when}`)}
     <div class="bxMeta ${live?'':''}" style="margin-top:10px"><b>${esc(away.ab)} ${away.score} – ${home.score} ${esc(home.ab)}</b> · ${status}${live?' · si aggiorna ogni 30 s':''}</div>
     ${c.p ? `<div class="pillbar">${GL.map(([k,l])=>`<button class="${k===stat?'on':''}" data-gx="gstat" data-s="${k}">${l}</button>`).join('')}</div>` : ''}
-    ${!c.p ? '' : !row ? `<div class="bxMeta err">⚠️ <b>${esc(c.p.name)}</b> non è stato riconosciuto in modo univoco nel boxscore ESPN di questa partita: non mostro la progressione per non attribuire eventi a un altro giocatore. Qui sotto trovi comunque il boxscore.</div>`
+    ${!c.p ? '' : !row ? `<div class="bxMeta err"><b>${esc(c.p.name)}</b> non è stato riconosciuto in modo univoco nel boxscore ESPN di questa partita: non mostro la progressione per non attribuire eventi a un altro giocatore. Qui sotto trovi comunque il boxscore.</div>`
       : row.dnp ? `<div class="bxMeta err">Il giocatore non è entrato in questa partita (DNP).</div>`
       : !g.ev.length ? `<div class="bxMeta err">Timeline non disponibile per questa partita (nessun play-by-play): mostro solo il riepilogo finale.</div>` : ''}
     ${s ? `<div class="gxTop"><div><small>${esc(GL.find(x=>x[0]===stat)[1])}${live?' finora':''}</small><b style="color:${L!=null&&!STATS[stat].bin?(s.total>L?'var(--over)':'var(--under)'):'var(--text)'}">${s.total}</b></div>
       ${L!=null&&!STATS[stat].bin?`<div><small>Linea</small><b>${fmt(L)}</b></div><div><small>Esito</small><b style="color:${s.total>L?'var(--over)':'var(--under)'}">${live?(s.total>L?'sopra':'sotto')+' per ora':(s.total===L?'Pari':s.total>L?'Over':'Under')}</b></div>`:''}</div>
       ${bar(c, stat, g, row)}<div class="gxPer">${perT}</div>
-      ${mism ? `<div class="bxMeta err">⚠️ Differenza tra play-by-play (${s.total}) e ${q1?'dato salvato':'boxscore ESPN'} (${bv}) per ${esc(GL.find(x=>x[0]===stat)[1])}: il feed ESPN può omettere eventi. Il grafico segue il play-by-play, il totale ufficiale è quello del boxscore.</div>` : `<p class="sub">${live?'Dati in corso, non ancora definitivi. ':''}${q1 && bv==null ? 'Solo eventi del 1° quarto; nessun dato salvato con cui confrontarli.' : `Totale del grafico uguale al ${q1?'dato del 1° quarto salvato':'boxscore ESPN'}${bv!=null?` (${bv})`:''}.`}</p>`}` : ''}
+      ${mism ? `<div class="bxMeta err">Differenza tra play-by-play (${s.total}) e ${q1?'dato salvato':'boxscore ESPN'} (${bv}) per ${esc(GL.find(x=>x[0]===stat)[1])}: il feed ESPN può omettere eventi. Il grafico segue il play-by-play, il totale ufficiale è quello del boxscore.</div>` : `<p class="sub">${live?'Dati in corso, non ancora definitivi. ':''}${q1 && bv==null ? 'Solo eventi del 1° quarto; nessun dato salvato con cui confrontarli.' : `Totale del grafico uguale al ${q1?'dato del 1° quarto salvato':'boxscore ESPN'}${bv!=null?` (${bv})`:''}.`}</p>`}` : ''}
     ${sum ? `<h3 class="gxh">Riepilogo</h3><div class="gxSum">${sum.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
     <h3 class="gxh">Boxscore</h3>${tms.map(t=>boxTable(g, t.id, row&&row.id)).join('')}
     <p class="sub" style="margin:10px 0 4px">Fonte: ESPN (play-by-play e boxscore della partita ${esc(c.eid)}), letto il ${new Date(g.at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}. ${g.ev.length?'Progressione ricostruita dagli eventi: punti, rimbalzi, assist, triple.':''}</p>`;
@@ -2698,12 +2576,12 @@ GX.shotHTML = function(c, p){
   if(!ids.length && sc.mode!=='defense') return head + `<div class="bxMeta">Nessuna partita nel filtro ${sc.split==='h2h'?'(nessun precedente contro '+esc(p.opp)+')':''}.</div>`;
   if(!ready(c, p) && !sc.partial){
     const need = (sc.mode==='defense' ? [] : ids).filter(i=>!GX.mem.has(i)).length + (needOpp(sc) ? (sc.oppList ? oppIds(sc.oppList, sc.split).filter(i=>!GX.mem.has(i)).length : DEFCAP) : 0);
-    if(sc.busy) return head + `<div class="bxMeta">⏳ Scarico le partite da ESPN: ${sc.prog?sc.prog[0]+'/'+sc.prog[1]:'…'}</div>`;
-    if(sc.auto && !sc.err){ setTimeout(()=>GX.loadShots(c, p), 0); return head + '<div class="bxMeta">⏳ Preparo il download…</div>'; }
-    return head + `<div class="bxMeta">${sc.err?`⚠️ ${esc(sc.err)}<br>`:''}Servono circa <b>${need}</b> partite da ESPN (~${(need*0.47).toFixed(1)} MB la prima volta, poi restano in cache sul telefono).<br><button class="btn" data-gx="sload">${sc.err?'Riprova':'Carica Shot Chart'}</button></div>`;
+    if(sc.busy) return head + `<div class="bxMeta">Scarico le partite da ESPN: ${sc.prog?sc.prog[0]+'/'+sc.prog[1]:'…'}</div>`;
+    if(sc.auto && !sc.err){ setTimeout(()=>GX.loadShots(c, p), 0); return head + '<div class="bxMeta">Preparo il download…</div>'; }
+    return head + `<div class="bxMeta">${sc.err?`${esc(sc.err)}<br>`:''}Servono circa <b>${need}</b> partite da ESPN (~${(need*0.47).toFixed(1)} MB la prima volta, poi restano in cache sul telefono).<br><button class="btn" data-gx="sload">${sc.err?'Riprova':'Carica Shot Chart'}</button></div>`;
   }
   const D = collect(c, p);
-  if(!D.games && !D.og) return head + `<div class="bxMeta">${sc.err?`⚠️ ${esc(sc.err)}<br>`:''}Nessuna partita disponibile.<br><button class="btn" data-gx="sload">Riprova</button></div>`;
+  if(!D.games && !D.og) return head + `<div class="bxMeta">${sc.err?`${esc(sc.err)}<br>`:''}Nessuna partita disponibile.<br><button class="btn" data-gx="sload">Riprova</button></div>`;
   const per = +sc.per, m = sc.mode, a = D.T.mine, f = D.T.allowed, r = D.T.ref;
   const pul = e => TIRO.pulisci(e, per).t, tiri = pul(m==='defense' ? D.allowed : D.mine), Z = MNPTiro, z = Z.conta(tiri), rif = Z.conta(pul(m==='edge' ? D.allowed : D.ref));
   const rows = Object.keys(Z.ZONE).map(k=>{ const cell = z[k], ref = pctv(rif[k]); return {k, cell, ref, diff:!cell[1] || ref==null ? null : pctv(cell)-ref, ok:Z.scarto(cell, rif[k])!=null}; });
@@ -2766,11 +2644,11 @@ GX.logo = (ab, s = 22) => `<img class="tlogo" width="${s}" height="${s}" alt="" 
 
 const standLine = (ab) => { const m = GX.get('stand', loadStand); if(!m.v) return m.err ? `<span class="sub">classifica non disponibile (${esc(m.err)})</span>` : '<span class="sub">classifica…</span>';
   const s = m.v[ab]; return s ? `<b>${s.seed}ª</b> ${esc(s.conf)} · ${s.w}-${s.l} · serie ${esc(s.streak)} · ultime 10: ${esc(s.l10)} · ${esc(s.pf)} fatti / ${esc(s.pa)} subiti (${esc(s.diff)})` : '<span class="sub">squadra non presente in classifica</span>'; };
-const recent = (ab, n = 5) => { const tid = tidOf(ab); if(!tid) return '<div class="bxMeta">⏳ …</div>'; const m = sched(tid);
-  if(!m.v) return m.err ? `<div class="bxMeta err">Calendario non disponibile (${esc(m.err)})</div>` : '<div class="bxMeta">⏳ Partite recenti…</div>';
+const recent = (ab, n = 5) => { const tid = tidOf(ab); if(!tid) return '<div class="bxMeta">…</div>'; const m = sched(tid);
+  if(!m.v) return m.err ? `<div class="bxMeta err">Calendario non disponibile (${esc(m.err)})</div>` : '<div class="bxMeta">Partite recenti…</div>';
   return `<div class="gxPer">${m.v.slice(-n).reverse().map(x=>`<span class="pc" title="${new Date(x.date).toLocaleDateString('it-IT')}"><small>${x.home?'vs':'@'} ${esc(x.opp)}</small><b style="color:${x.win?'var(--over)':'var(--under)'}">${x.win?'V':'S'} ${x.pf}-${x.pa}</b></span>`).join('')}</div>`; };
 const injList = (ab) => { const tid = tidOf(ab); const m = GX.get('inj', loadInj);
-  if(!m.v) return m.err ? `<div class="bxMeta err">Infortuni non disponibili (${esc(m.err)})</div>` : '<div class="bxMeta">⏳ Infortuni…</div>';
+  if(!m.v) return m.err ? `<div class="bxMeta err">Infortuni non disponibili (${esc(m.err)})</div>` : '<div class="bxMeta">Infortuni…</div>';
   const l = m.v[tid] || []; if(!l.length) return '<div class="bxMeta">Nessun infortunio segnalato da ESPN per questa squadra.</div>';
   const mon = new Set(DATA.map(p=>GX.norm(p.name)));
   return `<div class="injl">${l.slice(0, 10).map(i=>`<div class="inj"><b>${esc(i.n)}</b>${mon.has(GX.norm(i.n))?' <span title="Giocatore monitorato dall\'app">★</span>':''} <span class="tag ${i.st==='Out'?'dub':''}">${esc(i.st)}</span><div class="sub">${esc(i.c.length>150?i.c.slice(0,150)+'…':i.c)}</div></div>`).join('')}</div><p class="sub">Fonte: ESPN, aggiornato ${m.v._at?new Date(m.v._at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}. Le note sono di ESPN, non una previsione dell'app.</p>`; };
@@ -2939,7 +2817,7 @@ function simMnp(p, stat, side){
   obs.sort((a, b)=>b.g.date - a.g.date);
   const dif = obs.map(o=>o.v-o.ref), dps = obs.filter(o=>o.ref>0).map(o=>(o.v-o.ref)/o.ref*100), better = obs.filter(o=>o.v>o.ref).length, c = v => v>=0?'var(--over)':'var(--under)';
   const ad = mean(dif), adp = mean(dps), pg = GX.pgOf(obs.length);
-  return `<h2>🆚 Giocatori simili contro ${esc(p.opp)} · ${STATS[stat].short}</h2><div class="box"><div class="cmp">
+  return `<h2>Giocatori simili contro ${esc(p.opp)} · ${STATS[stat].short}</h2><div class="box"><div class="cmp">
     <div class="kpi"><b style="color:${c(ad)}">${ad>=0?'+':''}${fmt(ad, 2)}</b><small>Scarto medio</small></div><div class="kpi"><b style="color:${c(adp)}">${adp>=0?'+':''}${Math.round(adp)}%</b><small>Scarto medio %</small></div>
     <div class="kpi"><b style="color:${col(Math.round(better/obs.length*100))}">${Math.round(better/obs.length*100)}%</b><small>Sopra la propria media (${better}/${obs.length})</small></div></div>
     <table><thead><tr><th>Data</th><th style="text-align:left">Giocatore</th><th>MIN</th><th>Media</th><th>Risult.</th><th>Diff %</th></tr></thead><tbody>
