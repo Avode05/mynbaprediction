@@ -407,7 +407,7 @@
   .cols2{display:grid;gap:0 24px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}}body.dock .cols2{grid-template-columns:minmax(0,1fr)}
   .hlist.one{grid-template-columns:minmax(0,1fr);gap:0}.one .hrow{background:none;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:12px 2px}.one .badge{background:none;font-family:var(--num);font-size:26px;padding:0}.one .badge small{font-family:system-ui,sans-serif}
   .how summary,.aiMore summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;padding:10px 0}
-  .avx{position:relative;flex:0 0 auto;display:inline-grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%;background:color-mix(in srgb,var(--t) 40%,var(--card));box-shadow:0 0 0 2px var(--t);font-weight:800;font-size:calc(var(--s)*.34);overflow:hidden}.avx .hs{position:absolute;inset:0;width:100%;height:100%;margin:0}
+  .avx{position:relative;flex:0 0 auto;display:inline-grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%;background:color-mix(in srgb,var(--t) 40%,var(--card));box-shadow:0 0 0 2px var(--t);font-weight:800;font-size:calc(var(--s)*.34);overflow:hidden}.avx .hs{position:absolute;inset:0;width:100%;height:100%;margin:0;background:color-mix(in srgb,var(--t) 40%,var(--card))}
   .bars{position:relative;display:flex;align-items:flex-end;gap:3px;height:44px;flex:0 0 118px}.bars i{flex:1;border-radius:3px 3px 1px 1px}.bars::after{content:"";position:absolute;left:-3px;right:-3px;bottom:var(--x);border-top:1.5px dashed #e8edf7b0}
   .ringp{--sz:66px;flex:0 0 auto;width:var(--sz);height:var(--sz);border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--card) 82%,transparent 83%),conic-gradient(var(--c) calc(var(--p)*1%),var(--card2) 0)}
   .ringp b{font-family:var(--num);font-size:25px;line-height:1}.ringp>span{font-size:9.5px;color:var(--muted);font-weight:600}
@@ -1069,7 +1069,7 @@ function goodMatchups(){
   const seen = new Set();
   return res.filter(r => !seen.has(r.p.name) && seen.add(r.p.name));
 }
-const AV = (name, team, size=42) => `<span class="avx" style="${team?teamVars(team):'--t:#475569;--g1:#475569;--g2:#475569;--gt:#475569'};--s:${size}px">${initials(name)}${PP.photo(name, size)}</span>`;
+const AV = (name, team, size=42) => `<span class="avx" data-n="${esc(name)}" style="${team?teamVars(team):'--t:#475569;--g1:#475569;--g2:#475569;--gt:#475569'};--s:${size}px">${initials(name)}${PP.photo(name, size)}</span>`;
 const barsHTML = (all, s, X) => { const l = has(all, s).slice(0,10).reverse(), mx = Math.max(X*1.5, ...l.map(g=>+g[s]), 1), h = l.filter(g=>g[s]>X).length;
   return l.length ? `<div class="bars" role="img" aria-label="Sopra ${fmt(X)} in ${h} delle ultime ${l.length}" style="--x:${X/mx*100}%">${l.map(g=>`<i style="height:${Math.max(5,g[s]/mx*100)}%;background:var(--${g[s]>X?'over':g[s]===X?'mid':'under'})"></i>`).join('')}</div>` : ''; };
 const ringHTML = v => `<div class="ringp" role="img" aria-label="Voto del modello ${grade(v)}, probabilità stimata ${v}%" title="Probabilità stimata ${v}%" style="--p:${v};--c:${mCol(v)}"><b>${votoHTML(v)}</b><span>voto</span></div>`;
@@ -2923,8 +2923,25 @@ GX.playHTML = p => {
     <p class="sub" style="margin-top:6px">Tiri liberi: media delle ultime ${l.length} partite dal boxscore ESPN. Gli altri Play Type richiedono dati di tracciamento (Synergy / NBA Stats) che nessuna fonte gratuita già integrata fornisce: non li stimo. Il tipo di tiro è nello Shot Chart; Catch &amp; Shoot e Pull Up non sono forniti da ESPN.</p></details>`;
 };
 
-/* 6) headshot (CDN pubblico NBA, id NBA delle quote PropLine); se non carica, resta il nome */
-PP.photo = (name, s) => { const e = PP.entOf(name), id = e && e.pl && String(e.pl.key).split(':')[1]; return id && /^\d+$/.test(id) ? `<img class="hs" width="${s}" height="${s}" loading="lazy" alt="" src="https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png" onerror="this.remove()">` : ''; };
+/* 6) facce: rose ESPN delle squadre in campo, lette una volta al giorno (nome → id); senza, id NBA delle quote; se la foto manca restano le iniziali */
+const FOTO = PP.foto = {id:{}, chiesta:false};
+FOTO.metti = id => { FOTO.id = id; document.querySelectorAll('.avx[data-n]').forEach(x=>{ if(!x.querySelector('img')) x.insertAdjacentHTML('beforeend', PP.photo(x.dataset.n, x.clientWidth)); }); };
+FOTO.carica = async () => {
+  const sq = Object.keys(TEAMS).sort(), k = new Date().toISOString().slice(0,10) + sq.join(); let c = null;
+  try{ c = JSON.parse(localStorage.getItem('mnp-foto')||'null'); }catch(e){}
+  if(c) FOTO.id = c.id;
+  if(c && c.k===k) return;
+  const rose = await Promise.allSettled(sq.map(t=>GX.J(GX.ESPN+'teams/'+t.toLowerCase()+'/roster'))), id = {}, doppi = new Set();
+  for(const r of rose) for(const a of (r.value && r.value.athletes) || []){ const n = GX.norm(a.displayName); if(id[n]) doppi.add(n); if(/^\d+$/.test(a.id)) id[n] = a.id; }
+  doppi.forEach(n=>delete id[n]);   // due omonimi: meglio le iniziali che la faccia sbagliata
+  FOTO.metti({...FOTO.id, ...id});
+  if(rose.every(r=>r.value)) try{ localStorage.setItem('mnp-foto', JSON.stringify({k, id})); }catch(e){}
+};
+PP.photo = (name, s) => {
+  if(!FOTO.chiesta && DATA.length){ FOTO.chiesta = true; FOTO.carica(); }
+  const e = PP.entOf(name), nba = e && e.pl && String(e.pl.key).split(':')[1], es = FOTO.id[GX.norm(name)];
+  const src = es ? `https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${es}.png&w=200&h=146` : /^\d+$/.test(nba||'') ? `https://cdn.nba.com/headshots/nba/latest/260x190/${nba}.png` : '';
+  return src ? `<img class="hs" width="${s}" height="${s}" loading="lazy" alt="" src="${src}" onerror="this.remove()">` : ''; };
 
 /* 7) ticker: apre la partita (stesso foglio di Prop Progress, senza giocatore) */
 const openTick = a => GX.go({game:true, eid:a.dataset.e, p:null, stat:'pts', tm:a.dataset.a, opp:a.dataset.h, home:false, sel:null});
