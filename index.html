@@ -541,7 +541,7 @@
     <div class="info"><h3>🔗 Props correlate</h3><p>Nella scheda giocatore: nelle partite giocate insieme, quanto spesso un altro giocatore della partita è andato Over la sua linea quando questo giocatore ha superato la sua, confrontato con quanto succede di solito. Servono almeno 5 partite. È una tendenza, non una causa.</p></div>
     <div class="info"><h3>🔴 Live</h3><p>Durante le partite, in cima alla scheda AI: i Consigli AI e i tuoi preferiti con il valore attuale, la barra verso la linea e quanto manca. Dati ESPN, aggiornati ogni minuto mentre una partita è in corso.</p></div>
     <div class="info"><h3>Linee</h3><p><span class="tag man">MIA LINEA</span> inserita da te · <span class="tag book">BOOKMAKER</span> scaricata automaticamente · <span class="tag est">STIMATA</span> calcolata dalle medie. Le quote che inserisci servono anche per la probabilità implicita.</p></div>
-    <div class="info"><h3>Quote dei bookmaker (Giocatori e Bacheca)</h3><p>Le schede <b>Giocatori</b> e la <b>Bacheca</b> sono due viste degli stessi dati: ogni riga è una linea di un giocatore con le quote Over di ePlay24, Lottomatica e William Hill (private: si scaricano dopo l'accesso con password; via PropLine, solo Full Game, soglie "N+" = linea N−0,5). Se lo stesso bookmaker ha più offerte sulla stessa linea le vedi tutte (es. 2,08 · 2,06). Tocca un giocatore o una riga per il dettaglio completo, con tutte le linee e le fonti con data. <span class="tag dub">IDENTITÀ NON VERIFICATA</span> = giocatore presente solo nelle quote PropLine: non c'è una corrispondenza sicura con le statistiche ESPN, quindi i dati restano separati. Le stime del modello e le linee storiche sono sempre etichettate e non sono quote.</p></div>
+    <div class="info"><h3>Quote dei bookmaker (Giocatori e Bacheca)</h3><p>Le schede <b>Giocatori</b> e la <b>Bacheca</b> sono due viste degli stessi dati: ogni riga è una linea di un giocatore con le quote Over di ePlay24, Lottomatica e William Hill (private: si apre una volta il link di attivazione o si inserisce la password, poi il dispositivo si aggiorna da solo; via PropLine, solo Full Game, soglie "N+" = linea N−0,5). Se lo stesso bookmaker ha più offerte sulla stessa linea le vedi tutte (es. 2,08 · 2,06). Tocca un giocatore o una riga per il dettaglio completo, con tutte le linee e le fonti con data. <span class="tag dub">IDENTITÀ NON VERIFICATA</span> = giocatore presente solo nelle quote PropLine: non c'è una corrispondenza sicura con le statistiche ESPN, quindi i dati restano separati. Le stime del modello e le linee storiche sono sempre etichettate e non sono quote.</p></div>
     <div class="info"><h3>📊 Grafico partita (Prop Progress)</h3><p>Tocca una barra dello storico: si apre la partita con l'andamento cumulativo per quarto (Q1–Q4/OT) e la linea della prop, le statistiche del giocatore e il boxscore di entrambe le squadre. Fonte: play-by-play e boxscore ESPN, scaricati solo all'apertura. Se per una partita ESPN non fornisce il play-by-play, lo dice e mostra solo il boxscore: la progressione non viene mai ricostruita. Se i totali del play-by-play differiscono dal boxscore compare un avviso. Per la partita in corso si aggiorna ogni 30 secondi.</p></div>
     <div class="info"><h3>🎚️ Soglia ±, linea blu e dettaglio per partita</h3><p>Nella scheda giocatore i pulsanti − / + spostano una <b>soglia di analisi</b> (passi di 1, minimo 0,5): barre, hit rate e medie si ricalcolano, mentre la linea del bookmaker resta invariata (↺ torna al mercato). La <b>linea blu</b> sovrappone al grafico minuti, Usage% o una classifica avversaria con scala propria. Passando sopra una barra (su telefono: un tocco) compaiono data, avversario, casa/trasferta, risultato, minuti, Usage%, tiri, +/−, compagni assenti e rank attuale dell'avversario; la linea di chiusura storica non viene conservata e resta <b>N/D</b>. Su schermi larghi (≥1180 px) la scheda si affianca alla lista; da 1400 px i filtri stanno in una colonna a destra, sotto compaiono dal pulsante Filtri.</p></div>
     <div class="info"><h3>📐 Usage%, classifiche avversarie e Giocatori simili</h3><p><b>Usage%</b> è calcolato dal boxscore ESPN (formula standard con tiri, tiri liberi, palle perse e minuti di squadra), solo su richiesta (~0,5 MB a partita); le partite senza dato restano escluse dal filtro. <b>Classifiche avversarie</b>: #1 = difesa più permissiva (più favorevole all'Over), il contrario di alcuni siti; le finestre L5/L10/L15 esistono solo per i <i>punti concessi</i> (calcolati dallo scoreboard ESPN), le altre metriche sono N/D. <b>Giocatori simili</b>: "Per ruolo" usa la posizione; "Per MyNbaPrediction" prende i 10 giocatori monitorati più vicini (distanza su minuti, punti, rimbalzi, assist, triple, tiri e tiri liberi nelle ultime 20) e mostra le loro partite contro lo stesso avversario. <b>Play Type</b> (Spot Up, Transition, Pull Up, Catch &amp; Shoot…) non è disponibile da fonti gratuite: resta N/D. Le foto vengono dalla CDN pubblica NBA e scompaiono se non caricano. Le categorie Triple, Recuperi, Stoppate, S+B, Doppia/Tripla doppia usano le linee PropLine quando ci sono.</p></div>
@@ -1926,7 +1926,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 /* ---------------- Raccolta unica Player Props (PP) ----------------
    Un solo modello in memoria per le due viste (schede e Bacheca) e per il dettaglio giocatore:
    - giocatori e linee storiche: data.json (ESPN, The Odds API, stime del modello, linee inserite a mano);
-   - quote PropLine di ePlay24, Lottomatica e William Hill: lettura dal Worker dopo il login (il token resta solo in memoria, nessun segreto in questo file).
+   - quote PropLine di ePlay24, Lottomatica e William Hill: lettura dal Worker dopo il login; il dispositivo ricorda la chiave (link di attivazione o primo accesso), nessun segreto in questo file.
    Ogni valore conserva la propria provenienza. Un'offerta PropLine ha sempre il suo outcome_id: offerte distinte dello stesso bookmaker
    sulla stessa linea restano distinte. Giocatori storici e PropLine si associano solo con lo stesso nome normalizzato DENTRO la stessa partita
    (squadre + orario); in caso di dubbio restano separati e marcati "identità non verificata". */
@@ -1951,7 +1951,19 @@ window.humanErr = (e, what) => {
 };
 const STALE_H = 6, CK = 'mnp-bcache', EVERY = 5*60*1000;               // oltre 6 ore: "quote vecchie"; nuova acquisizione cercata ogni 5 minuti
 const Q = {st:'loading', err:'', acq:null, rows:[], cached:false, busy:false, checked:0, locked:false};
-let TOK = '';   // token di 15 minuti: mai in localStorage, l'origine avode05.github.io è condivisa con altri siti
+let TOK = '';   // token di 15 minuti, solo in memoria: si rinnova da solo con la chiave del dispositivo
+// shortcut: la chiave sta in localStorage, leggibile dagli altri siti avode05.github.io (tutti del proprietario); se l'origine ospiterà codice altrui, serve un dominio proprio
+const KK = 'mnp-key';
+const getKey = () => { try{ return localStorage.getItem(KK) || ''; }catch(e){ return ''; } };
+const setKey = k => { try{ k ? localStorage.setItem(KK, k) : localStorage.removeItem(KK); }catch(e){} };
+// link di attivazione .../#k=<chiave>: la parte dopo # non arriva a nessun server; si salva e si toglie subito dalla barra degli indirizzi
+function takeKey(){
+  const m = /^#k=(.+)$/.exec(location.hash); if(!m) return false;
+  let k = m[1]; try{ k = decodeURIComponent(k); }catch(e){}
+  setKey(k); history.replaceState(null, '', location.pathname + location.search); return true;
+}
+takeKey();
+window.addEventListener('hashchange', ()=>{ if(takeKey()) refresh(true); });
 const PP = window.PP = {ents:[], byId:new Map(), byFk:new Map(), byPl:new Map(), stats:{}, dirty:true, sig:null, cardMax:40, mk:'pts', f:{book:'', pos:'', minl:0, omin:0, omax:0, split:'l10', lmin:0, lmax:0, dvp:'', team:''}};
 const DEFF = {book:'', pos:'', minl:0, omin:0, omax:0, split:'l10', lmin:0, lmax:0, dvp:'', team:''};
 const nAct = f => ['book','pos','team','dvp','minl','omin','omax','lmin','lmax'].filter(k=>f[k]).length;
@@ -1997,11 +2009,12 @@ async function refresh(force){
       const a = l.j.acquisition;
       if(!a){ Q.rows = []; Q.acq = null; Q.st = 'empty'; try{ localStorage.removeItem(CK); }catch(e){} break; }
       if((!force || !TOK) && Q.acq && Q.acq.acq_key===a.acq_key && Q.rows.length===a.rows){ Q.acq = a; Q.st = 'ready'; break; }   // nessuna novità: niente riscaricamento
+      if(!TOK && getKey()) await login(getKey());
       if(!TOK){ lock(); break; }
       const rows = []; let cur = null, gone = false;
       do{
         const r = await api(`/api/obs?acq=${encodeURIComponent(a.acq_key)}&limit=1000${cur?`&cursor=${encodeURIComponent(cur)}`:''}`, {headers:{authorization:'Bearer '+TOK}});
-        if(r.status===401){ TOK = ''; lock(); break; }   // sessione scaduta
+        if(r.status===401){ TOK = ''; if(attempt<1){ gone = true; break; } lock(); break; }   // sessione scaduta: un nuovo giro rientra con la chiave
         if(r.status===404 && attempt<1){ gone = true; break; }   // nel frattempo è arrivata un'acquisizione più recente: si riparte da quella
         if(!r.ok) throw {status:r.status};
         rows.push(...r.j.rows); cur = r.j.next_cursor;
@@ -2027,8 +2040,8 @@ async function refresh(force){
 function lock(){ Q.locked = true; if(Q.rows.length) Q.cached = true; else { Q.st = 'login'; Q.acq = null; } }
 async function login(pw){
   const r = await api('/auth/login', {method:'POST', body:JSON.stringify({credential:pw})});
-  if(r.ok && r.j.token){ TOK = r.j.token; return ''; }
-  if(r.status===401 || r.status===422) return 'Password errata.';
+  if(r.ok && r.j.token){ TOK = r.j.token; setKey(pw); return ''; }
+  if(r.status===401 || r.status===422){ if(pw===getKey()) setKey(''); return 'Password errata.'; }   // chiave cambiata: si dimentica quella vecchia
   if(r.status===429) return 'Troppi tentativi falliti: riprova tra qualche minuto.';
   return window.humanErr({status:r.status, message:'HTTP '+r.status}, 'accesso');
 }
