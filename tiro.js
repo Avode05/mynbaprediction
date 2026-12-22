@@ -117,7 +117,7 @@ if (typeof document !== 'undefined') globalThis.TIRO = (() => {
   /* Preferiti: una carta per giocatore, con la sua mappa e le sue prop salvate */
   function carte(voci, seguiti) {
     const nomi = [...new Set([...voci.map(v => v.p), ...seguiti])];
-    return nomi.map((p, i) => `<article class="tcard" style="--t:${teamColor(p.team)}">
+    return nomi.map((p, i) => `<article class="tcard" style="${teamVars(p.team)}">
       <div class="tmap">${mappa(p, 10, i < 3)}</div>
       <div class="tinfo"><div class="aiTop">${AV(p.name, p.team, 54)}<div style="min-width:0;flex:1"><h3>${esc(p.name)}${p.doubt ? ' <span class="tag dub">IN DUBBIO</span>' : ''}</h3><div class="aiMeta">${p.team} ${p.home ? 'vs' : '@'} ${p.opp} · ore ${p.time}</div></div>
         <button class="rb favBtn ${PP.isWL(p.name) ? 'on' : ''}" data-bx="wl" data-n="${esc(p.name)}" aria-pressed="${PP.isWL(p.name)}" aria-label="Segui ${esc(p.name)}">${EYE}</button></div>
@@ -128,7 +128,7 @@ if (typeof document !== 'undefined') globalThis.TIRO = (() => {
     const side = state.side, a = analyze(p, s, side), o = p.odds?.[s]?.[side], bin = STATS[s].bin, pr = a.pj ? pSide(a.pj, side) : null;
     return `<div class="fprop"><button class="fmain" data-p="${esc(p.name)}" data-st="${s}" data-sd="${side}"><span class="fl"><small>${bin ? (side === 'over' ? 'Sì' : 'No') : side === 'over' ? 'Over' : 'Under'}</small> <b>${bin ? '' : lineTxt(p, s)}</b> ${STATS[s].label}</span>
       <span class="fs">${lineTag(p, s)} ${o ? `quota <b>${fmt(o, 2)}</b>` : 'nessuna quota'} · L10 <b style="color:${col(a.l10)}">${pct(a.l10)}</b></span></button>
-      ${bin ? '' : barsHTML(p.logs, s, p.lines[s])}<b class="fp">${votoHTML(pr)}<small>modello</small></b>
+      ${bin ? '' : barsHTML(p.logs, s, p.lines[s])}<b class="fp">${votoHTML(pr)}<small>voto</small></b>
       <button class="favBtn on" data-tiro-via="${esc(p.name + '|' + s)}" aria-label="Togli dai preferiti: ${esc(p.name)}, ${STATS[s].label}">★</button></div>`;
   }
 
