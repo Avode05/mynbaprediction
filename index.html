@@ -409,7 +409,7 @@
   .how summary,.aiMore summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;padding:10px 0}
   .avx{position:relative;flex:0 0 auto;display:inline-grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%;background:color-mix(in srgb,var(--t) 40%,var(--card));box-shadow:0 0 0 2px var(--t);font-weight:800;font-size:calc(var(--s)*.34);overflow:hidden}.avx .hs{position:absolute;inset:0;width:100%;height:100%;margin:0}
   .bars{position:relative;display:flex;align-items:flex-end;gap:3px;height:44px;flex:0 0 118px}.bars i{flex:1;border-radius:3px 3px 1px 1px}.bars::after{content:"";position:absolute;left:-3px;right:-3px;bottom:var(--x);border-top:1.5px dashed #e8edf7b0}
-  .ringp{--sz:66px;flex:0 0 auto;width:var(--sz);height:var(--sz);border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--card) 82%,transparent 83%),conic-gradient(transparent calc(var(--p)*1%),var(--card2) 0),conic-gradient(#ef4444,#fb923c 25%,#facc15 45%,#a3e635 65%,#22c55e 85%)}
+  .ringp{--sz:66px;flex:0 0 auto;width:var(--sz);height:var(--sz);border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--card) 82%,transparent 83%),conic-gradient(var(--c) calc(var(--p)*1%),var(--card2) 0)}
   .ringp b{font-family:var(--num);font-size:25px;line-height:1}.ringp>span{font-size:9.5px;color:var(--muted);font-weight:600}
   .aiCard{border:0;border-radius:20px;padding:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--t,var(--card2)) 20%,var(--card)),var(--card) 55%);display:flex;flex-direction:column}
   .aiMid{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:14px}.aiMid{flex-wrap:wrap}.aiPick{margin:0;flex:1 1 150px;min-width:0}.aiPick .tag{font-size:10px}.aiPick b{font-size:52px}.aiOdds{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
@@ -992,7 +992,7 @@ function goodMatchups(){
 const AV = (name, team, size=42) => `<span class="avx" style="--t:${team?teamColor(team):'#475569'};--s:${size}px">${initials(name)}${PP.photo(name, size)}</span>`;
 const barsHTML = (all, s, X) => { const l = has(all, s).slice(0,10).reverse(), mx = Math.max(X*1.5, ...l.map(g=>+g[s]), 1), h = l.filter(g=>g[s]>X).length;
   return l.length ? `<div class="bars" role="img" aria-label="Sopra ${fmt(X)} in ${h} delle ultime ${l.length}" style="--x:${X/mx*100}%">${l.map(g=>`<i style="height:${Math.max(5,g[s]/mx*100)}%;background:var(--${g[s]>X?'over':g[s]===X?'mid':'under'})"></i>`).join('')}</div>` : ''; };
-const ringHTML = v => `<div class="ringp" role="img" aria-label="Voto del modello ${grade(v)}, probabilità stimata ${v}%" title="Probabilità stimata ${v}%" style="--p:${v}"><b>${votoHTML(v)}</b><span>modello</span></div>`;
+const ringHTML = v => `<div class="ringp" role="img" aria-label="Voto del modello ${grade(v)}, probabilità stimata ${v}%" title="Probabilità stimata ${v}%" style="--p:${v};--c:${mCol(v)}"><b>${votoHTML(v)}</b><span>modello</span></div>`;
 function hrow(p, s, side, line2, line3, badge){
   return `<button class="hrow" data-p="${esc(p.name)}" data-st="${s}" data-sd="${side}">
     ${AV(p.name, p.team, 38)}
