@@ -506,6 +506,26 @@
   .ringp{filter:drop-shadow(0 4px 10px #00000066)}
   .chip.on.def{background:#ffffff38;border-color:#ffffff70;box-shadow:var(--lente)}.pillbar,.seg,.shTabs{--muted:#c3cce0}
   body.dock .sheetBg.open{bottom:12px}body.dock .sheet{border-radius:26px;padding-bottom:100px}
+  /* scritte di vetro: luce in alto, taglio del riflesso a metà, bagliore in basso. Solo testi grandi: quelli piccoli restano pieni per leggersi */
+  :is(.summary,.expStat,.gxTop,.gxSum,.tnum,.affid,.fl,.aiOdds,.pr .kv,.ptable td)>b,.ptable td.vt>*,.tinfo h3,.smap figcaption,.aiProb,.summary b{-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent;background-image:linear-gradient(#fff 40%,color-mix(in srgb,currentColor 42%,#7d97cc) 54%,color-mix(in srgb,currentColor 75%,#fff) 90%)!important}
+  .aiPick>b,.ringp b,.ringp b>span,.fp>span,.vStat b,.hrow .badge,.ptable td.vt>*,:is(.summary,.expStat,.gxTop,.gxSum,.tnum,.affid,.fl,.aiOdds,.pr .kv,.ptable td)>b[style*=color]{background-image:linear-gradient(color-mix(in srgb,currentColor 25%,#fff) 36%,currentColor 54%,color-mix(in srgb,currentColor 60%,#fff) 92%)!important}
+  h1,h2,.aiName,.shh.pl .t b,.game:not(.on) .teams,.vMain>b{background-image:linear-gradient(#ffffffe6 38%,#fff0 54%,#ffffff8c 92%),linear-gradient(100deg,color-mix(in srgb,var(--g1) 32%,#fff),color-mix(in srgb,var(--gt) 50%,#fff))!important}
+  h1,h2,.aiPick>b,.vMain>b,.ringp b,.summary b,.tnum b,.shh.pl .t b{filter:drop-shadow(0 1px 1px #000000a6)}
+  :is(.summary,.expStat,.gxTop,.gxSum,.tnum,.affid,.fl,.aiOdds,.pr .kv,.ptable td) b>*{-webkit-text-fill-color:currentColor}
+  /* cursori, interruttori e filtri di vetro; --v è la posizione del cursore */
+  input[type=range]{-webkit-appearance:none;appearance:none;height:32px;background:none;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;box-shadow:var(--lente),inset 0 2px 5px #00000073;background:linear-gradient(#ffffff59,#fff0 55%),linear-gradient(90deg,#60a5fa calc(17px + (100% - 34px)*var(--v)/100),#ffffff24 0)}
+  input[type=range]::-moz-range-track{height:10px;border-radius:99px;box-shadow:var(--lente),inset 0 2px 5px #00000073;background:linear-gradient(#ffffff59,#fff0 55%),linear-gradient(90deg,#60a5fa calc(17px + (100% - 34px)*var(--v)/100),#ffffff24 0)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:24px;margin-top:-7px;border-radius:99px;background:linear-gradient(#ffffffe6,#ffffff8c 48%,#ffffffbf);box-shadow:inset 0 0 0 1px #ffffffb3,0 3px 10px #00000080}
+  input[type=range]::-moz-range-thumb{width:34px;height:24px;border:0;border-radius:99px;background:linear-gradient(#ffffffe6,#ffffff8c 48%,#ffffffbf);box-shadow:inset 0 0 0 1px #ffffffb3,0 3px 10px #00000080}
+  .toggle input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:46px;height:26px;border-radius:99px;cursor:pointer;background:linear-gradient(#ffffff0a,#ffffff24),#ffffff1a;box-shadow:var(--lente);transition:background-color .2s}
+  .toggle input[type=checkbox]::before{content:"";display:block;width:24px;height:20px;margin:3px;border-radius:99px;background:linear-gradient(#fff,#ffffffb3 50%,#ffffffe6);box-shadow:0 2px 6px #00000080;transition:transform .2s}
+  .toggle input[type=checkbox]:checked{background-color:#22a35a}.toggle input[type=checkbox]:checked::before{transform:translateX(16px)}
+  .stepper{border-radius:99px;border-color:#ffffff24;background:var(--vetro);box-shadow:var(--lente)}.stepper button{border-radius:99px;background:#ffffff1f;box-shadow:var(--lente)}
+  .shAside{background:var(--vetro);border-color:#ffffff24;border-radius:24px;box-shadow:var(--lente)}.fsec,.fpiega{border-color:#ffffff1f}
+  .mate,.sugc{border-radius:99px;border-color:#ffffff24;background:var(--vetro);box-shadow:var(--lente)}
+  .sugc.on{background:#60a5fa4d;border-color:#93c5fd}:is(.mate,.fpill).with{background:#22c55e40;border-color:#4ade80}:is(.mate,.fpill).without{background:#ef444440;border-color:#f87171}
+  .chip,.sugc,.mate{--muted:#c3cce0}.toggle input[type=number]{height:38px}:is(.thr,.lstep) button:not(.on){border-radius:99px;border-color:#ffffff24;background:#ffffff1f;box-shadow:var(--lente)}
   @media(forced-colors:active){*{-webkit-text-fill-color:currentColor!important}}
 </style>
 </head>
@@ -929,12 +949,12 @@ function filtersHTML(p){
   <div class="fsec"><h4>Partite (hit rate e grafico)</h4><div class="row">${[3,5,10,15,20].map(n=>ch('n',n,n)).join('')}${ch('n',82,'Max')}
     <span class="stepper"><button data-fstep="-1">−</button><b>${f.n>=82?'Max':f.n}</b><button data-fstep="1">+</button></span></div></div>
   <div class="fsec"><h4>Minuti giocati: ${f.minMin} - ${f.maxMin}</h4>
-    <div class="range2"><span>Min</span><input type="range" min="0" max="48" value="${f.minMin}" data-fk="minMin"><b>${f.minMin}</b></div>
-    <div class="range2" style="margin-top:6px"><span>Max</span><input type="range" min="0" max="48" value="${f.maxMin}" data-fk="maxMin"><b>${f.maxMin}</b></div>
+    <div class="range2"><span>Min</span><input type="range" min="0" max="48" value="${f.minMin}" style="--v:${f.minMin/48*100}" data-fk="minMin"><b>${f.minMin}</b></div>
+    <div class="range2" style="margin-top:6px"><span>Max</span><input type="range" min="0" max="48" value="${f.maxMin}" style="--v:${f.maxMin/48*100}" data-fk="maxMin"><b>${f.maxMin}</b></div>
     <div class="chips" style="margin-top:8px">${p ? `<button class="chip sm" data-fmin="${Math.max(0,Math.round(analyzeMin(p))-6)}">Vicino ai minuti attesi (${Math.round(analyzeMin(p))} ±6)</button>` : `<button class="chip sm" data-fmin="24">24-36 minuti</button>`}<button class="chip sm" data-fmin="reset">Tutti</button></div></div>
   <div class="fsec"><h4>Usage%: ${f.usgMin} - ${f.usgMax}</h4>
-    <div class="range2"><span>Min</span><input type="range" min="0" max="100" value="${f.usgMin}" data-fk="usgMin"><b>${f.usgMin}</b></div>
-    <div class="range2" style="margin-top:6px"><span>Max</span><input type="range" min="0" max="100" value="${f.usgMax}" data-fk="usgMax"><b>${f.usgMax}</b></div>
+    <div class="range2"><span>Min</span><input type="range" min="0" max="100" value="${f.usgMin}" style="--v:${f.usgMin/100*100}" data-fk="usgMin"><b>${f.usgMin}</b></div>
+    <div class="range2" style="margin-top:6px"><span>Max</span><input type="range" min="0" max="100" value="${f.usgMax}" style="--v:${f.usgMax/100*100}" data-fk="usgMax"><b>${f.usgMax}</b></div>
     <p class="hint">${usgNote(p)}</p></div>
   <div class="fsec"><h4>Situazione</h4>
     <div class="chips"><button class="chip sm ${f.h2h?'on':''}" data-fset="h2h:${!f.h2h}" aria-pressed="${f.h2h}">Solo H2H</button>${ch('venue','all','Casa e fuori')}${ch('venue','home','In casa')}${ch('venue','away','In trasferta')}</div>
@@ -1703,6 +1723,7 @@ $('sheetBg').addEventListener('click', e=>{
 });
 // filtri con cursori e menu
 document.addEventListener('input', e=>{
+  if(e.target.type==='range') e.target.style.setProperty('--v', e.target.value/e.target.max*100);
   const k = e.target.dataset && e.target.dataset.fk; if(!k) return;
   if(k==='usgMin' || k==='usgMax'){ const v = +e.target.value; state.f[k] = v; if(state.f.usgMin > state.f.usgMax){ if(k==='usgMin') state.f.usgMax = v; else state.f.usgMin = v; } const lab = e.target.parentElement.querySelector('b'); if(lab) lab.textContent = v; return; }
   if(k==='minMin' || k==='maxMin'){
