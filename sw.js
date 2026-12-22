@@ -1,5 +1,5 @@
 // Service worker: permette di installare l'app e aprirla anche offline
-const CACHE = 'mnp-vnext-4';
+const CACHE = 'mnp-vnext-10';
 const FILES = ['./', 'index.html', 'engine.js', 'model.js', 'bookmakers.js', 'tracking.js', 'vnext.js', 'tiro.js', 'data.json', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', e => {

@@ -329,7 +329,7 @@
   .pcs{width:100%;display:block;margin-top:6px}.gxTop{display:flex;gap:22px;margin-top:10px}.gxTop small,.gxSum small,.pc small{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}.gxTop b{font-size:24px}
   .gxPer{display:flex;gap:8px;margin:4px 0 8px;flex-wrap:wrap}.pc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 11px;text-align:center}.pc b{font-size:15px;color:var(--over)}.pc i{display:block;font-style:normal;font-size:10.5px;color:var(--muted)}
   .gxSum{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.gxSum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center}.gxSum b{font-size:16px}
-  .court{width:100%;max-width:520px;display:block;margin:8px auto;border-radius:10px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:2px 0 8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:2px 0 8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   .mhead{display:flex;gap:12px;align-items:center;margin:12px 0}.tbadge{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.25);color:#fff;font-weight:800;font-size:13px;cursor:pointer;flex:none}.mname{font-size:19px;font-weight:800}
   .mrow{display:grid;grid-template-columns:1fr 70px 34px;gap:8px;align-items:center;margin:9px 0}.ml b{display:block;font-size:13px}.mb{height:8px;background:var(--card2);border-radius:6px;overflow:hidden}.mb i{display:block;height:100%}.mr{font-size:14px;text-align:right}
   .inj{padding:7px 0;border-bottom:1px solid var(--line)}.inj b{font-size:13.5px}.tlogo{vertical-align:middle;object-fit:contain}.tgrid{margin:8px 0}.tgrid summary{cursor:pointer;font-size:12px;color:var(--muted)}.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:8px}.tgb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:10.5px;cursor:pointer;min-height:44px}.tgb.on{border-color:var(--accent);color:var(--accent)}
@@ -412,8 +412,8 @@
   .how summary,.aiMore summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;padding:10px 0}
   .avx{position:relative;flex:0 0 auto;display:inline-grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%;background:color-mix(in srgb,var(--t) 40%,var(--card));box-shadow:0 0 0 2px var(--t);font-weight:800;font-size:calc(var(--s)*.34);overflow:hidden}.avx .hs{position:absolute;inset:0;width:100%;height:100%;margin:0}
   .bars{position:relative;display:flex;align-items:flex-end;gap:3px;height:44px;flex:0 0 118px}.bars i{flex:1;border-radius:3px 3px 1px 1px}.bars::after{content:"";position:absolute;left:-3px;right:-3px;bottom:var(--x);border-top:1.5px dashed #e8edf7b0}
-  .ringp{--sz:66px;flex:0 0 auto;width:var(--sz);height:var(--sz);border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--card) 82%,transparent 83%),conic-gradient(var(--c) calc(var(--p)*1%),var(--card2) 0)}
-  .ringp b{font-family:var(--num);font-size:25px;line-height:1;color:var(--c)}.ringp b small{font-size:.6em}.ringp span{font-size:9.5px;color:var(--muted);font-weight:600}
+  .ringp{--sz:66px;flex:0 0 auto;width:var(--sz);height:var(--sz);border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--card) 82%,transparent 83%),conic-gradient(transparent calc(var(--p)*1%),var(--card2) 0),conic-gradient(#ef4444,#fb923c 25%,#facc15 45%,#a3e635 65%,#22c55e 85%)}
+  .ringp b{font-family:var(--num);font-size:25px;line-height:1}.ringp>span{font-size:9.5px;color:var(--muted);font-weight:600}
   .aiCard{border:0;border-radius:20px;padding:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--t,var(--card2)) 20%,var(--card)),var(--card) 55%);display:flex;flex-direction:column}
   .aiMid{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:14px}.aiMid{flex-wrap:wrap}.aiPick{margin:0;flex:1 1 150px;min-width:0}.aiPick .tag{font-size:10px}.aiPick b{font-size:52px}.aiOdds{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
   .aiMore{margin-top:6px}.aiWhy{margin-top:0}.btn.wide{width:100%;justify-content:center;margin-top:auto}
@@ -437,16 +437,15 @@
   @media(max-width:560px){#viewSeg{flex:1 1 100%}#viewSeg button{flex:1 0 auto;padding:8px 6px;font-size:12.5px}}
   nav.tabs button.on svg{stroke-width:2.6}
   /* mappe di tiro */
-  .tiro svg{display:block;width:100%;height:auto}.tiro .sub,.labMap~.sub{color:var(--muted);font-size:12px;line-height:1.45;margin-top:8px}
-  .tx{font:800 2.5px var(--num);fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#05070c;stroke-width:.7px}.tz{font:600 1.65px system-ui,sans-serif;fill:#fff;text-anchor:middle}.tz.b{font-weight:800}
-  .tleg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:12px;color:var(--muted)}.tleg i{display:inline-block;width:14px;height:10px;vertical-align:-1px}.tleg .ex{width:12px;height:13px;background:#cbd5e1;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);vertical-align:-2px;margin:0 1px}.tleg .ex.m{transform:scale(.72)}.tleg .ex.s{transform:scale(.45)}
+  .tiro svg{display:block;width:100%;height:auto}.tiro .sub{color:var(--muted);font-size:12px;line-height:1.45;margin-top:8px}
+  .tx{font:800 3.2px var(--num);fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#05070c;stroke-width:.7px}.tz{font:600 1.65px system-ui,sans-serif;fill:#fff;text-anchor:middle}.tz.b{font:800 2.3px var(--num)}
+  .tleg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:12px;color:var(--muted)}.tleg i{display:inline-block;width:14px;height:10px;vertical-align:-1px}.tiro .tleg svg{display:inline-block;vertical-align:-3px;margin:0 1px}
   .tvuoto{position:relative;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}.tvuoto>svg+div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center}
   .tcards{display:grid;gap:16px}.tcard{display:grid;grid-template-columns:minmax(0,1fr);border-radius:20px;overflow:hidden;background:var(--card)}.tmap{background:#030509;padding:14px}.tinfo{padding:18px;display:flex;flex-direction:column;background:linear-gradient(135deg,color-mix(in srgb,var(--t) 20%,var(--card)),var(--card) 55%)}.tinfo h3{font-family:var(--num);font-size:28px;line-height:1}.tinfo .btn.wide{margin-top:16px}
   @media(min-width:820px){body:not(.dock) .tcard{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}body:not(.dock) .tinfo .btn.wide{margin-top:auto}}
   .fprop{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.fprop .bars{flex:0 0 78px;height:34px}.fmain{flex:1;min-width:0;text-align:left}.fl{display:block;font-weight:700;font-size:14px}.fl small{color:#86efac;font-size:13px}.fl b{font-family:var(--num);font-size:27px;line-height:1}.fs{display:block;color:var(--muted);font-size:12px;margin-top:3px}.fp{font-family:var(--num);font-size:24px;line-height:1;text-align:center}.fp small{display:block;font:600 10px system-ui,sans-serif;color:var(--muted)}
-  .labCtl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.labCtl select{flex:1 1 220px;max-width:340px}.labTit{text-align:center;margin:26px 0 14px}.labTit p{color:var(--muted);font-weight:600;margin-top:6px}
-  .labMap{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media(min-width:820px){body:not(.dock) .labMap{grid-template-columns:repeat(2,minmax(0,1fr))}}.labMap figure{background:#030509;border-radius:20px;padding:16px}.labMap figcaption{font-family:var(--num);font-weight:700;font-size:21px;margin-bottom:10px}
-  .tnum{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 34px;margin-bottom:18px;text-align:center}.tnum small,.tnum span{display:block;color:var(--muted);font-size:12px}.tnum b{font-family:var(--num);font-size:34px;line-height:1.05}
+  .smap{display:grid;gap:14px;margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.smap figure{background:#030509;border-radius:18px;padding:14px;margin:0}.smap figcaption{font-family:var(--num);font-weight:700;font-size:20px;margin-bottom:10px}
+  .tnum{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 34px;margin:14px 0;text-align:center}.tnum small,.tnum span{display:block;color:var(--muted);font-size:12px}.tnum b{font-family:var(--num);font-size:34px;line-height:1.05}
   .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}.qgrid div{background:var(--card);border-radius:14px;padding:14px}.qgrid b{display:block;margin:8px 0 4px}.qgrid p{color:var(--muted);font-size:12.5px;line-height:1.45}
   .affid{display:grid;gap:7px}.affid div{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:13px}.affid i{display:block;height:12px;border-radius:4px;background:var(--over)}.affid i.no{background:var(--under)}.affid b{font-family:var(--num);font-size:18px;text-align:right}
   details.info{padding:0;border:0;margin:0}details.info summary{cursor:pointer;padding:14px 16px;font-weight:700;color:var(--text)}details.info p{padding:0 16px 16px}.guida{display:grid;gap:8px;align-items:start}@media(min-width:820px){body:not(.dock) .guida{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -552,6 +551,7 @@
     <details class="info"><summary>⚙️ Filtri</summary><p>Valgono per tutta l'app (lista, scheda, proiezioni): stagione, numero di partite, minuti giocati, solo contro l'avversario della partita (H2H), casa/trasferta, vittorie/sconfitte, back-to-back e partite contro avversari con una classifica simile (es. squadre con ritmo simile a quello dell'avversario della partita). Con "Salva come predefiniti" li ritrovi alla prossima apertura.</p></details>
     <details class="info"><summary>Classifiche avversario (#)</summary><p>Calcolate sulle partite NBA degli ultimi 45 giorni. <b>#1 è sempre la più favorevole all'OVER</b> di chi affronta quella squadra: ritmo più alto, difesa peggiore, più punti/rimbalzi/assist concessi. Verde = 1-10, rosso = 21-30.</p></details>
     <details class="info"><summary>🎯 Matchup (0-100 e voto)</summary><p>Quanto l'avversario concede in quella statistica al ruolo del giocatore (guardie, ali, centri) rispetto alle altre 29 squadre. Per l'UNDER la scala si inverte. Il voto a lettere (A+ … F) è la stessa cosa in forma di pagella.</p></details>
+    <details class="info"><summary>🅰️ Voto del modello (F – A+)</summary><p>È la probabilità stimata che la linea venga superata, in forma di pagella: <b>A</b> da 77% in su (A+ da 93%), <b>B</b> 55–76%, <b>C</b> 33–54%, <b>D</b> 25–32%, <b>F</b> sotto 25%. Una C+ è quindi circa testa o croce. Il voto <b>non guarda la quota</b>: una A pagata troppo poco può non convenire, per questo c'è il valore atteso. La percentuale esatta è nella scheda del giocatore, in Quote.</p></details>
     <details class="info"><summary>📈 Proiezioni</summary><p>Produzione per minuto (le partite recenti pesano di più, con poche partite ci si avvicina alla media del ruolo) × minuti attesi × quanto l'avversario concede al ruolo. La probabilità viene da una distribuzione di conteggi calibrata su stagioni passate: i risultati della prova sono in cima a questa pagina. Punti, rimbalzi e assist del <b>primo quarto</b> hanno modelli propri, stimati solo su dati del primo quarto: mai partita intera divisa per 4. Per doppia doppia e tripla doppia la probabilità è la frequenza recente.</p></details>
     <details class="info"><summary>🆚 Giocatori simili</summary><p>Le ultime guardie, ali o centri che hanno affrontato l'avversario della partita, confrontati con la loro media: scarto medio, scarto % e quante volte hanno fatto meglio della loro media.</p></details>
     <details class="info"><summary>👥 Con / Senza compagni</summary><p>Scegli uno o più compagni: CON (era in campo) o SENZA (non ha giocato). Tutto viene ricalcolato solo sulle partite che rispettano le condizioni.</p></details>
@@ -562,7 +562,7 @@
     <details class="info"><summary>📊 Grafico partita (Prop Progress)</summary><p>Tocca una barra dello storico: si apre la partita con l'andamento cumulativo per quarto (Q1–Q4/OT) e la linea della prop, le statistiche del giocatore e il boxscore di entrambe le squadre. Fonte: play-by-play e boxscore ESPN, scaricati solo all'apertura. Se per una partita ESPN non fornisce il play-by-play, lo dice e mostra solo il boxscore: la progressione non viene mai ricostruita. Se i totali del play-by-play differiscono dal boxscore compare un avviso. Per la partita in corso si aggiorna ogni 30 secondi.</p></details>
     <details class="info"><summary>🎚️ Soglia ±, linea blu e dettaglio per partita</summary><p>Nella scheda giocatore i pulsanti − / + spostano una <b>soglia di analisi</b> (passi di 1, minimo 0,5): barre, hit rate e medie si ricalcolano, mentre la linea del bookmaker resta invariata (↺ torna al mercato). La <b>linea blu</b> sovrappone al grafico minuti, Usage% o una classifica avversaria con scala propria. Passando sopra una barra (su telefono: un tocco) compaiono data, avversario, casa/trasferta, risultato, minuti, Usage%, tiri, +/−, compagni assenti e rank attuale dell'avversario; la linea di chiusura storica non viene conservata e resta <b>N/D</b>. Su schermi larghi (≥1180 px) la scheda si affianca alla lista; da 1400 px i filtri stanno in una colonna a destra, sotto compaiono dal pulsante Filtri.</p></details>
     <details class="info"><summary>📐 Usage%, classifiche avversarie e Giocatori simili</summary><p><b>Usage%</b> è calcolato dal boxscore ESPN (formula standard con tiri, tiri liberi, palle perse e minuti di squadra), solo su richiesta (~0,5 MB a partita); le partite senza dato restano escluse dal filtro. <b>Classifiche avversarie</b>: #1 = difesa più permissiva (più favorevole all'Over), il contrario di alcuni siti; le finestre L5/L10/L15 esistono solo per i <i>punti concessi</i> (calcolati dallo scoreboard ESPN), le altre metriche sono N/D. <b>Giocatori simili</b>: "Per ruolo" usa la posizione; "Per MyNbaPrediction" prende i 10 giocatori monitorati più vicini (distanza su minuti, punti, rimbalzi, assist, triple, tiri e tiri liberi nelle ultime 20) e mostra le loro partite contro lo stesso avversario. <b>Play Type</b> (Spot Up, Transition, Pull Up, Catch &amp; Shoot…) non è disponibile da fonti gratuite: resta N/D. Le foto vengono dalla CDN pubblica NBA e scompaiono se non caricano. Le categorie Triple, Recuperi, Stoppate, S+B, Doppia/Tripla doppia usano le linee PropLine quando ci sono.</p></details>
-    <details class="info"><summary>🏀 Shot Chart</summary><p>In Preferiti e nel Lab: esagoni (dove tira, grandi se ci tira spesso) e zone (quanto segna), con i colori rispetto alla media delle partite caricate. Nella scheda giocatore: tiri reali sul mezzo campo (coordinate ESPN), modalità Giocatore / Edge / Difesa, filtri Stagione, L5, L10, L20, H2H e periodo, con tentativi, segnati, % e confronto per zona con la media del campione caricato. Si scaricano circa 0,5 MB a partita: nel Lab e per i primi tre Preferiti parte da solo, altrove quando lo chiedi. Limiti: niente classifica 1–30 per zona (servirebbero i tiri di tutte le squadre); la difesa usa le ultime 10 partite dell'avversario; i tiri liberi e i tiri oltre metà campo non entrano nelle zone.</p></details>
+    <details class="info"><summary>🏀 Shot Chart</summary><p>Nella scheda giocatore: tiri reali (coordinate ESPN) come palle da basket, grandi dove si tira spesso, e zone con segnati/tentati. Voto dal rosso al verde, in base allo scarto dal riferimento: <b>A</b> da +10 punti, <b>B</b> da +4, <b>C</b> in linea, <b>D</b> da −4, <b>F</b> da −10; sotto 3 tiri nessun voto. In Defense una A vuol dire che la difesa concede molto. Le percentuali sono nella tabella zona per zona. La mappa con le palle è anche nei Preferiti. Ci sono, modalità Giocatore / Edge / Difesa, filtri Stagione, L5, L10, L20, H2H e periodo, con tentativi, segnati, % e confronto per zona con la media del campione caricato. Si scaricano circa 0,5 MB a partita: per i primi tre Preferiti parte da solo, altrove quando lo chiedi. Limiti: niente classifica 1–30 per zona (servirebbero i tiri di tutte le squadre); la difesa usa le ultime 10 partite dell'avversario; i tiri liberi e i tiri oltre metà campo non entrano nelle zone.</p></details>
     <details class="info"><summary>🆚 Pagina Matchup e Squadra</summary><p>Dal giocatore tocca <b>Matchup</b>, dal matchup tocca il badge della squadra avversaria: classifica, ultime 5 partite, infortuni (ESPN, con data e stato), difesa per ruolo e risultati recenti dei giocatori monitorati nello stesso ruolo. La favorevolezza usa la posizione della difesa avversaria nel concedere la statistica a quel ruolo (1ª = concede di più). Da una squadra si naviga alle sue props e ai giocatori; il selettore copre tutte le 30 squadre.</p></details>
     <details class="info"><summary>🏷️ Classifiche (Props)</summary><p>Vista <b>Classifiche</b>: cinque liste con la metrica scritta sopra ciascuna (hit rate L10, crescita L5 contro stagione, media L10 meno linea, margine del modello, rank del matchup). Solo linee con quote reali. Nessuna popolarità o fantamedia.</p></details>
     <details class="info"><summary>⭐ Preferiti e giocatori seguiti</summary><p>La stella salva una linea con giocatore, partita, mercato, linea, bookmaker e identificativi delle offerte; alla riapertura le quote sono quelle attuali e, se un'offerta è cambiata o non c'è più, lo segnala senza cancellare il preferito. L'occhio nella scheda segue un giocatore. I preferiti salvati prima dell'aggiornamento continuano a funzionare.</p></details>
@@ -888,11 +888,12 @@ function analyze(p, stat, side){
   return {l5,l10,l20,hn,hits,N:Math.min(N,logs.length),conf,edge,a10,n:logs.length,logs,conds,active,m,match:m?m.score:-1, pj, proj: pj ? pSide(pj,side) : -1};
 }
 const col = v => v===null||v===undefined?'var(--muted)':v>=70?'var(--over)':v>=50?'var(--mid)':'var(--under)';
-const mCol = v => v>=70?'var(--over)':v>=55?'#a3e635':v>=40?'var(--mid)':'var(--under)';
+const mCol = v => v>=77?'#22c55e':v>=55?'#a3e635':v>=33?'#facc15':v>=25?'#fb923c':'#ef4444';   // un colore per lettera: A, B, C, D, F
 const rCol = r => r<=10?'var(--over)':r>=21?'var(--under)':'var(--text)';
 const mLabel = v => v>=70?'Ottimo':v>=55?'Buono':v>=40?'Neutro':v>=25?'Difficile':'Pessimo';
 const grade = v => v>=93?'A+':v>=85?'A':v>=77?'A-':v>=70?'B+':v>=62?'B':v>=55?'B-':v>=47?'C+':v>=40?'C':v>=33?'C-':v>=25?'D':'F';
 const gradeHTML = v => v==null||v<0 ? '–' : `<span class="grade" style="background:${mCol(v)}22;color:${mCol(v)}">${grade(v)}</span>`;
+const votoHTML = v => v==null ? '–' : `<span title="Probabilità stimata ${v}%" style="color:${mCol(v)}">${grade(v)}</span>`;   // voto del modello: stessa scala del matchup
 const initials = n => n.split(' ').map(w=>w[0]).slice(0,2).join('');
 const fmt = (n,d=1) => Number(n).toFixed(d).replace('.',',');
 const fv = v => Number.isInteger(v) ? String(v) : fmt(v);
@@ -1134,7 +1135,7 @@ function goodMatchups(){
 const AV = (name, team, size=42) => `<span class="avx" style="--t:${team?teamColor(team):'#475569'};--s:${size}px">${initials(name)}${PP.photo(name, size)}</span>`;
 const barsHTML = (all, s, X) => { const l = has(all, s).slice(0,10).reverse(), mx = Math.max(X*1.5, ...l.map(g=>+g[s]), 1), h = l.filter(g=>g[s]>X).length;
   return l.length ? `<div class="bars" role="img" aria-label="Sopra ${fmt(X)} in ${h} delle ultime ${l.length}" style="--x:${X/mx*100}%">${l.map(g=>`<i style="height:${Math.max(5,g[s]/mx*100)}%;background:var(--${g[s]>X?'over':g[s]===X?'mid':'under'})"></i>`).join('')}</div>` : ''; };
-const ringHTML = (v, lab) => `<div class="ringp" style="--p:${v};--c:${col(v)}"><b>${v}<small>%</small></b><span>${lab}</span></div>`;
+const ringHTML = v => `<div class="ringp" role="img" aria-label="Voto del modello ${grade(v)}, probabilità stimata ${v}%" title="Probabilità stimata ${v}%" style="--p:${v}"><b>${votoHTML(v)}</b><span>modello</span></div>`;
 function hrow(p, s, side, line2, line3, badge){
   return `<button class="hrow" data-p="${esc(p.name)}" data-st="${s}" data-sd="${side}">
     ${AV(p.name, p.team, 38)}
@@ -1258,7 +1259,7 @@ function aiCard(x, i){
   return `<div class="aiCard ${i?'':'first'}" style="--t:${teamColor(p.team)}">
     <div class="aiTop">${AV(p.name, p.team, i?46:64)}
       <div style="min-width:0;flex:1"><div class="aiName">${esc(p.name)}</div><div class="aiMeta">${p.team} ${p.home?'vs':'@'} ${p.opp} · ore ${p.time}</div></div>
-      ${ringHTML(prob, 'probabilità')}</div>
+      ${ringHTML(prob)}</div>
     <div class="aiMid"><div class="aiPick">Over <b>${fmt(X)}</b> <span>${STATS[s].label.toLowerCase()}</span>${x.real?` <span class="tag ${isMan(p,s)?'man':'book'}">${isMan(p,s)?'La mia linea':'Linea di '+x.books+' bookmaker ADM'}</span>`:''}</div>${barsHTML(p.logs, s, X)}</div>
     <div class="aiOdds">${x.real && x.odd ? `Quota <b>${fmt(x.odd,2)}</b>${VN.old(x.ts)||''} · minima ${fmt(fair,2)} → <b style="color:${x.ev>=1.03?'var(--over)':'var(--mid)'}">${x.ev>=1.03?`valore +${Math.round((x.ev-1)*100)}%`:'quota giusta, poco margine'}</b>` : `Soglia scelta dal modello · conviene se la quota è almeno <b>${fmt(fair,2)}</b>`}</div>
     ${risks.length?`<div class="aiRisk">⚠️ ${risks.join('; ')}.</div>`:''}
@@ -1592,7 +1593,7 @@ function renderSheet(){
     <div class="pillbar">${Object.entries(STATS).filter(([k])=>p.lines[k]!==undefined).map(([k,s])=>`<button class="${k===stat?'on':''}" data-ss="${k}">${s.label}</button>`).join('')}</div>
     <div class="verd" style="--t:${tc}">
       <div class="vMain"><small>${bin?(side==='over'?'Sì':'No'):(side==='over'?'Over':'Under')}</small><b>${bin?STATS[stat].short:fmt(L)}</b><span>${STATS[stat].label}</span><div>${lineTag(p0,stat)}${noOff?' <span class="tag nooff">NESSUNA QUOTA</span>':''}${adj!=null?` <span style="color:var(--blue)">tua soglia, mercato ${lineTxt(p0,stat)}</span>`:''}</div></div>
-      ${a.pj ? ringHTML(pSide(a.pj, side), 'modello') : ''}
+      ${a.pj ? ringHTML(pSide(a.pj, side)) : ''}
       <div class="vStat">
         <div><small>Quota</small><b>${odd?fmt(odd,2):'N/D'}</b>${src?VN.old(src.ts)||'':''}</div>
         <div><small>Valore atteso</small><b style="color:${ev==null?'var(--muted)':ev>0?'var(--over)':'var(--under)'}">${ev==null?'N/D':(ev>=0?'+':'')+fmt(ev*100)+'%'}</b></div>
@@ -2202,7 +2203,7 @@ function row(e, m = PP.mk){
     <div class="top">${AV(e.name, e.team, 44)}<div style="min-width:0;flex:1"><div class="nm">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div>
       <div class="ln"><span class="tp">${e.team?`<span class="lk" data-bx="team" data-t="${esc(e.team)}">${esc(e.team)}</span>`+(e.p&&e.p.pos?', '+esc(e.p.pos):''):esc(e.label)}</span>${e.start?' · '+itTime(e.start):''}</div></div>
       <div class="kv q" ${L.nb?`data-bx="cmp" data-e="${esc(e.id)}" data-mk="${esc(m)}" role="button" tabindex="0" title="Confronta le quote dei bookmaker"`:''}><small>QUOTA${L.nb?' ▾':''}</small><b>${L.bestDec?fmt(L.bestDec,2):'–'}</b></div>
-      <div class="kv" title="Probabilità di Over secondo il modello"><small>MODELLO</small><b style="color:${col(pr)}">${pr==null?'–':pr+'%'}</b></div></div>
+      <div class="kv" ><small>MODELLO</small><b>${votoHTML(pr)}</b></div></div>
     <div class="prMid"><div class="big">Over <b>${lineTxt2(L)}</b> <span>${esc(mkLabel(m))}</span>${nl>1?`<em>+${nl-1} linee</em>`:''}${ed==null?'':`<small>proiezione ${fmt(pj.proj)} <b style="color:var(--${ed>=0?'over':'under'})">${ed>=0?'+':''}${fmt(ed)}</b></small>`}</div>${L.e.p && !(STATS[m]||{}).bin ? barsHTML(L.e.p.logs, m, L.line) : ''}</div>
     ${L.e.p ? tiles(L) : ''}
     <div class="bk3">${VN.evHTML(L, pj)}${L.nb ? BK.map(b=>{ const o = L.offers[b]; return o ? `<span>${ABBR[b]} <b class="${o.some(x=>x.dec===L.bestDec)?'best':''}">${o.slice().sort((x,y)=>y.dec-x.dec).map(x=>(x.dec?fmt(x.dec,2):'–')+(x.under?' / U '+fmt(x.under,2):'')).join(' · ')}</b>${VN.old(o[0].ts)}</span>` : `<span class="na">${ABBR[b]} —</span>`; }).join('')
@@ -2637,13 +2638,8 @@ document.addEventListener('click', e=>{
 /* ---------- Shot Chart: zone calcolate dalle coordinate ESPN (canestro in x=25, y=0; calibrato su 866 tiri reali) ---------- */
 (function(){
 const GX = window.GX, ESPN = GX.ESPN, J = GX.J;
-const ZN = {ra:'Area ristretta', paint:'Pitturato', mid:'Media distanza', cl:'Angolo sinistro', cr:'Angolo destro', atb:'Tripla (arco)'};
 const TYN = {J:'Tiri in sospensione', L:'Layup', D:'Schiacciate', H:'Ganci', T:'Tap-in'};
 const NSPLIT = {l5:5, l10:10, l20:20, sea:99, h2h:99}, DEFCAP = 10;
-const isShot = k => /^[mx][23]$/.test(k);
-const zoneOf = (x, y, t) => { const dx = x-25; if(t===3) return y<=9 ? (dx<0 ? 'cl' : 'cr') : 'atb'; if(Math.hypot(dx, y)<=4) return 'ra'; return (Math.abs(dx)<=8 && y<=13.75) ? 'paint' : 'mid'; };
-GX.zoneOf = zoneOf;
-
 /* calendario squadra (partite concluse) per la difesa avversaria */
 const sch = new Map();
 GX.sched = tid => { tid = String(tid); const c = sch.get(tid); if(c && Date.now()-c.at < 6e5) return c.p;
@@ -2671,19 +2667,18 @@ GX.loadShots = async function(c, p){
 };
 
 function tally(shots, per){
-  const z = {}; Object.keys(ZN).forEach(k=>z[k] = [0, 0]); const ty = {}; Object.keys(TYN).forEach(k=>ty[k] = [0, 0]); let far = 0, noc = 0; const lt = [0, 0];
+  const ty = {}; Object.keys(TYN).forEach(k=>ty[k] = [0, 0]); let far = 0, noc = 0; const lt = [0, 0];
   for(const e of shots){
     if(per && (per===5 ? e[1]<5 : e[1]!==per)) continue;
-    if(e[6]==null){ noc++; continue; } if(e[6]>47){ far++; continue; }
-    const t = +e[4][1], k = zoneOf(e[5], e[6], t), m = e[4][0]==='m' ? 1 : 0;
-    z[k][1]++; z[k][0] += m; const q = ty[e[7]] || ty.J; q[1]++; q[0] += m; if(Math.hypot(e[5]-25, e[6]) <= 10){ lt[1]++; lt[0] += m; }
+    if(e[6]==null){ noc++; continue; } if(Math.hypot(e[5]-25, e[6])>=36){ far++; continue; }
+    const m = e[4][0]==='m' ? 1 : 0;
+    const q = ty[e[7]] || ty.J; q[1]++; q[0] += m; if(Math.hypot(e[5]-25, e[6]) <= 10){ lt[1]++; lt[0] += m; }
   }
-  const tot = Object.values(z).reduce((a, v)=>[a[0]+v[0], a[1]+v[1]], [0, 0]);
-  return {z, ty, tot, far, noc, lt};
+  return {ty, far, noc, lt};
 }
 function collect(c, p){
   const sc = c.sc, mine = [], ref = [], allowed = [], seen = new Set(), oppId = TEAMS[p.opp] && TEAMS[p.opp].id, per = sc.per;
-  const sel = e => isShot(e[4]);
+  const sel = e => /^[mx][23]$/.test(e[4]);
   let games = 0, aidMiss = 0;
   for(const eid of mineIds(p, sc.split)){ const g = GX.mem.get(eid); if(!g) continue; games++; const row = GX.aid(g, p.name); if(!row) aidMiss++; seen.add(eid);
     for(const e of g.ev) if(sel(e)){ ref.push(e); if(row && e[2]===row.id) mine.push(e); } }
@@ -2693,24 +2688,7 @@ function collect(c, p){
   return {mine, ref, allowed, games, og, aidMiss, T:{mine:tally(mine, per), ref:tally(ref, per), allowed:tally(allowed, per)}};
 }
 
-/* --- campo SVG (1 unità = 1 piede; svgY = 33 - y) --- */
-const Y = y => 33-y;
-function court(zones, dots, lab){
-  const fill = k => zones[k] || 'rgba(148,163,184,.06)';
-  const arc = `M3 38.25 V ${Y(8.95)} A 23.75 23.75 0 0 1 47 ${Y(8.95)} V 38.25`;
-  let s = `<svg viewBox="0 0 50 38.25" class="court" role="img" aria-label="Campo da basket con le zone di tiro"><rect width="50" height="38.25" fill="${fill('atb')}"/>
-    <rect x="0" y="${Y(9)}" width="3" height="${38.25-Y(9)}" fill="${fill('cl')}"/><rect x="47" y="${Y(9)}" width="3" height="${38.25-Y(9)}" fill="${fill('cr')}"/>
-    <path d="${arc} Z" fill="${fill('mid')}"/><rect x="17" y="${Y(13.75)}" width="16" height="${38.25-Y(13.75)}" fill="${fill('paint')}"/><circle cx="25" cy="33" r="4" fill="${fill('ra')}"/>
-    <g fill="none" stroke="#cbd5e1" stroke-opacity=".45" stroke-width=".25"><rect width="50" height="38.25"/><rect x="17" y="${Y(13.75)}" width="16" height="${38.25-Y(13.75)}"/><circle cx="25" cy="${Y(13.75)}" r="6"/><circle cx="25" cy="33" r="4"/><path d="${arc}"/><line x1="22" x2="28" y1="${Y(-1.25)}" y2="${Y(-1.25)}"/></g><circle cx="25" cy="33" r=".75" fill="none" stroke="#ff7a1a" stroke-width=".3"/>`;
-  for(const d of dots) s += d[2] ? `<circle cx="${d[0]}" cy="${Y(d[1])}" r=".6" fill="#22c55e" fill-opacity=".85"/>` : `<path d="M${d[0]-.5} ${Y(d[1])-.5} l1 1 m0 -1 l-1 1" stroke="#ef4444" stroke-width=".28" stroke-opacity=".85" fill="none"/>`;
-  const pos = {ra:[25, 36.4], paint:[25, 22.8], mid:[25, 13.6], cl:[1.5, 30], cr:[48.5, 30], atb:[25, 5.2]};
-  for(const k of Object.keys(pos)) if(lab[k]!=null) s += `<text x="${pos[k][0]}" y="${pos[k][1]}" font-size="${k==='cl'||k==='cr'?1.7:2.6}" font-weight="700" text-anchor="middle" fill="#fff" stroke="#0b0f17" stroke-width=".45" paint-order="stroke">${lab[k]}</text>`;
-  return s + '</svg>';
-}
 const pctv = ([m, a]) => a ? m/a*100 : null, P = v => v==null ? '–' : Math.round(v)+'%';
-const COL = {g:'rgba(34,197,94,.34)', r:'rgba(239,68,68,.34)', n:'rgba(148,163,184,.16)'};
-const shade = (d, ok) => !ok ? 'rgba(148,163,184,.06)' : d >= 5 ? COL.g : d <= -5 ? COL.r : COL.n;
-
 GX.shotHTML = function(c, p){
   const sc = c.sc || (c.sc = {mode:'player', split:'l10', per:0, auto:false});
   const ids = mineIds(p, sc.split), pill = (k, arr, cur, lab) => `<div class="pillbar">${arr.map(([v, t])=>`<button class="${v===cur?'on':''}" data-gx="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
@@ -2727,26 +2705,18 @@ GX.shotHTML = function(c, p){
   const D = collect(c, p);
   if(!D.games && !D.og) return head + `<div class="bxMeta">${sc.err?`⚠️ ${esc(sc.err)}<br>`:''}Nessuna partita disponibile.<br><button class="btn" data-gx="sload">Riprova</button></div>`;
   const per = +sc.per, m = sc.mode, a = D.T.mine, f = D.T.allowed, r = D.T.ref;
-  const rows = Object.keys(ZN).map(k=>{
-    let cell, ref, diff, n;
-    if(m==='player'){ cell = a.z[k]; ref = pctv(r.z[k]); n = cell[1]; diff = pctv(cell)==null||ref==null ? null : pctv(cell)-ref; }
-    else if(m==='edge'){ cell = a.z[k]; ref = pctv(f.z[k]); n = Math.min(cell[1], f.z[k][1]); diff = pctv(cell)==null||ref==null ? null : pctv(cell)-ref; }
-    else { cell = f.z[k]; ref = pctv(r.z[k]); n = cell[1]; diff = pctv(cell)==null||ref==null ? null : pctv(cell)-ref; }
-    return {k, cell, ref, diff, ok:n>=3 && diff!=null};
-  });
-  const zones = {}, lab = {}; rows.forEach(x=>{ zones[x.k] = shade(x.diff, x.ok); lab[x.k] = m==='edge' ? (x.diff==null?'–':(x.diff>=0?'+':'')+Math.round(x.diff)) : P(pctv(x.cell)); });
-  const dots = m==='defense' ? [] : D.mine.filter(e=>(!per || (per===5?e[1]>=5:e[1]===per)) && e[6]!=null && e[6]<=32).map(e=>[e[5], e[6], e[4][0]==='m']);
+  const pul = e => TIRO.pulisci(e, per).t, tiri = pul(m==='defense' ? D.allowed : D.mine), Z = MNPTiro, z = Z.conta(tiri), rif = Z.conta(pul(m==='edge' ? D.allowed : D.ref));
+  const rows = Object.keys(Z.ZONE).map(k=>{ const cell = z[k], ref = pctv(rif[k]); return {k, cell, ref, diff:!cell[1] || ref==null ? null : pctv(cell)-ref, ok:Z.scarto(cell, rif[k])!=null}; });
   const tm = m==='defense' ? f : a, who = m==='defense' ? `${esc(p.opp)} (tiri concessi)` : esc(p.name);
-  const tot = tm.tot, tyRows = Object.keys(TYN).filter(k=>tm.ty[k][1]).map(k=>`<tr><td>${TYN[k]}</td><td>${tm.ty[k][0]}/${tm.ty[k][1]}</td><td>${P(pctv(tm.ty[k]))}</td></tr>`).join('') + (tm.lt[1] ? `<tr><td>Meno di 10 piedi (da coordinate)</td><td>${tm.lt[0]}/${tm.lt[1]}</td><td>${P(pctv(tm.lt))}</td></tr>` : '') + '<tr><td>Catch &amp; Shoot</td><td class="na">N/D</td><td class="na">N/D</td></tr><tr><td>Pull Up</td><td class="na">N/D</td><td class="na">N/D</td></tr>';
+  const tyRows = Object.keys(TYN).filter(k=>tm.ty[k][1]).map(k=>`<tr><td>${TYN[k]}</td><td>${tm.ty[k][0]}/${tm.ty[k][1]}</td><td>${P(pctv(tm.ty[k]))}</td></tr>`).join('') + (tm.lt[1] ? `<tr><td>Meno di 10 piedi (da coordinate)</td><td>${tm.lt[0]}/${tm.lt[1]}</td><td>${P(pctv(tm.lt))}</td></tr>` : '');
   const refLab = m==='edge' ? `Difesa ${esc(p.opp)}` : 'Media campione';
   const fewDef = (m!=='player') && (D.og < 3);
   return head + `
-    <p class="sub" style="margin:6px 0 0">${who} · ${m==='defense'?D.og+' partite di '+esc(p.opp):D.games+' partite'+(m==='edge'?' + '+D.og+' di '+esc(p.opp):'')} · ${tot[1]} tiri · FG ${tot[1]?Math.round(tot[0]/tot[1]*100):'–'}% (${tot[0]}/${tot[1]})</p>
-    ${court(zones, dots, lab)}
-    <div class="legend"><span><i style="background:#22c55e"></i>${m==='defense'?'concede più della media':'sopra il riferimento'}</span><span><i style="background:#94a3b8"></i>in linea (±5 pt) o campione &lt;3 tiri</span><span><i style="background:#ef4444"></i>${m==='defense'?'concede meno della media':'sotto il riferimento'}</span></div>
-    <div class="bxWrap"><table class="bxT"><thead><tr><th>Zona</th><th>${m==='defense'?'Concessi':'Tiri'}</th><th>FG%</th><th>${refLab}</th><th>Diff.</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${ZN[x.k]}</td><td>${x.cell[0]}/${x.cell[1]}</td><td>${P(pctv(x.cell))}</td><td>${P(x.ref)}</td><td style="color:${x.ok?(x.diff>=5?'var(--over)':x.diff<=-5?'var(--under)':'var(--text)'):'var(--muted)'}">${x.diff==null?'–':(x.diff>=0?'+':'')+Math.round(x.diff)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="sub" style="margin:6px 0 0">${who} · ${m==='defense'?D.og+' partite di '+esc(p.opp):D.games+' partite'+(m==='edge'?' + '+D.og+' di '+esc(p.opp):'')}</p>
+    ${tiri.length ? TIRO.numeri(tiri) + TIRO.grafico(m==='defense' ? p.opp+', tiri concessi' : p.name, tiri, z, rif, m==='defense' ? ['Da dove tirano contro '+esc(p.opp), 'Voto per zona: A = concede molto'] : ['Dove tira', m==='edge' ? 'Voto per zona, contro la difesa di '+esc(p.opp) : 'Voto per zona']) : '<div class="bxMeta">Nessun tiro con posizione in questo periodo.</div>'}
+    <details class="ppt"><summary>Confronto con ${refLab[0].toLowerCase()+refLab.slice(1)}, zona per zona</summary><div class="bxWrap"><table class="bxT"><thead><tr><th>Zona</th><th>${m==='defense'?'Concessi':'Tiri'}</th><th>FG%</th><th>${refLab}</th><th>Diff.</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${Z.ZONE[x.k][0].toUpperCase()+Z.ZONE[x.k].slice(1)}</td><td>${x.cell[0]}/${x.cell[1]}</td><td>${P(pctv(x.cell))}</td><td>${P(x.ref)}</td><td style="color:${x.ok?(x.diff>=5?'var(--over)':x.diff<=-5?'var(--under)':'var(--text)'):'var(--muted)'}">${x.diff==null?'–':(x.diff>=0?'+':'')+Math.round(x.diff)}</td></tr>`).join('')}</tbody></table></div></details>
     ${tyRows?`<div class="bxWrap" style="margin-top:8px"><table class="bxT"><thead><tr><th>Tipo di tiro</th><th>Tiri</th><th>FG%</th></tr></thead><tbody>${tyRows}</tbody></table></div>`:''}
-    <p class="sub" style="margin-top:6px">Fonte: ESPN play-by-play (coordinate reali dei tiri dal campo; liberi esclusi). Zone calcolate dalle coordinate: ${D.mine.length} tiri del giocatore nel campione${a.far||f.far?`, ${a.far+f.far} tiri da oltre metà campo non disegnati e non contati`:''}${a.noc+f.noc?`, ${a.noc+f.noc} senza coordinate`:''}.
+    <p class="sub" style="margin-top:6px">Fonte: ESPN play-by-play (coordinate reali dei tiri dal campo; liberi esclusi). Zone calcolate dalle coordinate: ${D.mine.length} tiri del giocatore nel campione${a.far||f.far?`, ${a.far+f.far} tiri da oltre 11 metri non contati`:''}${a.noc+f.noc?`, ${a.noc+f.noc} senza coordinate`:''}.
     ${m==='edge'?` Edge = FG% del giocatore − FG% concesso da ${esc(p.opp)} nelle sue ultime ${D.og} partite concluse (massimo ${DEFCAP}).`:m==='defense'?` Difesa = FG% concesso da ${esc(p.opp)} nelle sue ultime ${D.og} partite concluse (massimo ${DEFCAP}) contro la media del campione.`:' Riferimento = media di tutti i tiri delle partite caricate.'}
     ${fewDef?' <b>Campione difensivo molto piccolo.</b>':''} Non ho il rank 1–30 per zona: servirebbero i tiri di tutte le squadre.${D.aidMiss?` ${D.aidMiss} partite senza identificazione univoca del giocatore: escluse.`:''}</p>${sc.err?`<p class="sub" style="color:#ffd7a8">${esc(sc.err)}</p>`:''}`;
 };
@@ -2985,10 +2955,10 @@ GX.simBox = (p, stat, side) => {
 GX.playHTML = p => {
   const l = p.logs.slice(0, 20); if(!l.length) return '';
   const ft = mean(l.map(g=>g.ftm || 0)), pts = mean(l.map(g=>g.pts));
-  return `<details class="ppt" style="margin-top:12px"><summary>Play Type e Shot Type: copertura dati</summary><div class="bxWrap"><table class="bxT"><thead><tr><th>Categoria</th><th>PPG</th><th>% punti</th><th>Rank avv.</th></tr></thead><tbody>
+  return `<details class="ppt" style="margin-top:12px"><summary>Play Type: copertura dati</summary><div class="bxWrap"><table class="bxT"><thead><tr><th>Categoria</th><th>PPG</th><th>% punti</th><th>Rank avv.</th></tr></thead><tbody>
     <tr><td>Tiri liberi</td><td><b>${fmt(ft)}</b></td><td>${pts ? Math.round(ft/pts*100)+'%' : 'N/D'}</td><td class="na">N/D</td></tr>
     ${['Spot Up', 'Transition', 'P&R Ball Handler', 'Handoff', 'Off Screen', 'Isolation', 'Cut', 'Altro'].map(k=>`<tr><td>${k}</td><td class="na">N/D</td><td class="na">N/D</td><td class="na">N/D</td></tr>`).join('')}</tbody></table></div>
-    <p class="sub" style="margin-top:6px">Tiri liberi: media delle ultime ${l.length} partite dal boxscore ESPN. Gli altri Play Type richiedono dati di tracciamento (Synergy / NBA Stats) che nessuna fonte gratuita già integrata fornisce: non li stimo. Shot Type: «meno di 10 piedi» e il tipo di tiro (sospensione, layup, schiacciata…) sono calcolati dalle coordinate e dai testi ESPN nello Shot Chart; Catch &amp; Shoot e Pull Up non sono forniti: N/D. Rank avversario per Play Type e Shot Type: N/D.</p></details>`;
+    <p class="sub" style="margin-top:6px">Tiri liberi: media delle ultime ${l.length} partite dal boxscore ESPN. Gli altri Play Type richiedono dati di tracciamento (Synergy / NBA Stats) che nessuna fonte gratuita già integrata fornisce: non li stimo. Il tipo di tiro è nello Shot Chart; Catch &amp; Shoot e Pull Up non sono forniti da ESPN.</p></details>`;
 };
 
 /* 6) headshot (CDN pubblico NBA, id NBA delle quote PropLine); se non carica, resta il nome */
