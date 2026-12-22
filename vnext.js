@@ -5,7 +5,7 @@ const E = MNPEngine, VN = window.VN = {};
 const ST = {VERIFICATO:'ok', STIMATO:'est', MANCANTE:'na', OBSOLETO:'old', INCOERENTE:'bad'};
 const badge = s => `<span class="st ${ST[s]}">${s}</span>`;
 const filtered = () => activeFilters().length + Object.keys(state.onoff).length > 0;
-const day = d => d.toLocaleDateString('it-IT', {day:'numeric', month:'short', year:'2-digit'});
+const day = d => dataIt(d, {day:'numeric', month:'short', year:'2-digit'});
 const mname = s => STATS[s].label;
 
 // quota letta troppo tempo fa (stessa soglia delle quote PropLine)

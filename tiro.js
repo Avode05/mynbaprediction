@@ -1,7 +1,7 @@
 /* Mappe di tiro in stile giapponese: palle da basket (dove tira) e zone con bordi kintsugi (quanto segna). Misure in piedi, canestro in x=25, y=0 (coordinate ESPN).
    Prima parte: funzioni pure (MNPTiro), usate anche dai test. Seconda parte: interfaccia (TIRO), solo nel browser. */
 globalThis.MNPTiro = (() => {
-  const ZONE = { rim: 'sotto canestro', ml: 'media sinistra', mlc: 'gomito sinistro', mc: 'media centrale', mrc: 'gomito destro', mr: 'media destra', c3l: 'angolo sinistro', c3r: 'angolo destro', w3l: 'tripla da sinistra', w3c: 'tripla centrale', w3r: 'tripla da destra' };
+  const ZONE = { rim: 'sotto canestro', ml: 'da due, lato sinistro', mlc: 'da due, centro-sinistra', mc: 'da due, al centro', mrc: 'da due, centro-destra', mr: 'da due, lato destro', c3l: 'tripla, angolo sinistro', c3r: 'tripla, angolo destro', w3l: 'tripla da sinistra', w3c: 'tripla centrale', w3r: 'tripla da destra' };
   const ang = (x, y) => Math.atan2(x - 25, y) * 180 / Math.PI;   // 0 = di fronte al canestro
   function zona(x, y, valore) {
     const a = ang(x, y);
@@ -73,19 +73,29 @@ if (typeof document !== 'undefined') globalThis.TIRO = (() => {
       + Object.keys(TESTO).filter(k => scritte && z[k][1] >= 3).map(k => { const [x, y] = k === 'rim' ? [25, -4.4] : k === 'c3l' ? [5.4, 9.8] : k === 'c3r' ? [44.6, 9.8] : k[0] === 'w' ? [TESTO[k][0], TESTO[k][1] + 6 - (k === 'w3c' ? 2.5 : 0)] : TESTO[k]; return `<text x="${x}" y="${Y(y)}" class="tx" style="fill:${voto(z[k], ref[k])[1]}">${voto(z[k], ref[k])[0]}</text>`; }).join(''));
   }
 
-  function zone(nome, z, ref) {
+  // una zona spiegata a parole: tiri, percentuale, media e voto
+  const Zona = k => T.ZONE[k][0].toUpperCase() + T.ZONE[k].slice(1);
+  const spiega = (k, c, ref, media) => `${Zona(k)}: ${c[1] ? `${c[0]} tiri a segno su ${c[1]} (${pc(c)}).` : 'nessun tiro.'}${ref[1] ? ` ${media} da lì è ${pc(ref)}.` : ''}${T.scarto(c, ref) == null ? ' Troppo pochi tiri per dare un voto.' : ` Voto ${voto(c, ref)[0]}.`}`;
+  function riassunto(z, ref, difesa) {
+    const l = Object.keys(T.ZONE).map(k => [k, T.scarto(z[k], ref[k])]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]), dice = (t, x) => `<b>${t}:</b> ${T.ZONE[x[0]]}, ${pc(z[x[0]])} contro una media del ${pc(ref[x[0]])}. `;
+    if (!l.length) return 'Troppo pochi tiri per dare un voto. ';
+    const su = l[0], giu = l[l.length - 1];
+    return (T.livello(su[1]) > 2 ? dice(difesa ? 'Concede di più' : 'Punto forte', su) : '') + (T.livello(giu[1]) < 2 ? dice(difesa ? 'Concede di meno' : 'Punto debole', giu) : '') || 'Nessuna zona si stacca dalla media. ';
+  }
+
+  function zone(nome, z, ref, media) {
     const arco = (a0, a1) => Array.from({ length: 13 }, (_, i) => { const a = (a0 + (a1 - a0) * i / 12) * Math.PI / 180; return [25 + 23.75 * Math.sin(a), 23.75 * Math.cos(a)]; });
     const lim = Math.atan2(22, 8.95) * 180 / Math.PI, t22 = Math.tan(22 * Math.PI / 180) * FONDO, C = [25, 0];
     const f = { w3l: [[0, FONDO], [25 - t22, FONDO], C, [0, 8.95]], w3c: [[25 - t22, FONDO], [25 + t22, FONDO], C], w3r: [[50, FONDO], [25 + t22, FONDO], C, [50, 8.95]],
       c3l: [[0, 8.95], [3, 8.95], [3, -5.25], [0, -5.25]], c3r: [[50, 8.95], [47, 8.95], [47, -5.25], [50, -5.25]],
       ml: [[3, -5.25], ...arco(-lim, -54), C, [25, -5.25]], mlc: [...arco(-54, -18), C], mc: [...arco(-18, 18), C], mrc: [...arco(18, 54), C], mr: [C, ...arco(54, lim), [47, -5.25], [25, -5.25]] };
     const col = k => sfuma(T.livello(T.scarto(z[k], ref[k])) ?? 'v', 'Z'), st = `stroke="url(#mnpOro)" stroke-width=".42" stroke-linejoin="round"`;
-    return svg(nome, z, Object.entries(f).map(([k, l]) => `<polygon points="${P(l)}" fill="${col(k)}" ${st}/>`).join('') + `<circle cx="25" cy="${Y(0)}" r="8" fill="${col('rim')}" ${st}/>` + linee('#ffffff66')
-      + Object.entries(TESTO).map(([k, [x, y]]) => `<g><rect x="${x - 3.3}" y="${Y(y) - 2.2}" width="6.6" height="4.5" rx=".5" fill="#0b0f17e6" stroke="${ORO}" stroke-width=".14"/><text x="${x}" y="${Y(y) - .3}" class="tz b" style="fill:${voto(z[k], ref[k])[1]}">${voto(z[k], ref[k])[0]}</text><text x="${x}" y="${Y(y) + 1.6}" class="tz">${z[k].join('/')}</text><title>${T.ZONE[k]}: ${z[k].join('/')}${z[k][1] ? ', ' + pc(z[k]) : ''}${ref[k][1] ? ', riferimento ' + pc(ref[k]) : ''}</title></g>`).join(''));
+    return svg(nome, z, Object.entries(f).map(([k, l]) => `<polygon data-z="${esc(spiega(k, z[k], ref[k], media))}" points="${P(l)}" fill="${col(k)}" ${st}/>`).join('') + `<circle data-z="${esc(spiega('rim', z.rim, ref.rim, media))}" cx="25" cy="${Y(0)}" r="8" fill="${col('rim')}" ${st}/><g pointer-events="none">${linee('#ffffff66')}</g>`
+      + Object.entries(TESTO).map(([k, [x, y]]) => `<g data-z="${esc(spiega(k, z[k], ref[k], media))}"><rect x="${x - 3.3}" y="${Y(y) - 2.2}" width="6.6" height="4.5" rx=".5" fill="#0b0f17e6" stroke="${ORO}" stroke-width=".14"/><text x="${x}" y="${Y(y) - .3}" class="tz b" style="fill:${voto(z[k], ref[k])[1]}">${voto(z[k], ref[k])[0]}</text><text x="${x}" y="${Y(y) + 1.6}" class="tz">${pc(z[k])}</text><title>${esc(spiega(k, z[k], ref[k], media))}</title></g>`).join(''));
   }
 
   const palla = r => `<svg viewBox="-1 -1 2 2" style="width:${r}px;height:${r}px"><use href="#mnpPalla" fill="url(#mnpZg)"/></svg>`;
-  const legenda = freq => `<div class="tleg"><span>Sotto il riferimento ${[0, 1, 2, 3, 4].map(l => campione(l) + ' <b>' + 'FDCBA'[l] + '</b>').join(' ')} sopra</span>${freq ? `<span>Pochi tiri ${palla(8)}${palla(12)}${palla(16)} molti</span>` : ''}<span>${campione(freq ? 'g' : 'v')} meno di 3 tiri</span></div>`;
+  const legenda = (freq, difesa) => `<div class="tleg">${[4, 3, 2, 1, 0].map((l, i) => `<span>${campione(l)} <b>${'FDCBA'[l]}</b> ${(difesa ? ['concede molto', 'concede', 'nella media', 'concede poco', 'concede pochissimo'] : ['molto sopra la media', 'sopra', 'nella media', 'sotto', 'molto sotto'])[i]}</span>`).join('')}<span>${campione(freq ? 'g' : 'v')} meno di 3 tiri</span>${freq ? `<span>Pochi tiri ${palla(8)}${palla(12)}${palla(16)} molti</span>` : ''}</div>`;
   function interno(p, n, auto) {
     const ids = partite(p, n), k = p.name + '|' + n, s = stato.get(k) || {}, manca = ids.filter(i => !GX.mem.has(i)).length;
     if (!ids.length) return '<div class="tvuoto">Nessuna partita disponibile.</div>';
@@ -96,7 +106,7 @@ if (typeof document !== 'undefined') globalThis.TIRO = (() => {
     const d = dati(p, n), riprova = manca ? ` <button class="btn" data-tiro-carica="${esc(p.name)}" data-n="${n}">Riprova</button>` : '';
     if (!d.mie.length) return `<div class="tvuoto">${manca ? 'ESPN non ha fornito le partite.' : 'Nessun tiro con posizione nelle partite caricate.'}${riprova}</div>`;
     return palle('Tiri di ' + p.name, d.mie, d.z, d.ref, true) + legenda(true)
-      + `<p class="sub">${d.mie.length} tiri in ${d.giochi} partite. Il colore vale per tutta la zona. Riferimento = ${d.tutte.length} tiri di tutti i giocatori nelle stesse partite, non dell'intera lega.${d.senza + d.lontani ? ` Esclusi ${d.senza + d.lontani} senza posizione o da oltre 11 metri.` : ''}${manca ? ` ${manca} partite non lette.${riprova}` : ''}</p>`;
+      + `<p class="sub">${d.mie.length} tiri in ${d.giochi} partite. ${riassunto(d.z, d.ref)}La media è calcolata su ${d.tutte.length} tiri di tutti i giocatori nelle stesse partite, non dell'intera lega.${d.senza + d.lontani ? ` Esclusi ${d.senza + d.lontani} senza posizione o da oltre 11 metri.` : ''}${manca ? ` ${manca} partite non lette.${riprova}` : ''}</p>`;
   }
   const mappa = (p, n, auto) => `<div class="tiro" data-tiro="${esc(p.name)}" data-n="${n}" data-auto="${auto ? 1 : ''}">${interno(p, n, auto)}</div>`;
   const ridisegna = (p, n) => {
@@ -133,8 +143,9 @@ if (typeof document !== 'undefined') globalThis.TIRO = (() => {
   }
 
   /* Shot Chart della scheda: stessi disegni, con i tiri e il riferimento scelti lì */
-  const grafico = (nome, tiri, z, ref, titoli) => `<div class="smap"><figure class="tiro"><figcaption>${titoli[0]}</figcaption>${palle(nome + ': dove si tira', tiri, z, ref)}${legenda(true)}</figure><figure class="tiro"><figcaption>${titoli[1]}</figcaption>${zone(nome + ': percentuali per zona', z, ref)}${legenda(false)}</figure></div>`;
+  const grafico = (nome, tiri, z, ref, { titoli, media, difesa }) => `<div class="smap"><figure class="tiro"><figcaption>${titoli[1]}</figcaption><p class="zdet" aria-live="polite">${riassunto(z, ref, difesa)}Tocca una zona per i dettagli.</p>${zone(nome + ': percentuali per zona', z, ref, media)}${legenda(false, difesa)}</figure><figure class="tiro"><figcaption>${titoli[0]}</figcaption>${palle(nome + ': dove si tira', tiri, z, ref)}${legenda(true, difesa)}</figure></div>`;
   document.addEventListener('click', e => {
+    const zz = e.target.closest?.('[data-z]'); if (zz) { zz.closest('figure').querySelector('.zdet').textContent = zz.dataset.z; return; }
     const b = e.target.closest?.('[data-tiro-carica],[data-tiro-via]'); if (!b) return;
     const d = b.dataset;
     if (d.tiroVia) { favs = favs.filter(k => k !== d.tiroVia); saveFavs(); renderFavs(); }
