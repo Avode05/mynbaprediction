@@ -1,11 +1,11 @@
 // Importatore PropLine -> Worker (D1). Due passi separati, cosi' un errore di codice non costa altre richieste live:
-//   node propline-import.mjs fetch  <file.json>                      UNA richiesta live all'endpoint globale (tutte le partite), salvata in un file FUORI dal repository
+//   node propline-import.mjs fetch  <file.json>                      DUE richieste live all'endpoint globale (partita intera e 1° quarto), salvate in un file FUORI dal repository
 //   node propline-import.mjs import <file.json> [--dry] [--event=ID]  mappa TUTTE le partite non iniziate con offerte nel perimetro e le invia come UNA acquisizione
 // Variabili: PROPLINE_API_KEY (solo fetch) · MNP_BASE (URL del Worker) · INGEST_WRITE (firma HMAC; in alternativa MNP_SECRETS = JSON locale con INGEST_WRITE).
 // Nessun segreto viene mai stampato (i log di GitHub Actions sono pubblici). Il file di fetch contiene dati PropLine: non va ne' committato ne' caricato come artefatto.
 import { createHash, createHmac } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BOOKS, MARKETS, batches, mapEvent } from './propline-map.mjs';
+import { BOOKS, PERIMETRO, batches, mapEvent } from './propline-map.mjs';
 
 const [cmd, file, ...flags] = process.argv.slice(2);
 const die = (m, c = 1) => { console.error(m); process.exit(c); };
@@ -14,14 +14,24 @@ if (!['fetch', 'import'].includes(cmd) || !file) die('uso: propline-import.mjs f
 if (cmd === 'fetch') {
   const key = process.env.PROPLINE_API_KEY?.trim();   // trim: un a-capo incollato per sbaglio non deve rompere la chiave
   if (!key) die('PROPLINE_API_KEY non disponibile: nessun dato inventato, interrompo.', 3);
-  const path = `/v1/sports/basketball_nba/odds?markets=${MARKETS.join(',')}&bookmakers=${BOOKS.join(',')}&includeBookIds=true`;   // niente period=all: solo Full Game
-  const t0 = Date.now();
-  const res = await fetch(`https://api.prop-line.com${path}`, { headers: { 'X-API-Key': key, 'Accept-Encoding': 'gzip' }, signal: AbortSignal.timeout(60_000) });
-  const q = h => res.headers.get(h);
-  console.log(JSON.stringify({ status: res.status, daily_limit: q('x-daily-limit'), used: q('x-daily-used'), remaining: q('x-daily-remaining'), ms: Date.now() - t0 }));
-  if (!res.ok) die(`PropLine ha risposto ${res.status}: nessun dato salvato.`, 4);
-  const data = await res.json();
-  if (!Array.isArray(data)) die('risposta inattesa: non e\' un elenco di partite.', 4);
+  const get = async (what, periodo, extra = '') => {
+    const books = Object.keys(PERIMETRO[periodo]), markets = [...new Set(Object.values(PERIMETRO[periodo]).flat())];
+    const t0 = Date.now();
+    const res = await fetch(`https://api.prop-line.com/v1/sports/basketball_nba/odds?markets=${markets.join(',')}&bookmakers=${books.join(',')}&includeBookIds=true${extra}`,
+      { headers: { 'X-API-Key': key, 'Accept-Encoding': 'gzip' }, signal: AbortSignal.timeout(60_000) });
+    const q = h => res.headers.get(h);
+    console.log(JSON.stringify({ richiesta: what, status: res.status, daily_limit: q('x-daily-limit'), used: q('x-daily-used'), remaining: q('x-daily-remaining'), ms: Date.now() - t0 }));
+    if (!res.ok) throw new Error(`PropLine ha risposto ${res.status}`);
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error('risposta inattesa: non e\' un elenco di partite');
+    return data;
+  };
+  let data;
+  try { data = await get('partita intera', 'full'); } catch (e) { die(`${e.message}: nessun dato salvato.`, 4); }
+  try {   // il 1° quarto e' un di piu': se manca, le quote di partita intera restano valide
+    const q1 = new Map((await get('1° quarto', 'q1', '&period=q1')).map(e => [e.id, e]));
+    for (const e of data) if (e.bookmakers?.some(b => BOOKS.includes(b.key))) e.bookmakers.push(...q1.get(e.id)?.bookmakers ?? []);   // solo partite gia' quotate in Italia
+  } catch (e) { console.log(`::warning::1° quarto non letto (${e.message}): proseguo con la partita intera`); }
   writeFileSync(file, JSON.stringify({ fetched_at: Math.floor(Date.now() / 1000), data }));
   console.log(`ricevute ${data.length} partite (file temporaneo, fuori dal repository)`);
   process.exit(0);
@@ -51,7 +61,7 @@ for (const r of rows) perBook[r[1]] = (perBook[r[1]] ?? 0) + 1;
 console.log(JSON.stringify({ partite_ricevute: data.length, partite_prematch: prematch.length, partite_con_offerte: perEvent.length, righe: rows.length, per_book: perBook, esclusi: excluded, outcome_id_in_conflitto: clash }));
 for (const e of perEvent) console.log(JSON.stringify(e));
 if (!rows.length) { console.log('::warning::nessuna offerta nel perimetro (nessuna partita con quote prematch): nessuna acquisizione creata, resta valida l\'ultima.'); process.exit(0); }
-for (const b of BOOKS) if (!perBook[b]) console.log(`::warning::nessuna offerta da ${b} in questa acquisizione`);
+for (const b of new Set(Object.values(PERIMETRO).flatMap(Object.keys))) if (!perBook[b]) console.log(`::warning::nessuna offerta da ${b} in questa acquisizione`);
 const bs = batches(rows, players);
 if (flags.includes('--dry')) { console.log(`dry-run: ${bs.length} lotti da 100, nulla inviato`); process.exit(0); }
 

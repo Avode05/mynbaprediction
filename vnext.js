@@ -110,7 +110,7 @@ VN.quality = () => {
   } else add('Quote PropLine', 'MANCANTE', Q.st==='login' ? 'Private: serve l\'accesso.' : 'Nessuna acquisizione disponibile.');
   const im = TR.offers(), io = im.filter(o=>(Date.now()-Date.parse(o.at))/36e5>STALE_H).length;
   add('Quote importate da te', !im.length?'MANCANTE':io?'OBSOLETO':'VERIFICATO', im.length?`${im.length} quote, di cui ${im.filter(o=>o.period==='q1').length} del 1° quarto; ${io} lette più di ${STALE_H} ore fa. La correttezza dipende da ciò che hai inserito.`:'Nessuna.');
-  add('Quote del 1° quarto', PP.ents.some(e=>e.lines.some(L=>L.period==='q1'&&L.n))?'VERIFICATO':'MANCANTE', 'Nessuna fonte automatica gratuita per i bookmaker ADM: restano N/D finché non le importi.');
+  add('Quote del 1° quarto', PP.ents.some(e=>e.lines.some(L=>L.period==='q1'&&L.n))?'VERIFICATO':'MANCANTE', 'Punti: Snai. Per il resto DraftKings e FanDuel (USA), solo come riferimento. Puoi importare quelle italiane.');
   add('Difese per ruolo', DEF?'VERIFICATO':'MANCANTE', DEF?'Ultimi 45 giorni, partita intera (usate anche per il 1° quarto).':'Non disponibili.');
   return out;
 };
@@ -131,7 +131,7 @@ VN.renderLab = () => {
     <div class="bxWrap"><table class="bxT"><thead><tr><th>Mercato</th><th>Casi</th><th>Errore medio</th><th>prima</th><th>Brier</th><th>prima</th><th>media L10</th><th>Scarto calibrazione</th></tr></thead><tbody>${Object.entries(m).map(([s,x])=>`<tr><td><b>${esc(mname(s))}</b>${M.stats[s].ok?'':' <span class="st old">FORMULA PRECEDENTE</span>'}</td><td>${x.n}</td><td><b>${fmt(x.mae.nw,2)}</b></td><td>${fmt(x.mae.od,2)}</td><td><b>${fmt(x.brier.nw,4)}</b></td><td>${fmt(x.brier.mix,4)}</td><td>${fmt(x.brier.l10,4)}</td><td>${fmt(x.ece.nw*100)} punti</td></tr>`).join('')}</tbody></table></div>
     <p class="sub" style="margin-top:6px">Più basso è meglio in tutte le colonne. «prima» = formula dell'app pubblicata. Fonte: ${esc(M.meta.fonte)}, calcolo del ${esc(M.meta.creato)}.</p>` : '<p class="sub">Metriche non disponibili.</p>'}</details>
   <details class="piega"><summary>Bookmaker ammessi (${Object.keys(B.lista).length})</summary><div class="bxWrap"><table class="bxT"><thead><tr><th>Bookmaker</th><th>Concessione</th><th>Società</th><th>NBA partita intera</th><th>NBA 1° quarto</th><th>Quote</th></tr></thead><tbody>${Object.values(B.lista).map(b=>`<tr><td><b>${esc(b.nome)}</b><div class="sub">${esc(b.sito)}</div></td><td>${b.conc}</td><td>${esc(b.societa)}</td><td>${yes(b.nba.full)}</td><td>${yes(b.nba.q1)}</td><td>${b.auto?'automatiche':'importazione'}</td></tr>`).join('')}</tbody></table></div>
-    <p class="sub" style="margin-top:6px">Concessioni lette nell'elenco ADM il ${B.verificato.split('-').reverse().join('/')}. L'elenco non riporta scadenze né mercati offerti. Goldbet e Lottomatica appartengono alla stessa società: due quote uguali non sono due conferme indipendenti.</p></details>`;
+    <p class="sub" style="margin-top:6px">Concessioni lette nell'elenco ADM il ${B.verificato.split('-').reverse().join('/')}. L'elenco non riporta scadenze né mercati offerti. Goldbet e Lottomatica appartengono alla stessa società: due quote uguali non sono due conferme indipendenti. Nei mercati che gli italiani non coprono si leggono anche ${Object.values(B.esteri).map(b=>esc(b.nome)).join(' e ')}: non hanno concessione ADM e servono da riferimento.</p></details>`;
 };
 window.addEventListener('mnp-tr', () => { if(state.tab==='info') VN.renderLab(); });
 })();

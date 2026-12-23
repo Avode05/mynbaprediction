@@ -835,7 +835,7 @@ function applyManual(p){
     p.lines[s] = m.line; p.odds[s] = {over:m.over||null, under:m.under||null}; p.est[s] = false; p.man[s] = true;
   }
   const en = window.PP && PP.entOf(p.name);   // dopo le tue linee: la raccolta PP si ricostruisce leggendole
-  if(en) for(const s in STATS){ const L = !p.man[s] && PP.refLine(en, s); if(L && L.nb){ p.lines[s] = L.line; p.odds[s] = {over:L.bestDec||null, under:L.bestUnder||null, mix:!Object.values(L.offers).flat().some(o=>o.dec===L.bestDec && o.under===L.bestUnder)}; p.est[s] = false; p.pl[s] = true; } }
+  if(en) for(const s in STATS){ const L = !p.man[s] && PP.refLine(en, s); if(L && L.nb){ p.lines[s] = L.line; p.odds[s] = {over:L.bestDec||null, under:L.bestUnder||null, mix:!Object.values(L.offers).flat().some(o=>o.dec===L.bestDec && o.under===L.bestUnder)}; p.est[s] = false; p.pl[s] = L.est || true; } }
 }
 function initManual(){
   const valid = new Set(); DATA.forEach(p=>Object.keys(STATS).forEach(s=>valid.add(manKey(p,s))));
@@ -974,7 +974,7 @@ const teamName = t => (TEAMS[t] && TEAMS[t].name) || t;
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasOnOff = () => DATA.some(p => TEAMS[p.team] && TEAMS[p.team].played);
 const sideTxt = side => side==='over' ? 'sopra' : 'sotto';
-function lineTag(p,s){ return p.pl && p.pl[s] && !isMan(p,s) ? '<span class="tag book">ADM</span>' : isMan(p,s) ? '<span class="tag man">MIA LINEA</span>' : isEst(p,s) ? '<span class="tag est">STIMATA</span>' : '<span class="tag book">BOOKMAKER</span>'; }
+function lineTag(p,s){ return p.pl && p.pl[s] && !isMan(p,s) ? (p.pl[s]!==true ? `<span class="tag est">${p.pl[s]}</span>` : '<span class="tag book">ADM</span>') : isMan(p,s) ? '<span class="tag man">MIA LINEA</span>' : isEst(p,s) ? '<span class="tag est">STIMATA</span>' : '<span class="tag book">BOOKMAKER</span>'; }
 function lineTxt(p,s){ return STATS[s].bin ? 'Sì/No' : fmt(p.lines[s]); }
 
 /* ---------------- Render lista ---------------- */
@@ -1164,7 +1164,7 @@ function stableMin(p){
   return {ok: mAvg >= 24 && mSd <= 4.5 && Math.min(...mins) >= mAvg - 9, mAvg, mSd};
 }
 // quote = true: solo linee con quota di bookmaker ADM (o inserite da te); false: soglia scelta dal modello, senza quota
-const overBooks = L => new Set(Object.entries(L.offers).filter(([,o])=>o.some(x=>x.dec)).map(([b])=>MNP_BOOKS.lista[b].gruppo)).size;   // stessa società = una sola conferma
+const overBooks = L => new Set(Object.entries(L.offers).filter(([b,o])=>MNP_BOOKS.lista[b] && o.some(x=>x.dec)).map(([b])=>MNP_BOOKS.lista[b].gruppo)).size;   // stessa società = una sola conferma
 function aiCandidate(p, s, quote){
   const logs = has(p.logs, s); // per i consigli usa sempre tutte le partite, non i filtri
   if(logs.length < 8 || p.doubt) return null;
@@ -1896,12 +1896,14 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
    (squadre + orario); in caso di dubbio restano separati e marcati "identità non verificata". */
 (()=>{
 const API = 'https://mynbaprediction-api-test.mnp-backend.workers.dev';
-const WL = MNP_BOOKS.lista, BOOKS = Object.fromEntries(Object.entries(WL).map(([k,b])=>[k,b.nome])), AUTO = Object.keys(WL).filter(k=>WL[k].auto);   // solo la whitelist ADM (bookmakers.js)
-let BK = AUTO;   // colonne mostrate: ricalcolate in build() per periodo
-const PL_MK = {player_points:'pts', player_rebounds:'reb', player_assists:'ast', player_points_rebounds_assists:'pra', player_points_assists:'pa', player_points_rebounds:'pr', player_rebounds_assists:'ra'};
+const WL = MNP_BOOKS.lista, BOOKS = Object.fromEntries(Object.entries({...WL, ...MNP_BOOKS.esteri}).map(([k,b])=>[k,b.nome])), AUTO = Object.keys(WL).filter(k=>WL[k].auto);   // solo la whitelist ADM (bookmakers.js)
+const EST = MNP_BOOKS.esteri;   // senza concessione ADM: solo i loro mercati, solo riferimento
+let BK = AUTO, BKM = {};   // BKM: per ogni mercato, i bookmaker che lo quotano davvero (ricalcolato in build)
+const bkOf = mk => BKM[mk] || BK;
+const PL_MK = {player_points:'pts', player_rebounds:'reb', player_assists:'ast', player_points_rebounds_assists:'pra', player_points_assists:'pa', player_points_rebounds:'pr', player_rebounds_assists:'ra', player_threes:'fg3', player_steals:'stl', player_blocks:'blk', player_blocks_steals:'stocks', player_turnovers:'tov', player_free_throws_made:'ftm', player_free_throws_attempted:'fta', player_field_goals_attempted:'fga', player_threes_attempted:'fg3a'};
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && /workers\.dev$/.test(API);   // in locale il browser non può chiamare il Worker (CORS): lo fa serve.js su /w
 const MK_PL = Object.fromEntries(Object.entries(PL_MK).map(([k,v])=>[v,k]));
-const ORD1 = ['pts','reb','ast','pra','pa','pr','ra','pts1q','reb1q','ast1q'];                 // i sette mercati PropLine e i tre del 1° quarto, nell'ordine di presentazione
+const ORD1 = ['pts','reb','ast','pra','pa','pr','ra','pts1q','reb1q','ast1q','fg3','stl','blk','stocks','tov','ftm','fta','fga','fg3a'];   // mercati PropLine: partita intera e 1° quarto, nell'ordine di presentazione
 const SLUG = {sixers:'PHI',hornets:'CHA',knicks:'NY',cavaliers:'CLE',kings_nba:'SAC',kings:'SAC',magic:'ORL',trail_blazers:'POR',nets:'BKN',bulls:'CHI',heat:'MIA',suns_nba:'PHX',suns:'PHX',
   timberwolves:'MIN',grizzlies:'MEM',pelicans:'NO',bucks:'MIL',spurs:'SA',pacers:'IND',lakers:'LAL',nuggets:'DEN',clippers:'LAC',celtics:'BOS',warriors:'GS',mavericks:'DAL',
   rockets:'HOU',jazz:'UTAH',wizards:'WSH',raptors:'TOR',pistons:'DET',thunder:'OKC',hawks:'ATL'};
@@ -2055,7 +2057,7 @@ function build(){
   const claimed = new Set(); let ignored = 0;
   for(const r of Q.rows){
     const pk = r.event+'|'+r.player, mk0 = PL_MK[r.market], per = r.period==='q1' ? 'q1' : r.period==='full' ? 'full' : null, mk = per==='q1' ? (['pts','reb','ast'].includes(mk0) ? mk0+'1q' : null) : mk0;
-    if(!mk || !per || !WL[r.bookmaker]){ ignored++; continue; }   // periodo sconosciuto o bookmaker fuori whitelist: scartato
+    if(!mk || !per || !(WL[r.bookmaker] || EST[r.bookmaker] && EST[r.bookmaker].mk.includes(mk))){ ignored++; continue; }   // periodo sconosciuto o bookmaker fuori whitelist: scartato
     let e = byPl.get(pk);
     if(!e){
       const ev = evi(r.event), nm = r.player_name || r.player;
@@ -2084,23 +2086,26 @@ function build(){
   let lines = 0, offers = 0;
   const inUse = new Set(ents.flatMap(e=>e.lines.flatMap(L=>Object.keys(L.offers))));
   BK = Object.keys(WL).filter(b=>inUse.has(b) || WL[b].auto);
+  const inMk = {}; for(const e of ents) for(const L of e.lines) for(const b in L.offers) (inMk[L.mk] || (inMk[L.mk] = new Set())).add(b);
+  BKM = Object.fromEntries(Object.entries(inMk).map(([m,s])=>[m, Object.keys(BOOKS).filter(b=>s.has(b))]));
   for(const e of ents){
     for(const L of e.lines){
-      const bs = Object.values(L.offers); L.nb = bs.length; L.bestDec = L.nb ? Math.max(...bs.map(best)) : 0; L.bestUnder = L.nb ? Math.max(0, ...bs.flat().map(x=>x.under||0)) : 0;
+      const adm = Object.keys(L.offers).filter(b=>WL[b]), bs = adm.length ? adm.map(b=>L.offers[b]) : Object.values(L.offers); L.nb = Object.keys(L.offers).length; L.est = L.nb && !adm.length ? EST[Object.keys(L.offers)[0]].paese : ''; L.bestDec = L.nb ? Math.max(...bs.map(best)) : 0; L.bestUnder = L.nb ? Math.max(0, ...bs.flat().map(x=>x.under||0)) : 0;   // la miglior quota è quella giocabile in Italia, se c'è
       e.n += L.n; if(L.nb) e.nb++; e.bestDec = Math.max(e.bestDec, L.bestDec); offers += L.n; lines++;
       (e.byMk.get(L.mk) || e.byMk.set(L.mk, []).get(L.mk)).push(L);
     }
     for(const a of e.byMk.values()) a.sort((x,y)=>x.line-y.line);
     e.label = `${e.A||'?'} @ ${e.H||'?'}`;
   }
-  Object.assign(PP, {ents, byId, byFk, byPl, dirty:false,
+  Object.assign(PP, {ents, byId, byFk, byPl, dirty:false, giQ:new Set(ents.filter(e=>e.pl && e.gi!=null).map(e=>e.gi)),   // partite con almeno una quota PropLine
     stats:{players:ents.length, withQuotes:ents.filter(e=>e.n).length, lines, quoteLines:ents.reduce((s,e)=>s+e.lines.filter(L=>L.n).length,0), offers, source:Q.rows.length, ignored,
-      perBook:Object.keys(WL).reduce((o,b)=>(o[b]=ents.reduce((s,e)=>s+e.lines.reduce((t,L)=>t+(L.offers[b]?L.offers[b].length:0),0),0),o),{}),
+      perBook:Object.keys(BOOKS).reduce((o,b)=>(o[b]=ents.reduce((s,e)=>s+e.lines.reduce((t,L)=>t+(L.offers[b]?L.offers[b].length:0),0),0),o),{}),
       ident:ents.reduce((o,e)=>(o[e.ident]=(o[e.ident]||0)+1,o),{})}});
 }
 const ensure = () => { const sg = typeof DATA!=='undefined' ? DATA.length+JSON.stringify(typeof MAN!=='undefined'?MAN:'') : ''; if(PP.dirty || PP.sig!==sg){ build(); PP.sig = sg; if(typeof DATA!=='undefined') DATA.forEach(applyManual); } };
 PP.ensure = ensure; PP.ver = 0;   // ver cambia a ogni ridisegno: hit rate e proiezioni seguono i filtri
 PP.build = () => { PP.dirty = true; ensure(); };
+PP.bkOf = bkOf;
 PP.info = () => ({Q, WL, BOOKS, STALE_H, get BK(){ return BK; }, when, dec});
 window.addEventListener('mnp-tr', ()=>{ PP.dirty = true; DATA.forEach(applyManual); rerenderAll(); });
 PP.refLine = (e, m) => refLine(e, m); PP.hitN = (L, k) => hitN(L, k);   // esposti per i test
@@ -2122,10 +2127,11 @@ function metaHtml(){
   const alert = [!real && 'Questa acquisizione NON viene da PropLine (dati di prova): non sono quote reali.',
     down && `<b>${esc(Q.err)}</b> Mostro l'ultima copia salvata nel browser: può non essere aggiornata.`,
     Q.locked && 'C\'è un\'acquisizione più recente: questa è la copia salvata nel browser. <button class="btn" data-bx="login">Accedi per aggiornare</button>',
+    PP.giQ && GAMES.length>PP.giQ.size && `<b>Quote per ${nn(PP.giQ.size,'partita','partite')} su ${GAMES.length}</b>: le altre arrivano con le prossime letture, l'app le carica da sola.`,
     ageH>STALE_H && `<b>Quote vecchie</b>: lette più di ${STALE_H} ore fa, possono essere cambiate o ritirate.`,
     started && `${started} partite su ${evs.length} sono già iniziate: le loro quote prematch non valgono più.`].filter(Boolean);
   return {cls:'bxMeta '+(alert.length?'old':''), html:`<details><summary>Quote ${real?'PropLine':esc(a.provider)} · ${esc(when(a.fetched_at*1000))} · ${ageH<1?Math.max(1,Math.round(ageH*60))+' min':fmt(ageH,1)+' ore'} fa</summary>
-    ${AUTO.map(k=>`${BOOKS[k]}: <b>${(st.perBook||{})[k]||0}</b>`).join(' · ')} · ${evs.length} partite · ${Q.rows.length} offerte<br>${Q.cached && !down && !Q.locked ? 'Copia salvata nel browser: controllo se ci sono quote più recenti…' : Q.checked ? `Controllato alle ${esc(hhmm(Q.checked))}, si aggiorna da solo ogni 5 minuti.` : ''}</details>${alert.map(x=>`<div>${x}</div>`).join('')}`};
+    ${[...AUTO, ...Object.keys(EST)].map(k=>`${BOOKS[k]}: <b>${(st.perBook||{})[k]||0}</b>`).join(' · ')} · ${evs.length} partite · ${Q.rows.length} offerte<br>${Q.cached && !down && !Q.locked ? 'Copia salvata nel browser: controllo se ci sono quote più recenti…' : Q.checked ? `Controllato alle ${esc(hhmm(Q.checked))}, si aggiorna da solo ogni 5 minuti.` : ''}</details>${alert.map(x=>`<div>${x}</div>`).join('')}`};
 }
 /* riga PropLine del banner in alto: solo ciò che è verificato nell'ultima acquisizione, mai mescolato con The Odds API */
 function bnHtml(){
@@ -2151,11 +2157,13 @@ function offerCell(L, b){
   const top = L.bestDec;
   return `<td>${o.slice().sort((x,y)=>y.dec-x.dec).map(x=>`<b class="${x.dec&&x.dec===top?'best':''}" title="${esc(BOOKS[b])} · fonte: ${esc(x.src||'PropLine')}${x.am!=null?` · americana ${x.am>0?'+':''}${x.am}`:''}${x.ts?' · letta '+esc(when(x.ts*1000)):''}">${x.dec?fmt(x.dec,2):'–'}</b>${x.under?` <small>U ${fmt(x.under,2)}</small>`:''}${VN.old(x.ts)}`).join(' <span class="sep">·</span> ')}</td>`;
 }
+/* perché manca la quota: accesso, partita non ancora quotata, oppure davvero nessuna offerta */
+const senzaQuota = (e, m) => !MK_PL[m] && perOf(m)!=='q1' ? 'Nessun bookmaker collegato quota questo mercato' : Q.st==='login' ? 'Quote nascoste: serve l\'accesso' : Q.rows.length && !PP.giQ.has(e.gi) ? 'Quote di questa partita non ancora arrivate' : perOf(m)==='q1' ? 'Nessuna quota (N/D)' : 'Nessuna quota ADM (N/D)';
 const otherTxt = L => !L.leg ? '' : L.leg.kind==='stima' ? '<span class="tag est">STIMA MODELLO</span>' : L.leg.kind==='manuale' ? `<span class="tag man">MIA LINEA</span>${L.leg.over?` <b>${fmt(L.leg.over,2)}</b>`:''}`
   : `<span class="tag book" title="${esc(L.leg.src)}${L.leg.at?' · letto '+esc(when(L.leg.at)):''}">${L.leg.kind==='q1'?'1Q':'ODDS API'}</span>${L.leg.over?` O <b>${fmt(L.leg.over,2)}</b>`:''}${L.leg.under?` U ${fmt(L.leg.under,2)}`:''}${L.leg.books?` <small>(${L.leg.books} book)</small>`:''}`;
 function refLine(e, mk){
   const ls = e.byMk.get(mk)||[]; if(!ls.length) return null;
-  const score = L => (L.leg && L.leg.kind==='manuale' ? 1e4 : 0) + L.nb*100 - (L.nb ? Math.abs(Object.values(L.offers).map(best).reduce((s,x)=>s+x,0)/L.nb - 2)*10 : 0) + (L.leg && L.leg.kind!=='stima' ? 50 : 0);
+  const score = L => (L.leg && L.leg.kind==='manuale' ? 1e4 : 0) + L.nb*100 + (L.nb && !L.est ? 1000 : 0) - (L.nb ? Math.abs(Object.values(L.offers).map(best).reduce((s,x)=>s+x,0)/L.nb - 2)*10 : 0) + (L.leg && L.leg.kind!=='stima' ? 50 : 0);
   return ls.reduce((a,b)=>score(b)>score(a)?b:a);
 }
 const HN = {l3:l=>l.slice(0,3), l15:l=>l.slice(0,15), l5:l=>l.slice(0,5), l10:l=>l.slice(0,10), l20:l=>l.slice(0,20)};
@@ -2199,7 +2207,7 @@ const saveP = a => { try{ localStorage.setItem(PK, JSON.stringify(a)); return tr
 function drawFilt(){
   const f = PP.f, rows = entRows(), cnt = patch => entRows({...f, ...patch}).length;
   const fill = (id, vals, key) => { const el = $(id); if(!el) return; el.innerHTML = '<option value="">Tutti</option>' + vals.map(([v, l])=>{ const n = cnt({[key]:v}); return `<option value="${esc(v)}" ${n?'':'disabled'}>${esc(l)} (${n})</option>`; }).join(''); el.value = f[key]; };
-  fill('ppBook', BK.map(b=>[b, BOOKS[b]]), 'book');
+  fill('ppBook', bkOf(PP.mk).map(b=>[b, BOOKS[b]]), 'book');
   fill('ppPos', [['G','Guardie'], ['F','Ali'], ['C','Centri']], 'pos');
   fill('ppDvp', [['fav','Favorevole (1ª–10ª)'], ['neu','Neutra (11ª–20ª)'], ['sfav','Sfavorevole (21ª+)']], 'dvp');
   fill('ppTeam', [...new Set(PP.ents.map(e=>e.team).filter(Boolean))].sort().map(t=>[t, teamName(t)]), 'team');
@@ -2209,7 +2217,7 @@ function drawFilt(){
   const P = lsP(); $('ppPresets').innerHTML = P.length ? P.map((x, i)=>`<span class="chip sm on" style="display:inline-flex;gap:6px"><span data-bx="pload" data-i="${i}" role="button" tabindex="0">${esc(x.name)}</span><span data-bx="pdel" data-i="${i}" role="button" tabindex="0" aria-label="Elimina il preset ${esc(x.name)}">×</span></span>`).join('') : '<span class="sub">Nessun preset salvato.</span>';
 }
 PP.drawFilt = drawFilt;
-const ABBR = {...BOOKS, lottomatica:'Lottom.', williamhill_it:'W.Hill'};
+const ABBR = {...BOOKS, ...Object.fromEntries(Object.entries(EST).map(([k,b])=>[k,b.breve])), lottomatica:'Lottom.', williamhill_it:'W.Hill'};
 const ord = n => n+'ª';
 function row(e, m = PP.mk){
   const L = refLine(e,m), nl = (e.byMk.get(m)||[]).length, pj = projOf(L);
@@ -2221,8 +2229,8 @@ function row(e, m = PP.mk){
       <div class="aiMeta">${e.team?`<span class="lk" data-bx="team" data-t="${esc(e.team)}">${esc(e.team)}</span>`+(e.p?` ${e.p.home?'vs':'@'} ${esc(e.p.opp)}`:''):esc(e.label)}${e.start?' · ore '+itTime(e.start):''}${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div></div>
       ${mRing(e.p && matchup(e.p, m, 'over'))}</div>
     <div class="aiMid"><div class="aiPick">Over <b>${lineTxt2(L)}</b> <span>${esc(mkLabel(m).toLowerCase())}</span>${ed==null?'':`<small class="altra">proiezione ${fmt(pj.proj)} (${ed>=0?'+':''}${fmt(ed)})${h.pct==null?'':` · ultime 10: ${h.pct}%`}</small>`}</div>${L.e.p && !(STATS[m]||{}).bin ? barsHTML(games(L.e.p).logs, m, L.line) : ''}</div>
-    <div class="aiOdds">${L.nb ? `<span data-bx="cmp" data-e="${esc(e.id)}" data-mk="${esc(m)}" role="button" tabindex="0" class="lk" title="Confronta le quote dei bookmaker">Quota <b>${oddOf(L)?fmt(oddOf(L),2):'–'}</b></span>${nl>1?` · ${nl===2?'1 altra linea':`altre ${nl-1} linee`}`:''}`
-      : `Nessuna quota ADM (N/D) · ${otherTxt(L)}`}${ev==null?'':` · valore atteso <b style="color:var(--${ev>0?'over':'under'})">${ev>=0?'+':''}${fmt(ev*100)}%</b>`}${e.p ? '' : ' · nessuno storico collegato'}</div></article>`;
+    <div class="aiOdds">${L.nb ? `<span data-bx="cmp" data-e="${esc(e.id)}" data-mk="${esc(m)}" role="button" tabindex="0" class="lk" title="Confronta le quote dei bookmaker">Quota <b>${oddOf(L)?fmt(oddOf(L),2):'–'}</b></span>${L.est?` <span class="tag est">${L.est}</span>`:''}${nl>1?` · ${nl===2?'1 altra linea':`altre ${nl-1} linee`}`:''}`
+      : `${senzaQuota(e, m)} · ${otherTxt(L)}`}${ev==null?'':` · valore atteso <b style="color:var(--${ev>0?'over':'under'})">${ev>=0?'+':''}${fmt(ev*100)}%</b>`}${e.p ? '' : ' · nessuno storico collegato'}</div></article>`;
 }
 /* messaggio utile quando non c'è nessun risultato: dice se è il filtro partita o il mercato a escludere */
 function emptyWhy(){
@@ -2232,7 +2240,7 @@ function emptyWhy(){
   if(q && PP.ents.some(e=>cerca(e.name).includes(cerca(q)))) return `Nessun risultato per “${esc(q)}” nel mercato <b>${esc(mkLabel(PP.mk))}</b> con i filtri attivi: prova un altro mercato o azzera i filtri.`;
   return 'Nessun risultato corrispondente ai filtri selezionati.';
 }
-$('ppTabs').innerHTML = [...ORD1.slice(0,3), ...ORD1.slice(7), ...ORD1.slice(3,7), ...Object.keys(STATS).filter(k=>!ORD1.includes(k))].map(k=>`<button role="tab" data-bx="mk" data-m="${k}">${mkLabel(k)}</button>`).join('');
+$('ppTabs').innerHTML = [...ORD1.slice(0,3), ...ORD1.slice(7,10), ...ORD1.slice(3,7), ...ORD1.slice(10), ...Object.keys(STATS).filter(k=>!ORD1.includes(k))].map(k=>`<button role="tab" data-bx="mk" data-m="${k}">${mkLabel(k)}</button>`).join('');
 /* filtri attivi, uno per uno, con lo stesso nome del pannello */
 const FN = {book:v=>BOOKS[v], team:teamName, pos:v=>({G:'Guardie',F:'Ali',C:'Centri'})[v], dvp:v=>'Difesa '+({fav:'favorevole',neu:'neutra',sfav:'sfavorevole'})[v], minl:v=>`Hit rate da ${v}%`, lmin:v=>'Linea da '+fmt(v), lmax:v=>'Linea fino a '+fmt(v), omin:v=>'Quota da '+fmt(v,2), omax:v=>'Quota fino a '+fmt(v,2)};
 PP.pills = () => [...Object.keys(FN).filter(k=>PP.f[k]).map(k=>[k, FN[k](PP.f[k])]), ...(state.realOnly ? [['mie','Solo le mie linee']] : [])];
@@ -2250,7 +2258,7 @@ function sorted(rows, sd = 'over'){
     return k==='name' ? n*dir : a==null || b==null ? (a==null)-(b==null) || n : (b-a)*dir || n; });   // chi non ha il dato resta in fondo in entrambi i versi
 }
 function tableHTML(rows){
-  const m = PP.mk, sd = state.overOnly ? 'over' : state.side, bin = STATS[m].bin, qt = rows.some(e=>refLine(e,m).n), bks = qt && sd==='over' ? BK : [];
+  const m = PP.mk, sd = state.overOnly ? 'over' : state.side, bin = STATS[m].bin, qt = rows.some(e=>refLine(e,m).n), bks = qt && sd==='over' ? bkOf(m) : [];
   const H = [['name','Giocatore'],['line',bin?'Esito':sd==='over'?'Over':'Under'],['prob','Voto'], ...bks.map(b=>['bk:'+b, ABBR[b]]), ...(qt?[['ev','Valore atteso']]:[]), ...(bin?[]:[['proj','Proiez.']]),['l5','L5'],['l10','L10'],['l20','L20'],['sea','Stag.'],['h2h','H2H'], ...(bin?[]:[['a10','Media L10']]), ['dvp','Difesa vs ruolo']];
   const pc = h => `<td style="color:${col(h.pct)}" title="${h.txt}">${h.pct==null?'–':h.pct+'%'}</td>`;
   return `<div class="tblWrap"><table class="ptable"><thead><tr>${H.map(([k,l])=>{ const on = PP.sort.k===k; return `<th scope="col" class="${k==='name'?'pl':''}" aria-sort="${on?(PP.sort.dir>0===(k==='name')?'ascending':'descending'):'none'}"><button data-bx="th" data-k="${k}">${esc(l)}<i>${on?(PP.sort.dir>0===(k==='name')?'↑':'↓'):''}</i></button></th>`; }).join('')}<th><span class="sr">Preferito</span></th></tr></thead><tbody>
@@ -2265,8 +2273,8 @@ function tableHTML(rows){
       ${bin?'':`<td>${a==null?'–':fmt(a)}</td>`}<td>${mt?`<span style="color:${rCol(sd==='over'?mt.rankMost:31-mt.rankMost)}">${ord(mt.rankMost)}</span>`:'–'}</td><td>${starBtn(L)}</td></tr>`; }).join('')}
   </tbody></table></div><p class="sub tnote">Tocca una colonna per ordinare. Voto: probabilità stimata dal modello, in lettere. L5–H2H: quante volte è già successo, non una previsione. Difesa vs ruolo: 1ª = concede di più.</p>`;
 }
-/* 1° quarto senza quote: si dice, e si porta all'importazione */
-const q1Note = rows => perOf(PP.mk)==='q1' && !rows.some(e=>refLine(e,PP.mk).n) ? '<div class="nota">Quote del 1° quarto non disponibili in automatico: le linee qui sotto sono stime, calcolate solo su dati del 1° quarto. <button class="lk" data-bx="imp">Inserisci o importa quote</button></div>' : '';
+/* quote estere: si dice da dove vengono; 1° quarto senza quote: si dice, e si porta all'importazione */
+const q1Note = rows => rows.some(e=>refLine(e,PP.mk).est) ? `<div class="nota">Le quote con l'etichetta ${[...new Set(rows.map(e=>refLine(e,PP.mk).est).filter(Boolean))].map(x=>`<b>${x}</b>`).join(' o ')} vengono da ${bkOf(PP.mk).filter(b=>EST[b]).map(b=>EST[b].nome.replace(/ \(.*/, '')).join(' e ')}, senza licenza italiana: usale come riferimento, in Italia la quota può essere diversa.</div>` : perOf(PP.mk)!=='q1' ? '' : !rows.some(e=>refLine(e,PP.mk).n) ? '<div class="nota">Quote del 1° quarto non disponibili in automatico: le linee qui sotto sono stime, calcolate solo su dati del 1° quarto. <button class="lk" data-bx="imp">Inserisci o importa quote</button></div>' : '';
 PP.renderCards = function(){
   const tab = state.view==='table', rows = sorted(entRows(), tab && !state.overOnly ? state.side : 'over');
   $('count').textContent = rows.length + (rows.length===1 ? ' giocatore' : ' giocatori');
@@ -2310,8 +2318,8 @@ function mkTable(e, mk){
   const ls = e.byMk.get(mk)||[]; if(!ls.length) return '';
   const p = e.p, a = p ? avgOf(has(p.logs, mk).slice(0,10), mk) : null, pj = ls[0] && p ? projOf(ls[0]) : null;
   return `<div class="ppt"><h3>${esc(mkLabel(mk))} <small>${nn(ls.length,'linea','linee')} · ${nn(ls.reduce((s,L)=>s+L.n,0),'offerta','offerte')}${p?` · media L10 <b>${fmt(a)}</b>`:''}${pj&&!pj.bin?` · proiezione del modello <b>${fmt(pj.proj)}</b> <span class="tag est">MODELLO</span>`:''}</small></h3>
-    <div class="bxWrap"><table class="bxT"><thead><tr><th>Linea</th>${BK.map(b=>`<th>${esc(BOOKS[b])}</th>`).join('')}<th>Altre fonti</th>${p?'<th>L10</th>':''}<th><span class="sr">Preferito</span></th></tr></thead><tbody>
-    ${ls.map(L=>{ const h = hitN(L,'l10'); return `<tr><td class="ln"><b>Over ${lineTxt2(L)}</b>${L.n?`<div class="sub">${soglia(L.line)}+</div>`:''}</td>${BK.map(b=>offerCell(L,b)).join('')}<td>${otherTxt(L)||'–'}</td>${p?`<td style="color:${col(h.pct)}">${h.pct==null?'–':h.pct+'%'}</td>`:''}<td>${starBtn(L)}</td></tr>`; }).join('')}
+    <div class="bxWrap"><table class="bxT"><thead><tr><th>Linea</th>${bkOf(mk).map(b=>`<th>${esc(BOOKS[b])}</th>`).join('')}<th>Altre fonti</th>${p?'<th>L10</th>':''}<th><span class="sr">Preferito</span></th></tr></thead><tbody>
+    ${ls.map(L=>{ const h = hitN(L,'l10'); return `<tr><td class="ln"><b>Over ${lineTxt2(L)}</b>${L.n?`<div class="sub">${soglia(L.line)}+</div>`:''}</td>${bkOf(mk).map(b=>offerCell(L,b)).join('')}<td>${otherTxt(L)||'–'}</td>${p?`<td style="color:${col(h.pct)}">${h.pct==null?'–':h.pct+'%'}</td>`:''}<td>${starBtn(L)}</td></tr>`; }).join('')}
     </tbody></table></div></div>`;
 }
 PP.quotesHTML = function(e){
@@ -2417,7 +2425,7 @@ function favNotes(f, L){
     else { const ids = new Set(now.map(x=>x.id)), same = was.every(x=>ids.has(x[0])); out.push(BOOKS[bk] + ': ' + (same ? 'stessa offerta' : 'offerta aggiornata') + ', ora ' + now.map(x=>fmt(x.dec, 2)).join(' · ') + ' (salvata a ' + wtxt + ')'); } }
   return out;
 }
-const favBooks = (f, L) => [...new Set([...Object.keys(L && L.offers || {}), ...Object.keys(f.snap && f.snap.offers || {})])].filter(b=>WL[b]);   // non dipende dal periodo scelto
+const favBooks = (f, L) => [...new Set([...Object.keys(L && L.offers || {}), ...Object.keys(f.snap && f.snap.offers || {})])].filter(b=>BOOKS[b]);   // non dipende dal periodo scelto
 function drawFavs(){
   const box = document.getElementById('bkFavs'); if(!box) return;
   const wl = lsWL(); if(!BF.length && !wl.length){ box.innerHTML = ''; return; }
@@ -2450,7 +2458,7 @@ function cmpHTML(en, mk){
   const L = refLine(en, mk); if(!L || !L.nb) return '<p class="sub">Nessuna quota per questa linea.</p>';
   const a = Q.acq, others = (en.byMk.get(mk)||[]).filter(x=>x!==L && x.nb).sort((x,y)=>Math.abs(x.line-L.line)-Math.abs(y.line-L.line)).slice(0, 8).sort((x,y)=>x.line-y.line);   // le 8 linee più vicine a quella mostrata
   return `<div class="cpH"><b>${esc(en.name)} · ${esc(mkLabel(mk))} Over ${lineTxt2(L)}</b><button data-bx="cmpx" aria-label="Chiudi">×</button></div>
-    <table><thead><tr><th style="text-align:left">Bookmaker</th><th>Quota</th><th>Americana</th><th>Letta</th></tr></thead><tbody>${BK.map(b=>{ const o = L.offers[b];
+    <table><thead><tr><th style="text-align:left">Bookmaker</th><th>Quota</th><th>Americana</th><th>Letta</th></tr></thead><tbody>${bkOf(mk).map(b=>{ const o = L.offers[b];
       return o ? o.slice().sort((x,y)=>y.dec-x.dec).map((x,i)=>`<tr><td style="text-align:left">${i?'':'<b>'+esc(BOOKS[b])+'</b>'}${i?'<small>stessa linea, altra offerta</small>':''}</td><td><b class="${x.dec===L.bestDec?'best':''}">${x.dec?fmt(x.dec,2):'–'}</b>${x.under?` <small>U ${fmt(x.under,2)}</small>`:''}</td><td>${x.am==null?'–':(x.am>0?'+':'')+x.am}</td><td><small>${x.ts?esc(when(x.ts*1000)):'–'}</small></td></tr>`).join('') : `<tr><td style="text-align:left"><b>${esc(BOOKS[b])}</b></td><td colspan="3" class="na">nessuna quota su questa linea</td></tr>`; }).join('')}</tbody></table>
     ${others.length ? `<p class="sub" style="margin-top:8px">Altre linee dello stesso mercato (miglior quota): ${others.map(x=>'<b>'+lineTxt2(x)+'</b> '+fmt(x.bestDec,2)).join(' · ')}</p>` : ''}
     <p class="sub" style="margin-top:6px">Provider: <b>PropLine</b> o importazione manuale (vedi la fonte passando sulla quota) · acquisizione PropLine ${a ? esc(when(a.fetched_at*1000))+' (Roma)' : 'n/d'}. Il provider non coincide con il bookmaker. Nessuna quota mancante viene stimata.</p>`;
