@@ -9,7 +9,7 @@ on:
   workflow_dispatch:         # "Run workflow": esecuzione manuale
     inputs:
       dry:
-        description: "1 = solo fetch + mappatura, niente scrittura nel database"
+        description: "1 = solo fetch + mappatura, niente scrittura nel database; check = solo conteggi dei mercati per bookmaker"
         required: false
 
 permissions:
@@ -39,11 +39,18 @@ jobs:
           [ -z "$K1" ] && miss="$miss PROPLINE_API_KEY"
           [ -z "$K2" ] && miss="$miss INGEST_WRITE"
           if [ -n "$miss" ]; then echo "::error::GitHub Secrets mancanti:$miss (impostali in Settings > Secrets and variables > Actions)"; exit 1; fi
+      - name: Controllo dei mercati per bookmaker (solo conteggi)
+        if: github.event.inputs.dry == 'check'
+        env:
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+        run: node backend/scripts/propline-check.mjs
       - name: Scarica da PropLine (una richiesta)
+        if: github.event.inputs.dry != 'check'
         env:
           PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
         run: node backend/scripts/propline-import.mjs fetch "$RUNNER_TEMP/propline.json"
       - name: Mappa, scrivi nel Worker, chiudi e verifica
+        if: github.event.inputs.dry != 'check'
         env:
           INGEST_WRITE: ${{ secrets.INGEST_WRITE }}
           DRY: ${{ github.event.inputs.dry }}
