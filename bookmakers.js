@@ -1,4 +1,4 @@
-/* Whitelist dei bookmaker: solo concessionari presenti nell'elenco ADM del gioco a distanza, letto il 22/12/2026 su
+/* Whitelist dei bookmaker: solo concessionari presenti nell'elenco ADM del gioco a distanza, letto il 22/12/2026 (Betpoint: 23/12/2026) su
    https://www.adm.gov.it/portale/monopoli/giochi/gioco_distanza/gioco_dist_concessionari
    Tutto cio' che non e' qui dentro viene scartato (quote PropLine, linee nei dati, importazioni).
    auto = quote raccolte automaticamente (PropLine); nba = mercati NBA verificati con dati reali:
@@ -11,6 +11,7 @@ globalThis.MNP_BOOKS = {
     eplay24:        { nome: 'ePlay24',      societa: 'E-play 24 Ita Limited', conc: '16004', sito: 'www.eplay24.it', gruppo: 'eplay24', auto: true, nba: { full: 'si', q1: 'nd' } },
     lottomatica:    { nome: 'Lottomatica',  societa: 'Goldbet Better Organization Italy S.p.a. (GBO Italy)', conc: '16010', sito: 'www.lottomatica.it', gruppo: 'gbo', auto: true, nba: { full: 'si', q1: 'nd' } },
     williamhill_it: { nome: 'William Hill', societa: 'William Hill Malta Plc', conc: '16044', sito: 'www.williamhill.it', gruppo: 'williamhill', auto: true, nba: { full: 'si', q1: 'nd' } },
+    betpoint:       { nome: 'Betpoint',     societa: 'Betpoint S.r.l.', conc: '16034', sito: 'www.betpoint.it', gruppo: 'betpoint', auto: true, nba: { full: 'nd', q1: 'nd' } },
     domusbet:       { nome: 'Domusbet',     societa: 'Domus Bet S.r.l.', conc: '16002', sito: 'www.domusbet.it', gruppo: 'domusbet', auto: false, nba: { full: 'nd', q1: 'si' } },
     goldbet:        { nome: 'Goldbet',      societa: 'Goldbet Better Organization Italy S.p.a. (GBO Italy)', conc: '16009', sito: 'www.goldbet.it', gruppo: 'gbo', auto: false, nba: { full: 'nd', q1: 'nd' } },
     snai:           { nome: 'Snai',         societa: 'Snaitech Spa', conc: '16032', sito: 'www.snai.it', gruppo: 'snai', auto: false, nba: { full: 'nd', q1: 'nd' } },

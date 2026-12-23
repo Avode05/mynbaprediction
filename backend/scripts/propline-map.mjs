@@ -1,7 +1,7 @@
 // Mapping PropLine -> righe del Worker (schema 2). Modulo puro: nessuna rete, nessun segreto.
-// Perimetro FISSO: 3 bookmaker italiani, 7 mercati, solo Full Game, solo soglie Over "N+" (milestone). Tutto il resto e' ESCLUSO e contato, mai convertito.
+// Perimetro FISSO: 4 bookmaker italiani, 7 mercati, solo Full Game, solo soglie Over "N+" (milestone). Tutto il resto e' ESCLUSO e contato, mai convertito.
 // Nessun dato inventato: se un campo obbligatorio manca o e' fuori formato, l'offerta e' scartata e compare in `excluded`.
-export const BOOKS = ['eplay24', 'lottomatica', 'williamhill_it'];
+export const BOOKS = ['eplay24', 'lottomatica', 'williamhill_it', 'betpoint'];
 export const MARKETS = ['player_points', 'player_rebounds', 'player_assists', 'player_points_rebounds_assists', 'player_points_assists', 'player_points_rebounds', 'player_rebounds_assists'];
 
 const slug = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9_]/g, '');
@@ -18,7 +18,7 @@ export function eventKey(ev) {
   return k;
 }
 
-// Prima partita (per orario) che ha TUTTI e tre i bookmaker e non e' ancora iniziata.
+// Prima partita (per orario) che ha TUTTI i bookmaker e non e' ancora iniziata.
 export function pickEvent(events, now = Date.now()) {
   return [...events].filter(e => !e.live && Date.parse(e.commence_time) > now
     && BOOKS.every(b => e.bookmakers?.some(x => x.key === b && x.markets?.length)))

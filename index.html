@@ -260,6 +260,16 @@
   .lstep button{width:34px;flex:0 0 auto;border-radius:9px;background:var(--card2);font-weight:800;font-size:16px}
   .manActions{display:flex;gap:8px;margin-top:10px}
 
+  /* come ha fatto il modello: riepilogo e una casella per serata */
+  .esBox{padding:16px;margin:10px 0 12px}
+  .esTot{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:700;color:var(--text)}.esTot b{font-family:var(--num);font-size:46px;line-height:1;color:var(--over)}.esTot span{margin-left:auto;font-family:var(--num);font-size:26px;color:var(--text)}
+  .esBar{position:relative;height:8px;border-radius:99px;background:#ffffff1f;margin:12px 0 8px}.esBar i{display:block;height:100%;border-radius:99px;background:var(--over)}.esBar u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;border-radius:2px;background:#fff}
+  .esLeg{font-size:12.5px;color:var(--muted)}.esLeg::before{content:'';display:inline-block;width:3px;height:11px;border-radius:2px;background:#fff;margin-right:7px;vertical-align:-1px}
+  .esGiorni{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}.esGiorni:empty{display:none}
+  .esG{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 0;border-radius:14px;border:1px solid transparent;background:#ffffff0f;color:var(--text);cursor:pointer;font:inherit}.esG small{font-size:11.5px;line-height:1.25;color:var(--muted);text-align:center}.esG b{font-family:var(--num);font-size:20px;line-height:1}
+  .esG[aria-pressed=true]{background:#ffffff26;border-color:var(--accent)}.esG[aria-pressed=true] small{color:var(--text)}
+  @media(max-width:359px){.esGiorni{gap:3px}.esG .esP{gap:1px}.esG b{font-size:17px}}
+  .esP{display:flex;gap:3px}.esP i{width:5px;height:5px;border-radius:50%;background:var(--under)}.esP i.ok{background:var(--over)}
   /* linee scelte dal modello */
   .aiList{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   @media(min-width:900px){.aiList{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -490,7 +500,16 @@
   :root{--lente:inset 0 1px 0 #ffffff52,inset 0 0 0 1px #ffffff1f,inset 0 -1px 0 #ffffff14;--vetro:linear-gradient(135deg,#ffffff24,#ffffff0d)}
   body{background:none;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vmax 50vmax at 8% 0%,#12507d99,transparent 70%),radial-gradient(55vmax 50vmax at 100% 35%,#5b2a7d80,transparent 70%),radial-gradient(60vmax 45vmax at 20% 105%,#8a3d0f73,transparent 70%),var(--bg)}
-  header{background:#0b101b8c;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border-bottom:1px solid #ffffff1f}
+  header{background:#0b101b8c;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border-bottom:0}
+  /* testata: luci arancio e blu, filo luminoso in basso, pallone e scritta con volume, data in vetro */
+  header{--lx:max(40px,calc(50% - 514px));--luci:linear-gradient(#ffffff1c,#fff0 45%),radial-gradient(420px 130px at var(--lx) 0,#ff7a1a59,#ff7a1a00),radial-gradient(620px 150px at 52% 0,#2f7bff40,#2f7bff00),radial-gradient(460px 130px at 100% 0,#8b5cf64d,#8b5cf600);background:var(--luci),#0b101ba6;box-shadow:inset 0 1px 0 #ffffff40,0 10px 28px #00000073}
+  body.dock header{--lx:40px}
+  header::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,#ff7a1a,#ffb06b 18%,#4f8dff 55%,#8b5cf6 82%,#8b5cf626);pointer-events:none}
+  header .logo{font-size:20px}header .logo svg{width:36px;height:36px;border-radius:50%;box-shadow:0 0 18px #ff7a1a80,0 3px 6px #0009}
+  /* scritta come il cuoio del pallone: arancio illuminato dall'alto, più scuro in basso e ai lati, con la grana */
+  header .logo span{background:radial-gradient(#5a1d0038 .5px,#0000 .8px) 0 0/2.5px 2.5px,radial-gradient(75% 130% at 38% 10%,#ffe0b0b3,#ffb06b00 60%),linear-gradient(90deg,#7a240000 72%,#7a240066),linear-gradient(#ffb765 15%,#ff8424 45%,#ee6410 68%,#b8420a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 .5px #000) drop-shadow(0 0 .5px #000)}header .logo b{color:inherit}
+  header .date{padding:6px 13px;border-radius:99px;background:var(--vetro);box-shadow:var(--lente);color:var(--text);font-weight:600;white-space:nowrap}
+  @media(max-width:359px){header .logo{font-size:17px;gap:7px}header .logo svg{width:30px;height:30px}header .date{padding:5px 9px;font-size:12px}}
   nav.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;padding:0;border:0;border-radius:999px;background:linear-gradient(#ffffff1f,#ffffff08),#0f1626a6;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--lente),0 14px 40px #000000a6}
   nav.tabs .wrap{padding:5px;height:64px}nav.tabs button{border-radius:999px;color:#ccd5e8}nav.tabs button.on{color:#ff9a4d;background:#ffffff1f;box-shadow:var(--lente)}
   :is(.btn,.chip,.seg,.rb,.search,select,.pillbar,.fpill,.sugc):not(.on,.primary),input:not([type=range],[type=checkbox],[type=radio]),#ppFilt input[type=number]{background-color:#ffffff14;background-image:linear-gradient(#ffffff17,#ffffff05);border-color:#ffffff24}
@@ -535,7 +554,7 @@
   :is(.aiCard,.tcard,div.ppt,.guida>details){content-visibility:auto;contain-intrinsic-size:auto 240px}.guida>details{contain-intrinsic-size:auto 48px}
   /* Android: stesso aspetto senza sfocatura dal vivo, che il telefono dovrebbe rifare a ogni fotogramma */
   .leggero :is(header,nav.tabs,.pillbar,.sheet,.shTabs){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  .leggero header{background:#0b1522f5}.leggero nav.tabs{background:linear-gradient(#ffffff1f,#ffffff08),#141c2ef5}.leggero .pillbar.pp{background-color:#141c2ef5}.leggero .sheet{background:#0c1220}.leggero .shTabs{background:#121a2af7}
+  .leggero header{background:var(--luci),#0b1522f7}.leggero nav.tabs{background:linear-gradient(#ffffff1f,#ffffff08),#141c2ef5}.leggero .pillbar.pp{background-color:#141c2ef5}.leggero .sheet{background:#0c1220}.leggero .shTabs{background:#121a2af7}
   .leggero :is(main,.sheet) *{filter:none!important}.leggero body::before{transform:translateZ(0)}
   /* nomi lunghi: vanno a capo, mai troncati */
   :is(.aiName,.hrow .t1,.pr .nm,.shh .t b){white-space:normal;overflow:visible;text-wrap:balance;overflow-wrap:break-word}
@@ -552,7 +571,7 @@
 <header>
   <div class="wrap top">
     <div class="logo">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ff7a1a"/><path d="M4 32h56M32 4v56M12 12c10 8 10 32 0 40M52 12c-10 8-10 32 0 40" stroke="#0b0f17" stroke-width="3.5" fill="none"/></svg>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="pallaG" cx=".36" cy=".28" r=".78"><stop offset="0" stop-color="#ffc27a"/><stop offset=".42" stop-color="#ff7a1a"/><stop offset="1" stop-color="#a83200"/></radialGradient></defs><circle cx="32" cy="32" r="28" fill="url(#pallaG)"/><path d="M4 32h56M32 4v56M12 12c10 8 10 32 0 40M52 12c-10 8-10 32 0 40" stroke="#2a0f04" stroke-width="3" fill="none"/><ellipse cx="23" cy="15" rx="11" ry="5.5" transform="rotate(-28 23 15)" fill="#fff" opacity=".38"/></svg>
       <span>MyNba<b>Prediction</b></span>
     </div>
     <div class="date" id="today"></div>
@@ -570,9 +589,13 @@
     <div class="games" id="homeGames"></div>
     <div id="liveBox"></div>
     <h2>Linee Over scelte dal modello</h2>
-    <p class="secHint">Al massimo cinque, una per giocatore. Sono stime statistiche, non pronostici sicuri. 18+</p>
+    <p class="secHint">Al massimo cinque, una per giocatore, solo sopra quota 1,70. Sono stime statistiche, non pronostici sicuri. 18+</p>
     <div id="aiList" class="aiList"></div>
     <div id="aiMulti" style="margin-top:12px"></div>
+    <h2>Come ha fatto il modello</h2>
+    <div class="box esBox"><div id="esitiSum" class="secHint">Controllo le ultime serate…</div><div id="esGiorni" class="esGiorni" role="group" aria-label="Scegli la serata"></div></div>
+    <div id="aiEsiti" aria-live="polite"></div>
+    <details class="how"><summary>Come sono calcolati questi risultati</summary><p class="secHint">Per ogni serata rifaccio la scelta con le regole di oggi, dando al modello solo le partite giocate prima, e la confronto con il risultato vero. È una ricostruzione, non un elenco di giocate salvate quel giorno: le quote di allora non sono conservate, quindi non dice se avresti guadagnato. Conta solo chi ha giocato, tra i giocatori presenti oggi nell'app, e usa la difesa avversaria aggiornata a oggi.</p></details>
     <div class="cols2"><div><h2>In serie positiva</h2><div class="hlist one" id="trends"></div></div><div><h2>Matchup favorevoli</h2><div class="hlist one" id="goodMatch"></div></div></div>
     <p class="secHint" id="aiInfo" style="margin-top:16px"></p>
     <details class="how"><summary>Come vengono scelte</summary><p class="secHint">Proiezione (produzione per minuto × minuti attesi × difesa avversaria), hit rate su 10 e 20 partite, matchup per ruolo, stabilità dei minuti e serie aperte. Esclude i giocatori in dubbio e quelli con minuti instabili (media sotto 24, oscillazioni forti o crolli recenti).</p></details>
@@ -639,7 +662,7 @@
     <details class="info"><summary>Props correlate</summary><p>Nella scheda giocatore: nelle partite giocate insieme, quanto spesso un altro giocatore della partita è andato Over la sua linea quando questo giocatore ha superato la sua, confrontato con quanto succede di solito. Servono almeno 5 partite. È una tendenza, non una causa.</p></details>
     <details class="info"><summary>Live</summary><p>Durante le partite, nella Home: le linee scelte dal modello e i tuoi preferiti con il valore attuale, la barra verso la linea e quanto manca. Dati ESPN, aggiornati ogni minuto mentre una partita è in corso.</p></details>
     <details class="info"><summary>Linee</summary><p><span class="tag man">MIA LINEA</span> inserita da te · <span class="tag book">BOOKMAKER</span> letta da un bookmaker con concessione ADM · <span class="tag est">STIMATA</span> calcolata dalle medie. Le quote che inserisci servono anche per la probabilità implicita.</p></details>
-    <details class="info"><summary>Quote dei bookmaker</summary><p>In <b>Props</b> ogni carta è un giocatore, con la linea più quotata; nella sua scheda trovi tutte le linee con le quote Over di ePlay24, Lottomatica e William Hill (private: si apre una volta il link di attivazione o si inserisce la password, poi il dispositivo si aggiorna da solo; via PropLine, solo Full Game, soglie "N+" = linea N−0,5). Se lo stesso bookmaker ha più offerte sulla stessa linea le vedi tutte (es. 2,08 · 2,06). Tocca un giocatore o una riga per il dettaglio completo, con tutte le linee e le fonti con data. <span class="tag dub">IDENTITÀ NON VERIFICATA</span> = giocatore presente solo nelle quote PropLine: non c'è una corrispondenza sicura con le statistiche ESPN, quindi i dati restano separati. Le stime del modello e le linee storiche sono sempre etichettate e non sono quote.</p></details>
+    <details class="info"><summary>Quote dei bookmaker</summary><p>In <b>Props</b> ogni carta è un giocatore, con la linea più quotata; nella sua scheda trovi tutte le linee con le quote Over di ePlay24, Lottomatica, William Hill e Betpoint (private: si apre una volta il link di attivazione o si inserisce la password, poi il dispositivo si aggiorna da solo; via PropLine, solo Full Game, soglie "N+" = linea N−0,5). Se lo stesso bookmaker ha più offerte sulla stessa linea le vedi tutte (es. 2,08 · 2,06). Tocca un giocatore o una riga per il dettaglio completo, con tutte le linee e le fonti con data. <span class="tag dub">IDENTITÀ NON VERIFICATA</span> = giocatore presente solo nelle quote PropLine: non c'è una corrispondenza sicura con le statistiche ESPN, quindi i dati restano separati. Le stime del modello e le linee storiche sono sempre etichettate e non sono quote.</p></details>
     <details class="info"><summary>Grafico partita (Prop Progress)</summary><p>Tocca una barra dello storico: si apre la partita con l'andamento cumulativo per quarto (Q1–Q4/OT) e la linea della prop, le statistiche del giocatore e il boxscore di entrambe le squadre. Fonte: play-by-play e boxscore ESPN, scaricati solo all'apertura. Se per una partita ESPN non fornisce il play-by-play, lo dice e mostra solo il boxscore: la progressione non viene mai ricostruita. Se i totali del play-by-play differiscono dal boxscore compare un avviso. Per la partita in corso si aggiorna ogni 30 secondi.</p></details>
     <details class="info"><summary>Soglia ±, linea blu e dettaglio per partita</summary><p>Nella scheda giocatore i pulsanti − / + spostano una <b>soglia di analisi</b> (passi di 1, minimo 0,5): barre, hit rate e medie si ricalcolano, mentre la linea del bookmaker resta invariata (↺ torna al mercato). La <b>linea blu</b> sovrappone al grafico minuti, Usage% o una classifica avversaria con scala propria. Passando sopra una barra (su telefono: un tocco) compaiono data, avversario, casa/trasferta, risultato, minuti, Usage%, tiri, +/−, compagni assenti e rank attuale dell'avversario; la linea di chiusura storica non viene conservata e resta <b>N/D</b>. Su schermi larghi (≥1180 px) la scheda si affianca alla lista; da 1400 px i filtri stanno in una colonna a destra, sotto compaiono dal pulsante Filtri.</p></details>
     <details class="info"><summary>Usage%, classifiche avversarie e Giocatori simili</summary><p><b>Usage%</b> è calcolato dal boxscore ESPN (formula standard con tiri, tiri liberi, palle perse e minuti di squadra), solo su richiesta (~0,5 MB a partita); le partite senza dato restano escluse dal filtro. <b>Classifiche avversarie</b>: #1 = difesa più permissiva (più favorevole all'Over), il contrario di alcuni siti; le finestre L5/L10/L15 esistono solo per i <i>punti concessi</i> (calcolati dallo scoreboard ESPN), le altre metriche sono N/D. <b>Giocatori simili</b>: "Per ruolo" usa la posizione; "Per MyNbaPrediction" prende i 10 giocatori monitorati più vicini (distanza su minuti, punti, rimbalzi, assist, triple, tiri e tiri liberi nelle ultime 20) e mostra le loro partite contro lo stesso avversario. <b>Play Type</b> (Spot Up, Transition, Pull Up, Catch &amp; Shoot…) non è disponibile da fonti gratuite: resta N/D. Le foto vengono dalla CDN pubblica NBA e scompaiono se non caricano. Le categorie Triple, Recuperi, Stoppate, S+B, Doppia/Tripla doppia usano le linee PropLine quando ci sono.</p></details>
@@ -1119,7 +1142,7 @@ function renderHome(){
    Per ogni giocatore e statistica cerca la soglia di Over più alta che resta molto probabile
    (i bookmaker italiani propongono più soglie di Over), poi sceglie le migliori. */
 const AI_N = 5;
-const AI_MIN_ODD = 1.70;
+const AI_MIN_ODD = 1.70;   // si tengono solo le linee sopra: quota vera, oppure quota equa del modello se quote non ce ne sono
 const AI_FULL = ['pts','reb','ast','fg3','ftm','fta','pra','pr','pa','ra'], AI_Q1 = ['pts1q','reb1q','ast1q'];
 const AI_STATS = [...AI_FULL, ...AI_Q1];
 // probabilità di Over X: 60% modello (proiezione) + 40% frequenza reale nelle ultime 20 partite
@@ -1145,16 +1168,16 @@ const overBooks = L => new Set(Object.entries(L.offers).filter(([,o])=>o.some(x=
 function aiCandidate(p, s, quote){
   const logs = has(p.logs, s); // per i consigli usa sempre tutte le partite, non i filtri
   if(logs.length < 8 || p.doubt) return null;
+  if(!stableMin(p).ok) return null; // solo giocatori con minuti stabili
   const pj = project(p, s, p.logs); if(!pj || pj.proj < (perOf(s)==='q1' ? 0.5 : 1)) return null;
   const l10 = logs.slice(0,10), l20 = logs.slice(0,20);
   const mins = l10.map(g=>g.min||0), mAvg = mean(mins), mSd = Math.sqrt(mean(mins.map(v=>(v-mAvg)**2)));
-  if(!stableMin(p).ok) return null; // solo giocatori con minuti stabili
   if(quote){
     const en = PP.entOf(p.name), min = perOf(s)==='q1' ? 1 : 2, out = [];   // partita intera: linea confermata da almeno 2 bookmaker ADM; 1° quarto: ne basta uno
     const L0 = isMan(p,s) ? [{X:p.lines[s], odd:p.odds[s] && p.odds[s].over, under:p.odds[s] && p.odds[s].under}]
       : (en && en.byMk.get(s) || []).filter(L=>overBooks(L)>=min).map(L=>({X:L.line, odd:L.bestDec, under:null, books:overBooks(L), ts:(Object.values(L.offers).flat().find(o=>o.dec===L.bestDec)||{}).ts}));
     for(const {X, odd, under, books, ts} of L0){
-      if(!odd || odd < AI_MIN_ODD) continue;
+      if(!odd || odd <= AI_MIN_ODD) continue;
       const prM = probAt(pj, X, logs, s), imp = under ? (1/odd)/(1/odd+1/under) : 1/odd;
       const pr = under ? 0.5*prM + 0.5*imp : Math.min(prM, 0.5*prM + 0.5*imp);   // con la sola quota Over il margine del bookmaker non si può togliere: si tiene la stima più prudente
       const h10 = l10.filter(g=>g[s]>X).length, h20 = l20.filter(g=>g[s]>X).length/l20.length, push = pushAt(pj, X), ev = odd*pr + push;
@@ -1169,7 +1192,7 @@ function aiCandidate(p, s, quote){
   const top = Math.floor(pj.proj) + 0.5, low = Math.max(0.5, Math.ceil(pj.proj*0.72) - 0.5);
   for(let X = top; X >= low; X -= 1){
     const pr = probAt(pj, X, logs, s), h10 = l10.filter(g=>g[s]>X).length, h20 = l20.filter(g=>g[s]>X).length/l20.length;
-    if(pr >= 0.68 && h10 >= 7 && h20 >= 0.65){
+    if(pr >= 0.5 && Math.round(100/pr)/100 > AI_MIN_ODD && h10 >= 5){   // stessi controlli delle linee con quota vera
       const m = matchup(p, s, 'over');
       let streak = 0; for(const g of logs){ if(g[s]>X) streak++; else break; }
       const closeness = (pj.proj - X) / pj.proj; // più la soglia è bassa, meno vale la giocata
@@ -1182,6 +1205,9 @@ function aiCandidate(p, s, quote){
 function aiPicks(){
   const all = quote => DATA.flatMap(p=>AI_STATS.filter(s=>p.lines[s]!==undefined).map(s=>aiCandidate(p, s, quote)).filter(Boolean));
   let c = all(true); if(!c.length) c = all(false);   // nessuna quota ADM utile: soglie del modello, dichiarate come tali nella scheda
+  return aiScelta(c);
+}
+function aiScelta(c){
   c.sort((a,b)=>b.score-a.score);
   const players = new Set(), perGame = {}, out = [];
   for(const x of c){ // varietà: 1 giocata per giocatore, massimo 2 per partita
@@ -1191,6 +1217,35 @@ function aiPicks(){
   }
   return {picks: out, pool: c.length};
 }
+/* Come ha fatto il modello: per ogni serata passata rifà la scelta di aiPicks usando solo le partite precedenti, poi guarda il risultato vero.
+   shortcut: la difesa avversaria è quella di oggi (data.json non ne tiene lo storico) e le quote di allora non ci sono; per averle serve salvarle ogni giorno */
+const AI_NOTTI = 7;
+const giornoDi = g => `${g.date.getFullYear()}-${String(g.date.getMonth()+1).padStart(2,'0')}-${String(g.date.getDate()).padStart(2,'0')}`;
+function aiNotte(d){
+  return aiScelta(DATA.flatMap(p=>{ const i = p.logs.findIndex(g=>giornoDi(g)===d), g = p.logs[i]; if(!g) return [];
+    const q = {...p, logs:p.logs.slice(i+1), opp:g.opp, home:g.home, gameId:g.id, iso:d+'T23:00:00Z', doubt:false};
+    return AI_STATS.filter(s=>p.lines[s]!==undefined && g[s]!=null).map(s=>aiCandidate(q, s, false)).filter(Boolean).map(x=>({...x, val:g[x.s]})); })).picks;
+}
+let ESITI = {src:null, notti:[]};
+function renderEsiti(){
+  if(ESITI.src!==DATA){
+    const oggi = usDayOf(META.games[0] ? META.games[0].time : new Date().toISOString());
+    ESITI = {src:DATA, notti:[], da:[...new Set(DATA.flatMap(p=>p.logs.slice(0,AI_NOTTI*2).map(giornoDi)))].filter(d=>d<oggi).sort().reverse().slice(0,AI_NOTTI)};
+  }
+  const E = ESITI, passo = () => { if(E!==ESITI || !E.da.length) return; const d = E.da.shift(), picks = aiNotte(d); if(picks.length) E.notti.push({d, picks}); E.da.length ? setTimeout(passo, 30) : drawEsiti(); };   // una serata alla volta, per non bloccare il telefono
+  if(!E.da.length) drawEsiti(); else if(!E.via){ E.via = true; setTimeout(passo, 300); }
+}
+function drawEsiti(){
+  const N = ESITI.notti, tutti = N.flatMap(n=>n.picks), vinte = l => l.filter(x=>x.val>x.X).length, ok = vinte(tutti);
+  if(!N.length){ $('esitiSum').textContent = 'Nessuna serata recente da verificare.'; $('esGiorni').innerHTML = $('aiEsiti').innerHTML = ''; return; }
+  const pc = Math.round(ok/tutti.length*100), pv = Math.round(mean(tutti.map(x=>x.pr))*100), n = N.find(x=>x.d===state.esG) || N[0];
+  $('esitiSum').innerHTML = `<div class="esTot"><b>${ok}</b> su ${tutti.length} linee superate<span>${pc}%</span></div><div class="esBar" aria-hidden="true"><i style="width:${pc}%"></i><u style="left:${pv}%"></u></div><div class="esLeg">Il modello ne prevedeva il ${pv}% · ultime ${N.length} serate</div>`;
+  const g = (d, o) => dataIt(d+'T12:00:00', o);
+  $('esGiorni').innerHTML = [...N].reverse().map(x=>`<button class="esG" data-esg="${x.d}" aria-pressed="${x===n}" aria-label="${g(x.d,{weekday:'long',day:'numeric',month:'long'})}: ${vinte(x.picks)} superate su ${x.picks.length}"><small>${g(x.d,{weekday:'short'})}<br>${g(x.d,{day:'numeric'})}</small><b>${vinte(x.picks)}/${x.picks.length}</b><span class="esP">${x.picks.map(y=>`<i class="${y.val>y.X?'ok':''}"></i>`).join('')}</span></button>`).join('');
+  $('aiEsiti').innerHTML = `<p class="secHint">${g(n.d,{weekday:'long',day:'numeric',month:'long'})}</p><div class="hlist one">${n.picks.map(x=>{ const v = x.val>x.X;
+    return hrow(x.p, x.s, 'over', `${fmt(x.X)} ${STATS[x.s].low}`, `Quota minima ${fmt(1/x.pr,2)} · stimata al ${Math.round(x.pr*100)}%`, `<div class="badge" style="color:var(--${v?'over':'under'})">${x.val}<small>${v?'✓ superata':'✗ no'}</small></div>`); }).join('')}</div>`;
+}
+$('esGiorni').addEventListener('click', e=>{ const b = e.target.closest('[data-esg]'); if(!b) return; state.esG = b.dataset.esg; drawEsiti(); $('esGiorni').querySelector('[aria-pressed=true]').focus({preventScroll:true}); });
 function aiReasons(x){
   const {p, s, X, pj, m} = x, st = STATS[s].low, r = [], risks = [];
   r.push(`Proiezione <b>${fmt(pj.proj)}</b> ${st}: il modello stima il ${Math.round((x.prM ?? x.pr)*100)}% di superare ${fmt(X)}${x.real?`. Per sceglierla uso una stima più prudente, corretta con la quota: ${Math.round(x.pr*100)}%`:''}.`);
@@ -1233,7 +1288,7 @@ function aiCard(x, i){
 }
 function renderAI(){
   if(!DATA.length){ $('aiList').innerHTML = '<div class="empty">Servono le statistiche per mostrare partite e selezioni.</div>'; return; }
-  renderHome();
+  renderHome(); renderEsiti();
   const {picks, pool} = aiPicks();
   if(!picks.length){ $('aiList').innerHTML = '<div class="empty">'+DL.On+' non ci sono giocate OVER che superano i controlli (minuti stabili, probabilità e frequenza recente). Meglio non forzare.</div>'; $('aiMulti').innerHTML=''; return; }
   $('aiList').innerHTML = (picks[0].real ? '' : '<div class="bxMeta old" style="grid-column:1/-1">Nessuna quota di bookmaker ADM utilizzabile: queste sono <b>soglie scelte dal modello, non quote</b>. Prima di decidere confronta la linea e la quota reali.</div>') + picks.map(aiCard).join('');
@@ -1835,7 +1890,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 /* ---------------- Raccolta unica Player Props (PP) ----------------
    Un solo modello in memoria per le schede e per il dettaglio giocatore:
    - giocatori e linee storiche: data.json (ESPN, The Odds API, stime del modello, linee inserite a mano);
-   - quote PropLine di ePlay24, Lottomatica e William Hill: lettura dal Worker dopo il login; il dispositivo ricorda la chiave (link di attivazione o primo accesso), nessun segreto in questo file.
+   - quote PropLine dei bookmaker con auto: true in bookmakers.js: lettura dal Worker dopo il login; il dispositivo ricorda la chiave (link di attivazione o primo accesso), nessun segreto in questo file.
    Ogni valore conserva la propria provenienza. Un'offerta PropLine ha sempre il suo outcome_id: offerte distinte dello stesso bookmaker
    sulla stessa linea restano distinte. Giocatori storici e PropLine si associano solo con lo stesso nome normalizzato DENTRO la stessa partita
    (squadre + orario); in caso di dubbio restano separati e marcati "identità non verificata". */
@@ -2080,7 +2135,7 @@ function bnHtml(){
   if(Q.st==='login') return '<br>Quote PropLine: private, serve l\'accesso.';
   if(Q.st==='empty' || !a) return '<br>Quote PropLine: nessuna acquisizione disponibile.';
   ensure(); const st = PP.stats || {}, ageH = (Date.now()/1000 - a.fetched_at)/3600;
-  return `<br>Quote PropLine (ePlay24, Lottomatica, William Hill): <b>${st.quoteLines||0}</b> linee e <b>${st.offers||0}</b> offerte, acquisite il ${esc(when(a.fetched_at*1000))} (Roma)${ageH>STALE_H?' · <b>vecchie</b>':''}${Q.cached&&(Q.err||Q.locked)?' · ultima copia salvata':''}. Fonte distinta da The Odds API.`;
+  return `<br>Quote PropLine (${AUTO.map(k=>BOOKS[k]).join(', ')}): <b>${st.quoteLines||0}</b> linee e <b>${st.offers||0}</b> offerte, acquisite il ${esc(when(a.fetched_at*1000))} (Roma)${ageH>STALE_H?' · <b>vecchie</b>':''}${Q.cached&&(Q.err||Q.locked)?' · ultima copia salvata':''}. Fonte distinta da The Odds API.`;
 }
 function drawBn(){ const el = document.getElementById('bnPl'); if(el) el.innerHTML = bnHtml(); }
 PP.drawBn = drawBn;
@@ -2263,7 +2318,7 @@ PP.quotesHTML = function(e){
   if(!e) return '';
   const a = Q.acq, others = e.lines.filter(L=>!ORD1.includes(L.mk));
   const lastLog = e.p && e.p.logs[0] ? e.p.logs[0].date.toLocaleDateString('it-IT',{day:'numeric',month:'short'}) : null;
-  const src = [e.pl && a ? `<b>PropLine</b> (ePlay24, Lottomatica, William Hill): acquisizione del ${esc(when(a.fetched_at*1000))} (Roma)` : '<b>PropLine</b>: nessuna quota per questo giocatore nell\'ultima acquisizione',
+  const src = [e.pl && a ? `<b>PropLine</b> (${AUTO.map(k=>BOOKS[k]).join(', ')}): acquisizione del ${esc(when(a.fetched_at*1000))} (Roma)` : '<b>PropLine</b>: nessuna quota per questo giocatore nell\'ultima acquisizione',
     ...[...new Set(e.lines.flatMap(L=>Object.values(L.offers).flat().map(x=>x.src)))].filter(s=>s!=='PropLine').map(s=>`<b>Altre quote</b>: ${esc(s)}`),
     e.p && typeof META!=='undefined' && META ? `<b>Linee del modello</b>: data.json aggiornato il ${esc(when(Date.parse(META.updated)))}` : '',
     lastLog ? `<b>ESPN</b>: box score fino al ${esc(lastLog)}` : '<b>ESPN</b>: nessuna statistica storica associata in modo verificabile'].filter(Boolean);
