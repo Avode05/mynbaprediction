@@ -5,10 +5,8 @@ name: Quote PropLine -> D1
 # Servono i GitHub Secrets PROPLINE_API_KEY e INGEST_WRITE (nomi soltanto: i valori non stanno mai nel codice).
 on:
   schedule:
-    # ogni 4 ore (UTC), al minuto 17: GitHub puo' ritardare o saltare alcune esecuzioni
-    - cron: "17 */4 * 1-11 *"
-    - cron: "17 */4 1-22,24-31 12 *"
-    - cron: "0 18 23 12 *"   # 23 dicembre: una sola lettura alle 19:00 italiane, il tetto giornaliero di scritture non ne permette altre
+    # controllo ogni 15 minuti: si legge solo ai turni delle 12, 19 e 23 italiane (propline-turno.mjs), una volta per turno
+    - cron: "7,22,37,52 10-22 * * *"
   workflow_dispatch:         # "Run workflow": esecuzione manuale
     inputs:
       dry:
@@ -30,10 +28,17 @@ jobs:
       MNP_BASE: https://mynbaprediction-api-test.mnp-backend.workers.dev   # indirizzo pubblico, non e' un segreto
     steps:
       - uses: actions/checkout@v5
+      - name: Serve una lettura adesso?
+        id: turno
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: node backend/scripts/propline-turno.mjs
       - uses: actions/setup-node@v5
+        if: steps.turno.outputs.va == '1'
         with:
           node-version: 22
       - name: Controllo dei secret (solo i nomi mancanti)
+        if: steps.turno.outputs.va == '1'
         env:
           K1: ${{ secrets.PROPLINE_API_KEY }}
           K2: ${{ secrets.INGEST_WRITE }}
@@ -48,12 +53,12 @@ jobs:
           PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
         run: node backend/scripts/propline-check.mjs
       - name: Scarica da PropLine (una richiesta)
-        if: github.event.inputs.dry != 'check'
+        if: steps.turno.outputs.va == '1' && github.event.inputs.dry != 'check'
         env:
           PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
         run: node backend/scripts/propline-import.mjs fetch "$RUNNER_TEMP/propline.json"
       - name: Mappa, scrivi nel Worker, chiudi e verifica
-        if: github.event.inputs.dry != 'check'
+        if: steps.turno.outputs.va == '1' && github.event.inputs.dry != 'check'
         env:
           INGEST_WRITE: ${{ secrets.INGEST_WRITE }}
           DRY: ${{ github.event.inputs.dry }}
