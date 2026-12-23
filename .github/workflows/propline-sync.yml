@@ -5,7 +5,10 @@ name: Quote PropLine -> D1
 # Servono i GitHub Secrets PROPLINE_API_KEY e INGEST_WRITE (nomi soltanto: i valori non stanno mai nel codice).
 on:
   schedule:
-    - cron: "17 */4 * * *"   # ogni 4 ore (UTC), al minuto 17: GitHub puo' ritardare o saltare alcune esecuzioni
+    # ogni 4 ore (UTC), al minuto 17: GitHub puo' ritardare o saltare alcune esecuzioni
+    - cron: "17 */4 * 1-11 *"
+    - cron: "17 */4 1-22,24-31 12 *"
+    - cron: "0 18 23 12 *"   # 23 dicembre: una sola lettura alle 19:00 italiane, il tetto giornaliero di scritture non ne permette altre
   workflow_dispatch:         # "Run workflow": esecuzione manuale
     inputs:
       dry:
