@@ -1,0 +1,18 @@
+name: Prova lettura Domusbet (solo conteggi)
+# Avvio manuale. Non salva e non stampa quote: i log sono pubblici. Se il sito rifiuta, si ferma senza riprovare.
+on: workflow_dispatch
+permissions: {}
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - shell: bash
+        run: |
+          for m in 2621:punti-1Q 3732:tiri-realizzati 2233:punti; do
+            c=$(curl -s -m 20 -A "MyNbaPrediction/1.0 (uso personale)" -o r.json -w "%{http_code}" "https://www.domusbet.it/XSportDatastore/getTorneoCentrale?systemCode=DOMUSBET&lingua=IT&hash=&sportId=2&categoryId=15&tournamentId=177&idAggregata=${m%%:*}") || true
+            echo "ESITO ${m#*:} http $c byte $(stat -c %s r.json 2>/dev/null || echo 0)"
+            [ "$c" = 200 ] || { echo "ESITO bloccato o non raggiungibile, mi fermo"; exit 1; }
+            jq -r '"ESITO partite \(.avs|length) quote over \([.avs[].scs[]?.eqs[]?|select(.ce==2 and .q>100)]|length)"' r.json
+            sleep 2
+          done
