@@ -1,28 +1,5 @@
 {
  "giornata": "2026-12-22",
  "aggiornato": "2026-12-22T09:01:35.359Z",
- "picks": [
-  {
-   "name": "Isaiah Hartenstein",
-   "team": "OKC",
-   "opp": "DET",
-   "s": "reb",
-   "X": 11.5,
-   "odd": 1.88,
-   "pr": 0.559,
-   "iso": "2026-12-23T01:00Z",
-   "pct": 4
-  },
-  {
-   "name": "Aday Mara",
-   "team": "OKC",
-   "opp": "DET",
-   "s": "reb",
-   "X": 8.5,
-   "odd": 1.91,
-   "pr": 0.544,
-   "iso": "2026-12-23T01:00Z",
-   "pct": 4
-  }
- ]
+ "picks": []
 }

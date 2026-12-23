@@ -1,6 +1,6 @@
 // Decide se fare l'aggiornamento completo (lanciato ogni ora da GitHub).
 // Aggiorna quando: tutte le partite di una giornata sono finite e sono passate 3 ore
-// dalla fine stimata dell'ultima (inizio + 2,5 ore), oppure alle 10 e alle 19 italiane per le linee.
+// dalla fine stimata dell'ultima (inizio + 2,5 ore), oppure alle 10, 16 e 21 italiane per partite, rose e infortunati.
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
@@ -13,7 +13,7 @@ const usDate = off => {
 };
 let state = { done: [] };
 try { state = JSON.parse(await readFile(STATE, 'utf8')); } catch {}
-let oc = null; try { oc = JSON.parse(await readFile(new URL('../odds-cache.json', import.meta.url), 'utf8')); } catch {}
+let updated = 0; try { updated = Date.parse(JSON.parse(await readFile(new URL('../data.json', import.meta.url), 'utf8')).updated) || 0; } catch {}
 
 let run = false, why = 'nessuna condizione';
 for (const d of [usDate(-1), usDate(0)]) {
@@ -27,7 +27,7 @@ for (const d of [usDate(-1), usDate(0)]) {
     state.done = [...state.done, d].slice(-10);
   }
 }
-// linee dei bookmaker: tre passate al giorno, 10, 16 e 21 italiane (9, 15, 20 UTC);
+// partite, rose e infortunati: tre passate al giorno, 10, 16 e 21 italiane (9, 15, 20 UTC);
 // se la prima partita inizia prima, il pomeriggio è 3 ore prima di essa e la sera 1 ora prima
 const h = new Date().getUTCHours();
 if (!run && h >= 9) {
@@ -37,8 +37,7 @@ if (!run && h >= 9) {
   const utc = x => Date.UTC(n0.getUTCFullYear(), n0.getUTCMonth(), n0.getUTCDate(), x);
   const passAt = [utc(9), Math.min(utc(15), first - 3 * 3600e3), Math.min(utc(20), first - 3600e3)];
   const passNow = passAt.reduce((k, t, i) => Date.now() >= t ? i : k, -1);
-  const fatta = oc && oc.day === usDate(0) ? (oc.pass ?? (oc.eve ? 2 : 0)) : -1;
-  if (passNow > fatta && pre.length) { run = true; why = `linee dei bookmaker (${['mattina', 'pomeriggio', 'sera'][passNow]})`; }
+  if (passNow >= 0 && updated < passAt[passNow] && pre.length) { run = true; why = `passata (${['mattina', 'pomeriggio', 'sera'][passNow]})`; }
 }
 await writeFile(STATE, JSON.stringify(state));
 console.log(`Aggiornare: ${run ? 'SÌ' : 'no'} (${why})`);

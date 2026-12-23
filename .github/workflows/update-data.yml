@@ -5,15 +5,12 @@ on:
     # Controllo ogni 20 minuti (pochi secondi): GitHub salta spesso i cron, così almeno uno parte.
     # L'aggiornamento vero parte solo:
     # - 3 ore dopo la fine dell'ultima partita della giornata
-    # - alle 10 e alle 19 italiane per le linee dei bookmaker
+    # - alle 10, 16 e 21 italiane per partite, rose e infortunati
     - cron: "7,27,47 * * * *"
-  workflow_dispatch: # "Run workflow": aggiorna subito, linee comprese
+  workflow_dispatch: # "Run workflow": aggiorna subito
     inputs:
-      budget:
-        description: "Crediti massimi per le quote (vuoto = automatico)"
-        required: false
       auto:
-        description: "1 = avvio esterno (cron-job.org): segue gli orari automatici, non forza le quote"
+        description: "1 = avvio esterno (cron-job.org): segue gli orari automatici"
         required: false
 
 permissions:
@@ -38,22 +35,8 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.auto }}" != "1" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else node scripts/should-update.mjs; fi
       - name: Scarica i dati
         if: steps.check.outputs.run == 'true'
-        env:
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-          ODDS_MARKETS: ${{ vars.ODDS_MARKETS }}
-          ODDS_FORCE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.auto != '1' && '1' || '' }}
-          ODDS_BUDGET: ${{ github.event.inputs.budget }}
         run: node scripts/update-data.mjs
-      # Esperimento "soldi finti": registra le giocate (regole fisse) e segna gli esiti.
-      # Se qualcosa va storto non blocca il salvataggio dei dati.
-      - name: Esperimento soldi finti
-        if: steps.check.outputs.run == 'true'
-        continue-on-error: true
-        run: |
-          npm i --no-save --no-package-lock playwright@1.63.0
-          npx playwright install --with-deps --only-shell chromium
-          node scripts/esperimento.mjs
-      # Agente Telegram: legge i tuoi messaggi/pulsanti, manda giocate, esiti e saldo.
+      # Agente Telegram: legge i tuoi messaggi/pulsanti, manda esiti e saldo.
       # Gira a ogni avvio (ogni ~20 minuti). Senza il secret TELEGRAM_BOT_TOKEN non fa nulla.
       - name: Agente Telegram
         continue-on-error: true
@@ -67,11 +50,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add data.json defense-cache.json
-          [ -f odds-cache.json ] && git add odds-cache.json || true
           [ -f q1-cache.json ] && git add q1-cache.json || true
           [ -f update-state.json ] && git add update-state.json || true
-          [ -f esperimento.json ] && git add esperimento.json || true
-          [ -f consigli-ai.json ] && git add consigli-ai.json || true
           [ -f bankroll.json ] && git add bankroll.json || true
           [ -f agente-stato.json ] && git add agente-stato.json || true
           git diff --cached --quiet && exit 0

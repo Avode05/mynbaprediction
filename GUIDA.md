@@ -2,14 +2,14 @@
 
 ## Come funziona
 ```
-ESPN (gratis, senza chiave) ──────┐
-                                  ├─► scripts/update-data.mjs ─► data.json ─► index.html (l'app)
-The Odds API (linee bookmaker) ───┘        ogni giorno con GitHub Actions
+ESPN (gratis, senza chiave) ────► update-data.mjs ─► data.json ─► index.html (l'app)
+                                                                       ▲
+PropLine (quote dei bookmaker) ─► propline-sync ─► database privato ───┘ (serve l'accesso)
 ```
 - **ESPN** fornisce partite, rose, infortunati, partite giocate (stagione attuale e precedente)
   e i box score di tutta la lega degli ultimi 45 giorni, usati per il matchup.
-- **The Odds API** fornisce le linee vere dei bookmaker. Senza chiave l'app funziona lo stesso,
-  ma le linee sono **stimate**.
+- **PropLine** è l'unica fonte delle quote (ogni 4 ore). Nell'app tocca **Accedi** e inserisci la password;
+  senza accesso vedi solo linee **stimate**.
 
 ## Funzioni
 | Funzione | Cosa fa |
@@ -28,7 +28,6 @@ The Odds API (linee bookmaker) ───┘        ogni giorno con GitHub Action
 | `defense-cache.json` | box score già scaricati (così ogni giorno scarica solo quelli nuovi) |
 | `scripts/update-data.mjs` | scarica i dati veri |
 | `.github/workflows/update-data.yml` | aggiornamento automatico giornaliero |
-| `.env.example` | modello per la chiave della Odds API |
 | `manifest.json`, `sw.js`, `icon.svg` | servono a installarla sul telefono |
 | `serve.js` | per provarla sul PC: `node serve.js` → http://localhost:8080 |
 
@@ -45,29 +44,6 @@ The Odds API (linee bookmaker) ───┘        ogni giorno con GitHub Action
 - L'interruttore **"Solo le linee che ho inserito"** mostra solo le props che hai compilato.
 - Le linee sono salvate **sul dispositivo** (telefono o PC) dove le scrivi e si cancellano da sole
   quando la partita è passata. Se le inserisci sul PC non le vedi sul telefono.
-
----
-
-## (Facoltativo, in futuro) Linee automatiche dei bookmaker
-1. Vai su https://the-odds-api.com, scegli il piano **Starter (gratis)** e inserisci la tua email.
-   Ti arriva una **chiave** (una lunga serie di lettere e numeri).
-2. **Sul PC:** copia `.env.example`, chiama la copia `.env`, apri con Blocco note
-   e incolla la chiave dopo `ODDS_API_KEY=`. Salva.
-   Poi esegui `node scripts/update-data.mjs`.
-3. **Su GitHub (per l'aggiornamento automatico):** Settings → Secrets and variables → Actions →
-   **New repository secret**, nome `ODDS_API_KEY`, valore la tua chiave.
-
-⚠️ Non mettere la chiave dentro `index.html` o altri file pubblici e non condividerla:
-chiunque la veda può consumare i tuoi crediti. Il file `.env` è escluso da GitHub (`.gitignore`).
-
-### Crediti gratuiti (500 al mese)
-Ogni mercato costa 1 credito per partita. Con `ODDS_MARKETS=auto` (predefinito) lo script divide
-i crediti rimasti per i giorni che mancano a fine mese e sceglie quanti mercati scaricare, in questo ordine:
-**punti → punti+rimbalzi+assist → rimbalzi → assist → punti+rimbalzi → punti+assist → rimbalzi+assist → triple**.
-Nei giorni con poche partite avrai più mercati, nei giorni pieni meno.
-Le statistiche senza linea del bookmaker restano "stimate".
-
-Esegui l'aggiornamento **una sola volta al giorno** (sera italiana), altrimenti consumi crediti due volte.
 
 ---
 
@@ -103,7 +79,7 @@ L'agente gira nella GitHub Action ogni ~20 minuti, gratis. **Non punta al posto 
 4. Scrivi **/bankroll 300** (il tuo importo) e, se vuoi, **/unita 1** (puntata = 1% del bankroll).
 
 ### Cosa fa
-- **Tre volte al giorno, subito dopo le quote nuove (circa 10:00, 16:00 e 21:00)**: fino a 3 giocate (regole dell'esperimento) con i pulsanti **✅ Ho puntato** / **⏭ Salto**. Negli aggiornamenti: 🆕 giocata nuova, 🔄 quota cambiata, ➖ non più consigliata. Se la prima partita è prima, pomeriggio 3 ore prima e sera 1 ora prima di essa.
+- **Giocate del giorno: sospese** dal 23/12/2026 (usavano The Odds API). Le quote PropLine sono nell'app.
 - **La mattina**: esiti, saldo della giornata e bankroll.
 - **Comandi**: `/oggi`, `/perche 1`, `/saldo`, `/storico`, `/esperimento`, `/modifica 4 1,85 3`, `/esito 4 vinta`, `/elimina 4`, `/aiuto`.
-- Il bankroll del bot sta in `bankroll.json` (**repo pubblica: visibile a tutti**). È separato da QuotaLab: le giocate confermate su Telegram non compaiono lì da sole.
+- Il bankroll del bot sta in `bankroll.json` (**repo pubblica: visibile a tutti**).

@@ -298,11 +298,8 @@
   .segBk{display:flex;gap:6px;margin:4px 0 6px}
   .segBk button{flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:700;font-size:13.5px}
   .segBk button.on{color:var(--accent);border-color:var(--accent)}
-  .bkAdd{width:100%;justify-content:center;margin-top:8px;border-color:var(--over)!important;color:var(--over)!important}
   .bkF{display:flex;gap:6px;margin-bottom:6px}.bkF label{flex:1;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.bkF input{width:100%;min-width:0;font-weight:700;padding:8px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);outline:none}
   .bkBox{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px}.bkBox .sub{font-size:12.5px;color:var(--muted)}.bkRow{display:flex;justify-content:space-between;gap:8px;font-size:14px}
-  a.bkAdd{display:flex;text-decoration:none}
-  .bkAdd.done{border-color:var(--line)!important;color:var(--muted)!important}
   .bkSet{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .bkSet label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
   .bkSet input,.bkSet select,.bkBet input{background:var(--bg,#0b1020);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:14px;width:100%}
@@ -795,7 +792,7 @@ async function loadData(){
     for(const p of DATA) delete p.lines.fant;   // data.json contiene ancora la linea fantasy: mercato escluso
     META = d; META.extraAdm = 0; META.q1Bad = 0;
     for(const p of DATA) for(const g of p.logs) if(g.pts1q!=null && (g.pts1q>g.pts || g.reb1q>g.reb || g.ast1q>g.ast)){ g.pts1q = g.reb1q = g.ast1q = null; META.q1Bad++; }   // play-by-play e box score non concordano: dato escluso
-    for(const p of DATA) for(const s of Object.keys(p.odds||{})) if(!(p.odds[s].book && MNP_BOOKS.trova(p.odds[s].book))){   // The Odds API: mediane di bookmaker non ADM, qui non si usano
+    for(const p of DATA) for(const s of Object.keys(p.odds||{})) if(!(p.odds[s].book && MNP_BOOKS.trova(p.odds[s].book))){   // quote senza un bookmaker ADM (anche nei data.json salvati prima del 23/12/2026): non si usano
       const v = has(p.logs, s); delete p.odds[s]; p.est[s] = true; p.lines[s] = half(avgOf(v.slice(0,10), s)*0.5 + avgOf(v.slice(0,20), s)*0.5); META.extraAdm++;
     }
     return true;
@@ -1843,7 +1840,7 @@ loadData().then(real => document.readyState==='loading' ? new Promise(ok => docu
   initManual();
   const b = $('demoBanner');
   if(real){
-    const nReal = META.odds && META.odds.realLines || 0, bl = META.odds && META.odds.bookLines;
+    const bl = META.odds && META.odds.bookLines;
     const upd = Date.parse(META.updated), tips = DATA.map(p=>Date.parse(p.iso)).filter(Boolean), firstTip = Math.min(...tips), lastTip = Math.max(...tips);
     const ageH = (Date.now()-upd)/36e5, old = !(ageH<24) || lastTip < Date.now()-4*36e5, started = firstTip < Date.now();
     const dl = (t,o) => new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'long',...o});
@@ -1889,7 +1886,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 <script>
 /* ---------------- Raccolta unica Player Props (PP) ----------------
    Un solo modello in memoria per le schede e per il dettaglio giocatore:
-   - giocatori e linee storiche: data.json (ESPN, The Odds API, stime del modello, linee inserite a mano);
+   - giocatori e linee storiche: data.json (ESPN, stime del modello, linee inserite a mano);
    - quote PropLine dei bookmaker con auto: true in bookmakers.js: lettura dal Worker dopo il login; il dispositivo ricorda la chiave (link di attivazione o primo accesso), nessun segreto in questo file.
    Ogni valore conserva la propria provenienza. Un'offerta PropLine ha sempre il suo outcome_id: offerte distinte dello stesso bookmaker
    sulla stessa linea restano distinte. Giocatori storici e PropLine si associano solo con lo stesso nome normalizzato DENTRO la stessa partita
@@ -2043,8 +2040,8 @@ function build(){
       const pr = p.pl && p.pl[s] ? src0 : p; if(pr.lines[s]===undefined) continue;   // linea presa in prestito dalle offerte: qui vale quella di partenza
       const L = line(e, s, STATS[s] && STATS[s].q1 ? 'q1' : 'full', pr.lines[s]), o = pr.odds && pr.odds[s] || {};
       const man = !!(p.man && p.man[s]), est = !man && !!(pr.est && pr.est[s]);
-      L.leg = {kind: man ? 'manuale' : est ? 'stima' : (L.period==='q1' ? 'q1' : 'oddsapi'), over:o.over||null, under:o.under||null, books:o.books||null,
-        src: man ? 'La tua linea' : est ? 'Stima del modello' : (L.period==='q1' ? (bl ? bl.book : 'Bookmaker')+' (1° quarto)' : 'The Odds API'), at: !man && !est && L.period==='q1' && bl ? Date.parse(bl.at) : null};
+      L.leg = {kind: man ? 'manuale' : est ? 'stima' : 'q1', over:o.over||null, under:o.under||null, books:o.books||null,
+        src: man ? 'La tua linea' : est ? 'Stima del modello' : (bl ? bl.book : 'Bookmaker')+' (1° quarto)', at: !man && !est && bl ? Date.parse(bl.at) : null};
     }
   }
   const evi = key => { let v = evCache.get(key); if(v) return v;
@@ -2127,7 +2124,7 @@ function metaHtml(){
   return {cls:'bxMeta '+(alert.length?'old':''), html:`<details><summary>Quote ${real?'PropLine':esc(a.provider)} · ${esc(when(a.fetched_at*1000))} · ${ageH<1?Math.max(1,Math.round(ageH*60))+' min':fmt(ageH,1)+' ore'} fa</summary>
     ${AUTO.map(k=>`${BOOKS[k]}: <b>${(st.perBook||{})[k]||0}</b>`).join(' · ')} · ${evs.length} partite · ${Q.rows.length} offerte<br>${Q.cached && !down && !Q.locked ? 'Copia salvata nel browser: controllo se ci sono quote più recenti…' : Q.checked ? `Controllato alle ${esc(hhmm(Q.checked))}, si aggiorna da solo ogni 5 minuti.` : ''}</details>${alert.map(x=>`<div>${x}</div>`).join('')}`};
 }
-/* riga PropLine del banner in alto: solo ciò che è verificato nell'ultima acquisizione, mai mescolato con The Odds API */
+/* riga PropLine del banner in alto: solo ciò che è verificato nell'ultima acquisizione */
 function bnHtml(){
   const a = Q.acq; 
   if(Q.st==='loading') return '<br>Quote PropLine: caricamento…';
@@ -2135,7 +2132,7 @@ function bnHtml(){
   if(Q.st==='login') return '<br>Quote PropLine: private, serve l\'accesso.';
   if(Q.st==='empty' || !a) return '<br>Quote PropLine: nessuna acquisizione disponibile.';
   ensure(); const st = PP.stats || {}, ageH = (Date.now()/1000 - a.fetched_at)/3600;
-  return `<br>Quote PropLine (${AUTO.map(k=>BOOKS[k]).join(', ')}): <b>${st.quoteLines||0}</b> linee e <b>${st.offers||0}</b> offerte, acquisite il ${esc(when(a.fetched_at*1000))} (Roma)${ageH>STALE_H?' · <b>vecchie</b>':''}${Q.cached&&(Q.err||Q.locked)?' · ultima copia salvata':''}. Fonte distinta da The Odds API.`;
+  return `<br>Quote PropLine (${AUTO.map(k=>BOOKS[k]).join(', ')}): <b>${st.quoteLines||0}</b> linee e <b>${st.offers||0}</b> offerte, acquisite il ${esc(when(a.fetched_at*1000))} (Roma)${ageH>STALE_H?' · <b>vecchie</b>':''}${Q.cached&&(Q.err||Q.locked)?' · ultima copia salvata':''}.`;
 }
 function drawBn(){ const el = document.getElementById('bnPl'); if(el) el.innerHTML = bnHtml(); }
 PP.drawBn = drawBn;
@@ -2152,7 +2149,7 @@ function offerCell(L, b){
   return `<td>${o.slice().sort((x,y)=>y.dec-x.dec).map(x=>`<b class="${x.dec&&x.dec===top?'best':''}" title="${esc(BOOKS[b])} · fonte: ${esc(x.src||'PropLine')}${x.am!=null?` · americana ${x.am>0?'+':''}${x.am}`:''}${x.ts?' · letta '+esc(when(x.ts*1000)):''}">${x.dec?fmt(x.dec,2):'–'}</b>${x.under?` <small>U ${fmt(x.under,2)}</small>`:''}${VN.old(x.ts)}`).join(' <span class="sep">·</span> ')}</td>`;
 }
 const otherTxt = L => !L.leg ? '' : L.leg.kind==='stima' ? '<span class="tag est">STIMA MODELLO</span>' : L.leg.kind==='manuale' ? `<span class="tag man">MIA LINEA</span>${L.leg.over?` <b>${fmt(L.leg.over,2)}</b>`:''}`
-  : `<span class="tag book" title="${esc(L.leg.src)}${L.leg.at?' · letto '+esc(when(L.leg.at)):''}">${L.leg.kind==='q1'?'1Q':'ODDS API'}</span>${L.leg.over?` O <b>${fmt(L.leg.over,2)}</b>`:''}${L.leg.under?` U ${fmt(L.leg.under,2)}`:''}${L.leg.books?` <small>(${L.leg.books} book)</small>`:''}`;
+  : `<span class="tag book" title="${esc(L.leg.src)}${L.leg.at?' · letto '+esc(when(L.leg.at)):''}">1Q</span>${L.leg.over?` O <b>${fmt(L.leg.over,2)}</b>`:''}${L.leg.under?` U ${fmt(L.leg.under,2)}`:''}${L.leg.books?` <small>(${L.leg.books} book)</small>`:''}`;
 function refLine(e, mk){
   const ls = e.byMk.get(mk)||[]; if(!ls.length) return null;
   const score = L => (L.leg && L.leg.kind==='manuale' ? 1e4 : 0) + L.nb*100 - (L.nb ? Math.abs(Object.values(L.offers).map(best).reduce((s,x)=>s+x,0)/L.nb - 2)*10 : 0) + (L.leg && L.leg.kind!=='stima' ? 50 : 0);

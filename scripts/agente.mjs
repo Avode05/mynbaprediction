@@ -1,5 +1,5 @@
 // Agente Telegram di MyNbaPrediction (gira nella GitHub Action ogni ~20 minuti).
-// - Prima delle partite manda le giocate del giorno (regole dell'esperimento, max N) con i pulsanti
+// - (sospeso dal 23/12/2026: esperimento.mjs non gira più) Prima delle partite manda le giocate del giorno (regole dell'esperimento, max N) con i pulsanti
 //   "Ho puntato" / "Salto". Le giocate confermate finiscono in bankroll.json.
 // - Segna gli esiti dai box score (defense-cache.json) e la mattina manda esiti e saldo.
 // - Risponde ai comandi (/aiuto per l'elenco). Nessun modello AI: solo numeri.
@@ -56,7 +56,6 @@ const BK = await rj('bankroll.json', { start: 0, unit: 1, maxDay: 3, seq: 0, bet
 const exp = await rj('esperimento.json', { giocate: [], giornate: {} });
 const data = await rj('data.json', { players: [], games: [] });
 const cache = (await rj('defense-cache.json', {})).games || {};
-const oc = await rj('odds-cache.json', null);
 if (process.env.TELEGRAM_CHAT_ID) st.chatId = Number(process.env.TELEGRAM_CHAT_ID);
 
 const pl = b => b.status === 'vinta' ? b.stake * (b.odd - 1) : b.status === 'persa' ? -b.stake : 0;
@@ -113,7 +112,7 @@ async function mandaGiocate(day, forza = false, pass = 'x') {
   const lista = giocateDi(day).filter(x => !inizio(x) || inizio(x) > NOW), stake = stakeNow();
   const prima = st.ultimi[day] || {}, titolo = PASSATE[pass] || '🏀 Giocate di stasera';
   if (!forza) { st.inviati[day] ||= {}; st.inviati[day][pass] = new Date(NOW).toISOString(); }
-  if (!lista.length) { await send(`${titolo} <b>(${itDay(day)})</b>: nessuna giocata rispetta le regole. Meglio non forzare.`); return; }
+  if (!lista.length) { await send(`${titolo} <b>(${itDay(day)})</b>: nessuna giocata. L'invio è sospeso dal passaggio alle sole quote PropLine: le trovi nell'app.`); return; }
   const via = Object.keys(prima).filter(k => !lista.some(x => key(day, x) === k));
   await send(`${titolo} <b>(${itDay(day)})</b>\n` +
     (stake ? `Bankroll ${fmt(bankNow(), 2)} € · puntata consigliata <b>${fmt(stake, 2)} €</b> (${fmt(BK.unit)}%)` : '⚠️ Imposta il bankroll con /bankroll 300 (il tuo importo) per avere la puntata consigliata.') +
@@ -230,16 +229,7 @@ for (const u of updates) {
   else await send('Non ho capito. Scrivi /aiuto per i comandi. (Non uso un modello AI: rispondo solo ai comandi.)');
 }
 
-// ---------- 3) giocate dopo ogni passata delle quote (10, 16 e 21 italiane) ----------
-// si mandano quando l'esperimento ha registrato le giocate DOPO la passata delle quote di oggi
-const gg = exp.giornate?.[oggi];
-if (st.chatId && gg?.registrata && oc?.day === oggi) {
-  const pass = oc.pass ?? (oc.eve ? 2 : 0);
-  if (typeof st.inviati[oggi] !== 'object' || st.inviati[oggi].at) st.inviati[oggi] = {}; // vecchio formato
-  if (!st.inviati[oggi][pass] && Date.parse(gg.registrata) >= Date.parse(oc.at)) { await mandaGiocate(oggi, false, pass); cambiato = true; }
-}
-
-// ---------- 4) esiti e saldo della giornata precedente ----------
+// ---------- 3) esiti e saldo della giornata precedente ----------
 if (st.chatId) {
   const giorni = [...new Set([...BK.bets.map(b => b.day), ...exp.giocate.map(x => x.giornata)])]
     .filter(d => d < oggi && d >= st.creato && !st.report[d]).sort();

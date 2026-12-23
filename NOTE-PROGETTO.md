@@ -3,6 +3,13 @@
 App personale di props NBA in stile Props.Cash / PropsMadness, solo strumenti gratuiti.
 Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynbaprediction` (GitHub Pages da `main`, root, `.nojekyll`).
 
+## Solo PropLine, QuotaLab scollegato (dal 23/12/2026: vale su tutto ciò che segue)
+- Decisione dell'utente: **PropLine è l'unica fonte di quote**. The Odds API e OddsPapi tolte (codice, workflow, `odds-cache.json`, `.env.example`). Le sezioni sotto che ne parlano sono storia.
+- `data.json` contiene solo statistiche ESPN e linee stimate. Le passate 10/16/21 restano (partite, rose, infortunati): `should-update.mjs` le confronta con `data.json.updated`.
+- Quote PropLine: private, nel Worker; **non scriverle in file di questa repo pubblica** (termini PropLine non ancora verificati).
+- Esperimento «soldi finti» e giocate Telegram sospesi; `esperimento.json` resta come archivio (26 giocate).
+- QuotaLab scollegato: tolti `storico-ai.*`; `consigli-ai.json` svuotato e non più aggiornato (lo leggono anche BetLog e PropBoard). `bankroll.json` resta: è del bot Telegram.
+
 ## Preferenze dell'utente
 - Risposte brevissime, in italiano (circa -80% token).
 - Solo NBA. Consigli AI **solo OVER** (i bookmaker italiani non quotano gli under).

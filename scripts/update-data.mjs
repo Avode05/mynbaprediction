@@ -1,27 +1,12 @@
 // =============================================================
 // MyNbaPrediction: scarica i dati veri e crea data.json
 // Uso:  node scripts/update-data.mjs
-// Facoltativo (nel file .env o come variabili d'ambiente):
-//   ODDS_API_KEY=la_tua_chiave      (the-odds-api.com, gratis)
-//   ODDS_MARKETS=auto               (auto = quanti più mercati possibile nel limite gratuito)
 // Nessuna libreria da installare: serve solo Node 18 o più recente.
 // =============================================================
 import { readFile, writeFile } from 'node:fs/promises';
 
-// --- legge il file .env (se esiste) senza mostrarne il contenuto ---
-try {
-  const env = await readFile(new URL('../.env', import.meta.url), 'utf8');
-  for (const line of env.split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
-  }
-} catch {}
-
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
 const ESPN_LOG = 'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes';
-const ODDS = 'https://api.the-odds-api.com/v4/sports/basketball_nba';
-const ODDS_KEY = (process.env.ODDS_API_KEY || '').trim();
-const ODDS_MARKETS = (process.env.ODDS_MARKETS || 'auto').trim();
 const PER_TEAM = 6;          // giocatori con props per squadra
 const MAX_LOGS = 82;         // partite tenute per giocatore (stagione attuale + precedente)
 const DEF_DAYS = 45;         // giorni di partite per valutare le difese
@@ -29,16 +14,6 @@ const OUT = new URL('../data.json', import.meta.url);
 const CACHE = new URL('../defense-cache.json', import.meta.url);
 const CACHE_V = 5; // 4: tiri liberi segnati e tentati; 5: tiri dal campo tentati
 
-// mercati in ordine di priorità (se i crediti sono pochi si prendono i primi)
-const MARKETS = [
-  ['player_points', 'pts'], ['player_points_rebounds_assists', 'pra'],
-  ['player_rebounds', 'reb'], ['player_assists', 'ast'],
-  ['player_points_rebounds', 'pr'], ['player_points_assists', 'pa'], ['player_rebounds_assists', 'ra'],
-  ['player_threes', 'fg3'], ['player_frees_made', 'ftm'], ['player_frees_attempts', 'fta'], ['player_steals', 'stl'], ['player_blocks', 'blk'],
-  ['player_blocks_steals', 'stocks'], ['player_turnovers', 'tov'],
-  ['player_double_double', 'dd'], ['player_triple_double', 'td']
-];
-const MARKET_TO_STAT = Object.fromEntries(MARKETS);
 // statistiche base (dal box score) e derivate
 const BASE = ['pts', 'reb', 'ast', 'fg3', 'stl', 'blk', 'tov', 'ftm', 'fta', 'fga'];
 const derive = o => Object.assign(o, {
@@ -48,19 +23,18 @@ const derive = o => Object.assign(o, {
 const DEF_STATS = ['pts', 'reb', 'ast', 'fg3', 'stl', 'blk', 'tov', 'ftm', 'fta', 'fga', 'pra', 'pa', 'pr', 'ra', 'stocks', 'fant'];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const hide = s => String(s).replace(/apiKey=[^&]+/g, 'apiKey=***');
 async function getJSON(url, tries = 3) {
   let last;
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'MyNbaPrediction/1.0' } });
-      if (r.ok) return { json: await r.json(), headers: r.headers };
+      if (r.ok) return { json: await r.json() };
       last = new Error(`HTTP ${r.status}`);
       if ([401, 404, 422, 429].includes(r.status)) break;
     } catch (e) { last = e; }
     await sleep(800 * (i + 1));
   }
-  throw new Error(`${last?.message || 'errore'} su ${hide(url)}`);
+  throw new Error(`${last?.message || 'errore'} su ${url}`);
 }
 async function pool(items, n, fn) {
   const out = new Array(items.length); let i = 0;
@@ -309,57 +283,6 @@ async function defense(teamAbbrs) {
   return { teams: out, n: teams.length, games: Object.keys(cache.games).length, vsPos, base, league, ranks, off, rec, nTeams: tl.length };
 }
 
-// ---------- 5. Linee dei bookmaker ----------
-// plan: [{ g: partita, markets: ['player_points', ...] }] solo per i candidati dei consigli AI
-async function getOdds(plan, used = null, quota = 0.4) {
-  const lines = {}, info = { markets: [], remaining: null, credits: 0 };
-  const { json: events, headers } = await getJSON(`${ODDS}/events?apiKey=${ODDS_KEY}`); // 0 crediti
-  let remaining = parseInt(headers.get('x-requests-remaining'), 10);
-  const now = new Date();
-  const daysLeft = new Date(now.getUTCFullYear(), now.getUTCMonth() + 1, 0).getDate() - now.getUTCDate() + 1;
-  const daily = Number.isFinite(remaining) ? Math.floor(remaining / daysLeft) : 30;
-  // tre passate al giorno: mattina fino al 40% della quota giornaliera, pomeriggio fino al 70%, sera il resto
-  // (used = crediti già usati oggi); i mercati sono divisi in parti uguali tra le partite
-  let budget = process.env.ODDS_BUDGET ? +process.env.ODDS_BUDGET : Math.max(0, Math.floor(daily * quota) - (used || 0));
-  const perGame = Math.max(1, Math.floor(budget / Math.max(1, plan.length)));
-  console.log(`Crediti rimasti: ${Number.isFinite(remaining) ? remaining : '?'}, giorni a fine mese: ${daysLeft} → budget di oggi ${budget}`);
-  const matched = plan.map(x => [x.g, events.find(e => norm(e.home_team) === norm(x.g.home.name) && norm(e.away_team) === norm(x.g.away.name)), x.markets]).filter(x => x[1]);
-  info.markets = [...new Set(plan.flatMap(x => x.markets.map(m => MARKET_TO_STAT[m])))];
-
-  for (const [g, ev, markets0] of matched) {
-    const markets = markets0.slice(0, Math.min(perGame, Math.max(0, budget))); // ogni mercato costa 1 credito
-    if (!markets.length) { console.log('Budget di oggi finito.'); break; }
-    budget -= markets.length;
-    try {
-      const { json, headers: h } = await getJSON(`${ODDS}/events/${ev.id}/odds?apiKey=${ODDS_KEY}&regions=us&markets=${markets.join(',')}&oddsFormat=decimal`);
-      remaining = parseInt(h.get('x-requests-remaining'), 10); info.credits += markets.length;
-      const acc = {};
-      for (const bk of json.bookmakers || []) for (const m of bk.markets || []) {
-        const stat = MARKET_TO_STAT[m.key]; if (!stat) continue;
-        for (const o of m.outcomes || []) {
-          let side = o.name.toLowerCase(), point = o.point;
-          if (point == null && (side === 'yes' || side === 'no')) { point = 0.5; side = side === 'yes' ? 'over' : 'under'; }
-          if (point == null) continue;
-          (acc[norm(o.description || '') + '|' + stat] ||= []).push({ side, point, price: o.price, bk: bk.title });
-        }
-      }
-      for (const [k, arr] of Object.entries(acc)) {
-        const freq = {}; arr.forEach(x => freq[x.point] = (freq[x.point] || 0) + 1);
-        const line = +Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0];
-        const at = arr.filter(x => x.point === line);
-        // linea valida solo se almeno 3 bookmaker diversi la quotano; quota = mediana tra loro
-        const nBooks = new Set(at.map(x => x.bk)).size;
-        if (nBooks < 3) continue;
-        const med = s => { const v = at.filter(x => x.side === s).map(x => x.price).sort((a, b) => a - b); return v.length ? Math.round(v[Math.floor((v.length - 1) / 2)] * 100) / 100 : null; };
-        lines[k] = { line, over: med('over'), under: med('under'), books: nBooks };
-      }
-      console.log(`Quote ${g.away.abbr}@${g.home.abbr}: ok (crediti rimasti ${remaining})`);
-    } catch (e) { console.warn(`Quote non disponibili per ${g.away.abbr}@${g.home.abbr}: ${e.message}`); }
-  }
-  info.remaining = Number.isFinite(remaining) ? remaining : null;
-  return { lines, info };
-}
-
 // ---------- 1° quarto (play-by-play ESPN) ----------
 // Per ogni partita nei log si calcolano punti, rimbalzi e assist del 1° quarto di ogni giocatore e si tengono in q1-cache.json:
 // una partita finita non cambia più, quindi si scarica una volta sola.
@@ -431,11 +354,8 @@ try { await attachQ1(players); } catch (e) { console.warn('1° quarto non dispon
 let def = { teams: {}, n: 0, games: 0 };
 try { def = await defense(Object.keys(teams)); } catch (e) { console.warn('Difese non disponibili:', e.message); }
 
-// 1) linee stimate per tutti
+// linee stimate per tutti: le quote vere stanno solo su PropLine (Worker) e le legge l'app
 const STATS = ['pts', 'reb', 'ast', 'fg3', 'ftm', 'fta', 'fga', 'pra', 'pa', 'pr', 'ra', 'stl', 'blk', 'stocks', 'tov', 'fant', 'dd', 'td', 'fgm', 'fg3a', 'pf', ...Q1_STATS]; // fgm/fg3a/pf: solo stimate (usate da PropBoard); 1° quarto: solo stimate
-const AI_STATS = ['pts', 'reb', 'ast', 'fg3', 'ftm', 'fta', 'pra', 'pr', 'pa', 'ra'];
-const STAT_TO_MARKET = Object.fromEntries(MARKETS.map(([m, s]) => [s, m]));
-const cands = [];
 for (const p of players) {
   p.lines = {}; p.odds = {}; p.est = {};
   const L = p.rawLogs.map(g => {
@@ -464,69 +384,9 @@ for (const p of players) {
     if (s === 'blk' && est < 0.6) continue;
     p.lines[s] = s === 'fant' ? Math.round(est) + 0.5 : half(est); p.est[s] = true;
   }
-  // 2) candidati per i consigli AI: minuti stabili, sopra la linea stimata con continuità
-  const mins = last10.map(g => g.min), mAvg = avg(last10, 'min');
-  if (p.doubt || L.length < 8 || mAvg < 20) continue;
-  for (const s of AI_STATS) {
-    if (p.lines[s] === undefined) continue;
-    const X = p.lines[s], h10 = last10.filter(g => g[s] > X).length, h20 = recent.filter(g => g[s] > X).length / recent.length;
-    const vals = recent.map(g => g[s]), m = avg(recent, s), sd = Math.sqrt(vals.reduce((t, v) => t + (v - m) ** 2, 0) / vals.length) || 1;
-    cands.push({ p, s, score: h10 / 10 * 0.5 + h20 * 0.3 + Math.min(1, (avg(last10, s) - X) / sd) * 0.2 });
-  }
 }
 
-// 3) le chiamate alla Odds API servono solo ai consigli AI: i migliori 24 candidati (max 2 per giocatore)
-const AI_POOL = 24;
-cands.sort((a, b) => b.score - a.score);
-const per = {}, chosen = cands.filter(c => (per[c.p.name] = (per[c.p.name] || 0) + 1) <= 2).slice(0, AI_POOL);
-// ogni mercato restituisce le linee di TUTTI i giocatori della partita: chiediamo tutti i mercati AI, prima quelli dei candidati migliori
-// mercati ammessi: punti, rimbalzi, assist e combo, senza ordine fisso:
-// per ogni partita prima i mercati dei candidati migliori (punteggio più alto), poi gli altri
-const ODDS_STATS = ['pts', 'reb', 'ast', 'pra', 'pr', 'pa', 'ra', 'ftm', 'fta']; // tiri liberi in fondo: si scaricano se avanzano crediti
-const plan = games.map((g, gi) => {
-  const best = cands.filter(c => c.p.gameId === gi && ODDS_STATS.includes(c.s)).map(c => c.s);
-  // i tiri liberi vengono sempre dopo i mercati principali, anche se hanno candidati migliori
-  return { g, markets: [...new Set([...best.filter(s => s !== 'ftm' && s !== 'fta'), ...ODDS_STATS])].map(s => STAT_TO_MARKET[s]).filter(Boolean) };
-});
-console.log(`Candidati AI: ${chosen.length}, partite da interrogare: ${plan.length}, mercati: ${plan.reduce((t, x) => t + x.markets.length, 0)}`);
-
-// linee scaricate una sola volta al giorno (dalle 9 UTC = 10 italiane) e riusate dagli aggiornamenti successivi
-const ODDS_CACHE = new URL('../odds-cache.json', import.meta.url);
-let oc = null; try { oc = JSON.parse(await readFile(ODDS_CACHE, 'utf8')); } catch {}
-const day = games.length ? usDate(0) : '';
-let book = {}, oddsInfo = { markets: [], remaining: null };
-// tre passate: 10, 16 e 21 italiane (9, 15, 20 UTC). Se la prima partita inizia prima,
-// il pomeriggio si anticipa a 3 ore prima di essa e la sera a 1 ora prima.
-const firstStart = Math.min(...games.map(g => Date.parse(g.time)));
-const n0 = new Date(), utc = h => Date.UTC(n0.getUTCFullYear(), n0.getUTCMonth(), n0.getUTCDate(), h);
-const passAt = [utc(9), Math.min(utc(15), firstStart - 3 * 3600e3), Math.min(utc(20), firstStart - 3600e3)];
-const passNow = passAt.reduce((k, t, i) => Date.now() >= t ? i : k, -1);
-const ocPass = oc && oc.day === day ? (oc.pass ?? (oc.eve ? 2 : 0)) : -1;
-const retry = ocPass >= 0 && passNow > ocPass;
-// niente crediti per le partite già iniziate (quote live)
-const planOpen = plan.filter(x => Date.parse(x.g.time) > Date.now());
-// budget 0 = non spendere crediti: tieni le linee di oggi già scaricate anche se l'avvio è manuale
-const noCredits = process.env.ODDS_BUDGET === '0';
-if (oc && oc.day === day && Object.keys(oc.lines || {}).length && ((process.env.ODDS_FORCE !== '1' && !retry) || noCredits)) {
-  book = oc.lines; oddsInfo = oc.info; console.log(`Linee dalla cache di oggi (${Object.keys(book).length}).`);
-} else if (ODDS_KEY && planOpen.length && (passNow >= 0 || process.env.ODDS_FORCE === '1')) {
-  ({ lines: book, info: oddsInfo } = await getOdds(planOpen, retry ? (oc.info?.credits || 0) : null, [0.4, 0.7, 1][Math.max(0, passNow)]));
-  console.log(`Crediti usati ora: ${oddsInfo.credits}`);
-  if (retry) { book = { ...oc.lines, ...book }; oddsInfo.credits += oc.info?.credits || 0; } // le linee precedenti restano dove le nuove non ci sono
-  const pass = Math.max(0, passNow);
-  if (Object.keys(book).length || pass > 0) await writeFile(ODDS_CACHE, JSON.stringify({ day, lines: book, info: oddsInfo, at: new Date().toISOString(), pass, eve: pass === 2 }));
-} else if (ODDS_KEY) console.log('Linee: troppo presto (prima delle 9 UTC), uso le stimate.');
-else console.log('ODDS_API_KEY non impostata: uso linee stimate.');
-
-// 4) linee vere applicate a tutti i giocatori dei mercati scaricati
-for (const p of players) for (const s of AI_STATS) {
-  const b = book[norm(p.name) + '|' + s];
-  if (b) { p.lines[s] = b.line; p.odds[s] = { over: b.over, under: b.under, books: b.books }; p.est[s] = false; }
-}
-
-const real = players.reduce((n, p) => n + Object.keys(p.odds).length, 0);
-
-// 5) linee vere del 1° quarto, lette a mano su un bookmaker italiano (book-lines.json: Domusbet, solo quota Over).
+// linee vere del 1° quarto, lette a mano su un bookmaker italiano (book-lines.json: Domusbet, solo quota Over).
 // Sostituiscono le stime solo se lette da meno di 18 ore; per il 1° quarto non esiste nessun'altra fonte.
 let bookLines = null;
 try {
@@ -545,11 +405,11 @@ try {
 
 const data = {
   updated: new Date().toISOString(),
-  source: real ? 'ESPN + bookmaker (The Odds API)' : 'ESPN (linee stimate)',
-  odds: { ...oddsInfo, realLines: real, ...(bookLines ? { bookLines } : {}) },
+  source: 'ESPN (linee stimate)',
+  odds: bookLines ? { bookLines } : {},
   games: games.map(g => ({ away: g.away.abbr, home: g.home.abbr, time: g.time })),
   defense: def,
   teams, players
 };
 await writeFile(OUT, JSON.stringify(data));
-console.log(`Salvato data.json: ${players.length} giocatori, ${games.length} partite, ${real} linee reali.`);
+console.log(`Salvato data.json: ${players.length} giocatori, ${games.length} partite.`);

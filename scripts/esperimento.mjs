@@ -6,7 +6,8 @@
 // Se un giorno vuoi provare regole diverse, crea un NUOVO esperimento con un altro nome,
 // così i risultati di questo restano validi.
 //
-// Uso: node scripts/esperimento.mjs   (lo lancia la GitHub Action dopo "Scarica i dati")
+// SOSPESO dal 23/12/2026: usava le quote di The Odds API, tolte dal progetto. Per ripartire serve un NUOVO esperimento sulle quote PropLine.
+// Uso: node scripts/esperimento.mjs
 // Serve Playwright (Chromium) solo per registrare le giocate: usa la logica vera di index.html.
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -96,7 +97,7 @@ async function candidati(dataTxt) {
         const x = aiCandidate(p, s); if (!x) continue;
         out.push({ name: p.name, team: p.team, opp: p.opp, home: p.home, s, X: x.X, odd: x.odd, pr: x.pr, imp: implied(p, s), books: p.odds[s].books });
       }
-      // i Consigli AI mostrati nell'app (per l'importazione automatica in QuotaLab)
+      // i Consigli AI mostrati nell'app (li leggono BetLog e PropBoard)
       const picks = aiPicks().picks.map(x => ({ name: x.p.name, team: x.p.team, opp: x.p.opp, s: x.s, X: x.X, odd: x.odd, pr: Math.round(x.pr * 1000) / 1000, iso: x.p.iso, pct: aiStake(x.pr, x.odd).pct }));
       return { out, picks };
     });
@@ -122,7 +123,7 @@ if (data.games?.length && data.players?.length && data.source && !String(data.so
   const bloccata = now >= Date.parse(g.primaPartita);
   const conQuote = data.players.some(p => p.odds && Object.values(p.odds).some(o => o && o.over));
   const cand = !bloccata && conQuote ? await candidati(dataTxt) : null;
-  if (cand) { // Consigli AI del giorno: QuotaLab li importa da solo (consigli-ai.json)
+  if (cand) { // Consigli AI del giorno: li leggono BetLog e PropBoard (consigli-ai.json)
     await writeFile(new URL('consigli-ai.json', ROOT), JSON.stringify({ giornata, aggiornato: new Date(now).toISOString(), picks: cand.picks }, null, 1) + '\n');
     msg += `, consigli AI salvati: ${cand.picks.length}`;
   }
