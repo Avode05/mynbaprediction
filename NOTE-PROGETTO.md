@@ -30,10 +30,12 @@ Sito: https://avode05.github.io/mynbaprediction/ — repo pubblico `Avode05/mynb
 - `serve.js` — server locale porta 8080 (`.claude/launch.json`, nome "app").
 
 ## Orari automatici (ora italiana)
+- **Dal 24/12/2026**: passata americana del mattino alle **9:00 italiane** (prima 10:00), anche con l'ora legale. PropLine alle **8:30**, 12, 19 e 23: parte anche dopo ogni "Aggiorna dati NBA" (`workflow_run`) e salta le 12 se la lettura del mattino supera 15.000 righe (tetto D1 70.000 al giorno).
+- **Props, riquadro `#ppCtl`** (24/12/2026): partite PropLine fuori dalla giornata di `data.json` (es. domani) e «Quote da controllare» (`anomalie()`): quota almeno 20% sopra la mediana degli altri (minimo 3 bookmaker), oppure Over più pagato di quello di una linea più alta nello stesso bookmaker.
 - **Dal 6/12/2026: tre passate di quote** alle 10, 16 e 21 italiane (pomeriggio 3 h e sera 1 h prima della prima partita se questa è prima). Budget giornaliero invariato: mattina fino al 40%, pomeriggio fino al 70%, sera il resto (`getOdds(plan, used, quota)`, `odds-cache.json.pass`). Le righe sotto su 10:00/19:00 sono la versione precedente.
 - **10:00** quote del mattino (dalle 9 UTC).
 - **19:00** seconda passata delle quote; se la prima partita inizia alle 19 o prima → **3 ore prima** della prima partita.
-- **Statistiche e quote**: 30 minuti dopo la fine stimata dell'ultima partita (inizio + 2,5 h + 30 min; dal 24/12/2026, prima 3 ore). Il cron gira ogni 20 minuti, quindi l'attesa reale è 30-50 minuti. In questo avvio le quote si scaricano anche fuori orario (`post=true` → `ODDS_FORCE`) e la cache è segnata `pass: -1`, così la passata normale delle 10 italiane le rifà.
+- **Statistiche e quote**: 30 minuti dopo la fine stimata dell'ultima partita (inizio + 2,5 h + 30 min; dal 24/12/2026, prima 3 ore). Il cron gira ogni 20 minuti, quindi l'attesa reale è 30-50 minuti. In questo avvio le quote si scaricano anche fuori orario (`post=true` → `ODDS_FORCE`) e la cache è segnata `pass: -1`, così la passata normale delle 9 italiane le rifà.
 - Avvio manuale: Actions → "Aggiorna dati NBA" → Run workflow (campo crediti, es. 20). Ogni avvio manuale riscarica le quote e consuma crediti.
 - I cron di GitHub possono ritardare fino a ~1 ora.
 

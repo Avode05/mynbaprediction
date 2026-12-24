@@ -604,6 +604,7 @@
   <!-- PROPS -->
   <section id="tab-props" class="hidden" data-v="players">
     <div class="games" id="games"></div>
+    <div id="ppCtl"></div>
 
     <div class="controls">
       <div class="pillbar pp" id="ppTabs" role="tablist" aria-label="Mercato"></div>
@@ -1977,10 +1978,9 @@ async function refresh(force){
       if(!a){ Q.rows = []; Q.acq = null; Q.st = 'empty'; try{ localStorage.removeItem(CK); }catch(e){} break; }
       if((!force || !TOK) && Q.acq && Q.acq.acq_key===a.acq_key && Q.rows.length===a.rows){ Q.acq = a; Q.st = 'ready'; break; }   // nessuna novità: niente riscaricamento
       if(!TOK && getKey()) await login(getKey());
-      if(!TOK){ lock(); break; }
       const rows = []; let cur = null, gone = false;
       do{
-        const r = await api(`/api/obs?acq=${encodeURIComponent(a.acq_key)}&limit=1000${cur?`&cursor=${encodeURIComponent(cur)}`:''}`, {headers:{authorization:'Bearer '+TOK}});
+        const r = await api(`/api/obs?acq=${encodeURIComponent(a.acq_key)}&limit=1000${cur?`&cursor=${encodeURIComponent(cur)}`:''}`, TOK ? {headers:{authorization:'Bearer '+TOK}} : {});   // senza accesso si prova lo stesso: se il Worker risponde 401 si chiede la password
         if(r.status===401){ TOK = ''; if(attempt<1){ gone = true; break; } lock(); break; }   // sessione scaduta: un nuovo giro rientra con la chiave
         if(r.status===404 && attempt<1){ gone = true; break; }   // nel frattempo è arrivata un'acquisizione più recente: si riparte da quella
         if(!r.ok) throw {status:r.status};
@@ -2145,7 +2145,46 @@ function bnHtml(){
 }
 function drawBn(){ const el = document.getElementById('bnPl'); if(el) el.innerHTML = bnHtml(); }
 PP.drawBn = drawBn;
-function drawMeta(){ const x = metaHtml(); document.querySelectorAll('.ppMeta').forEach(m=>{ m.className = 'ppMeta '+x.cls; const o = m.querySelector('details'), op = o && o.open; m.innerHTML = x.html; if(op && m.querySelector('details')) m.querySelector('details').open = true; }); drawBn(); }
+function drawMeta(){ const x = metaHtml(); document.querySelectorAll('.ppMeta').forEach(m=>{ m.className = 'ppMeta '+x.cls; const o = m.querySelector('details'), op = o && o.open; m.innerHTML = x.html; if(op && m.querySelector('details')) m.querySelector('details').open = true; }); drawBn(); drawCtl(); }
+
+/* ---------- 3b) altre partite già quotate (es. domani) e quote da controllare ----------
+   Solo confronti fra quote della stessa lettura PropLine, partite non iniziate. Due segnali:
+   - alta: almeno 3 bookmaker sulla stessa linea e uno paga molto più della mediana degli altri;
+   - scala: lo stesso bookmaker paga l'Over di una linea più di quello di una linea più alta (impossibile se le quote sono giuste). */
+const AN = {ents:null, r:[]};
+function anomalie(){
+  ensure(); if(AN.ents===PP.ents) return AN.r;
+  const r = [], med = a => { const v = [...a].sort((x,y)=>x-y), n = v.length; return n%2 ? v[(n-1)/2] : (v[n/2-1]+v[n/2])/2; };
+  for(const e of PP.ents){
+    if(!e.pl) continue;
+    const scala = {};
+    for(const L of e.lines){
+      const q = Object.entries(L.offers).map(([b,o])=>[b, best(o.filter(x=>x.src==='PropLine'))]).filter(x=>x[1]>1);
+      for(const [b,d] of q){
+        if(!WL[b]) continue;
+        (scala[b+'|'+L.mk+'|'+L.period] || (scala[b+'|'+L.mk+'|'+L.period] = [])).push([L,d]);
+        if(q.length<3) continue;
+        const m = med(q.filter(x=>x[0]!==b).map(x=>x[1]));
+        if(d/m>=1.2 && 1/m-1/d>=.07) r.push({e, L, b, d, x:d/m, why:`gli altri ${q.length-1} pagano circa ${fmt(m,2)}`});
+      }
+    }
+    for(const k in scala){ const a = scala[k].sort((x,y)=>x[0].line-y[0].line), b = k.split('|')[0];
+      for(let i=0;i<a.length-1;i++){ const [L,d] = a[i], [L2,d2] = a[i+1]; if(d>d2*1.03 && !r.some(y=>y.L===L && y.b===b)) r.push({e, L, b, d, x:d/d2, why:`lo stesso bookmaker paga solo ${fmt(d2,2)} l'Over ${lineTxt2(L2)}`}); } }
+  }
+  AN.ents = PP.ents; return AN.r = r.sort((a,b)=>b.x-a.x);
+}
+PP.anomalie = anomalie;
+function drawCtl(){
+  const el = $('ppCtl'); if(!el) return;
+  if(!Q.rows.length){ el.innerHTML = ''; return; }
+  const now = Date.now(), an = anomalie().filter(a=>a.e.start>now), alt = new Map();
+  for(const e of PP.ents) if(e.pl && e.gi==null && e.start>now){ const g = alt.get(e.pl.event) || {l:e.label, s:e.start, n:0}; g.n++; alt.set(e.pl.event, g); }
+  const o = el.querySelector('details'), op = o && o.open;
+  el.innerHTML = (alt.size ? `<div class="sub" style="margin:6px 0">Altre partite già quotate</div><div class="games">${[...alt.values()].sort((a,b)=>a.s-b.s).map(g=>`<button class="game" data-bx="entsearch" data-n="${esc(g.l)}" aria-label="Quote di ${esc(g.l)}"><div class="teams">${esc(g.l)}</div><div class="time">${esc(when(g.s))} · ${nn(g.n,'giocatore','giocatori')}</div></button>`).join('')}</div>` : '')
+    + `<details class="ppMeta bxMeta" style="margin:8px 0"><summary>Quote da controllare: <b>${an.length}</b></summary><div class="sub">Quote molto diverse dalle altre: possono essere errori, notizie appena uscite o quote vecchie. Verifica sul sito del bookmaker: una quota sbagliata può essere annullata.</div>
+      ${an.slice(0,30).map(a=>`<button class="btn" style="display:block;width:100%;text-align:left;margin-top:6px;white-space:normal" data-bx="open" data-e="${esc(a.e.id)}" data-mk="${esc(a.L.mk)}"><b>${esc(a.e.name)}</b> · Over ${lineTxt2(a.L)} ${esc(mkLabel(a.L.mk).toLowerCase())} · ${esc(BOOKS[a.b])} <b>${fmt(a.d,2)}</b><br><small>${esc(a.e.label)}, ${esc(when(a.e.start))} · ${esc(a.why)}</small></button>`).join('')}${an.length>30?`<div class="sub">Mostro le 30 differenze più grandi.</div>`:''}</details>`;
+  if(op) el.querySelector('details').open = true;
+}
 
 /* ---------- 4) pezzi di interfaccia condivisi ---------- */
 const isFavL = L => L.fk ? BF.some(f=>f.k===L.fk) : !!(L.e.p && favs.includes(L.e.p.name+'|'+L.mk));
@@ -2226,7 +2265,7 @@ function row(e, m = PP.mk){
   const ev = evOf(L), h = L.e.p ? hitN(L,'l10') : {pct:null};
   return `<article class="pr aiCard" style="${teamVars(e.team)}" data-bx="open" data-e="${esc(e.id)}" data-mk="${esc(m)}" tabindex="0" role="button" aria-label="Apri il dettaglio di ${esc(e.name)}">
     <div class="aiTop">${AV(e.name, e.team, 46)}<div style="min-width:0;flex:1"><div class="aiName">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}</div>
-      <div class="aiMeta">${e.team?`<span class="lk" data-bx="team" data-t="${esc(e.team)}">${esc(e.team)}</span>`+(e.p?` ${e.p.home?'vs':'@'} ${esc(e.p.opp)}`:''):esc(e.label)}${e.start?' · ore '+itTime(e.start):''}${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div></div>
+      <div class="aiMeta">${e.team?`<span class="lk" data-bx="team" data-t="${esc(e.team)}">${esc(e.team)}</span>`+(e.p?` ${e.p.home?'vs':'@'} ${esc(e.p.opp)}`:''):esc(e.label)}${e.start?(e.gi==null?' · '+when(e.start):' · ore '+itTime(e.start)):''}${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div></div>
       ${mRing(e.p && matchup(e.p, m, 'over'))}</div>
     <div class="aiMid"><div class="aiPick">Over <b>${lineTxt2(L)}</b> <span>${esc(mkLabel(m).toLowerCase())}</span>${ed==null?'':`<small class="altra">proiezione ${fmt(pj.proj)} (${ed>=0?'+':''}${fmt(ed)})${h.pct==null?'':` · ultime 10: ${h.pct}%`}</small>`}</div>${L.e.p && !(STATS[m]||{}).bin ? barsHTML(games(L.e.p).logs, m, L.line) : ''}</div>
     <div class="aiOdds">${L.nb ? `<span data-bx="cmp" data-e="${esc(e.id)}" data-mk="${esc(m)}" role="button" tabindex="0" class="lk" title="Confronta le quote dei bookmaker">Quota <b>${oddOf(L)?fmt(oddOf(L),2):'–'}</b></span>${L.est?` <span class="tag est">${L.est}</span>`:''}${nl>1?` · ${nl===2?'1 altra linea':`altre ${nl-1} linee`}`:''}`
