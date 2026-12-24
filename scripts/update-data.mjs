@@ -490,16 +490,18 @@ const plan = games.map((g, gi) => {
 });
 console.log(`Candidati AI: ${chosen.length}, partite da interrogare: ${plan.length}, mercati: ${plan.reduce((t, x) => t + x.markets.length, 0)}`);
 
-// linee scaricate una sola volta al giorno (dalle 9 UTC = 10 italiane) e riusate dagli aggiornamenti successivi
+// linee scaricate una sola volta al giorno (dalle 9 italiane) e riusate dagli aggiornamenti successivi
 const ODDS_CACHE = new URL('../odds-cache.json', import.meta.url);
 let oc = null; try { oc = JSON.parse(await readFile(ODDS_CACHE, 'utf8')); } catch {}
 const day = games.length ? usDate(0) : '';
 let book = {}, oddsInfo = { markets: [], remaining: null };
-// tre passate: 10, 16 e 21 italiane (9, 15, 20 UTC). Se la prima partita inizia prima,
+// tre passate: 9, 16 e 21 italiane (stessi orari di should-update.mjs). Se la prima partita inizia prima,
 // il pomeriggio si anticipa a 3 ore prima di essa e la sera a 1 ora prima.
 const firstStart = Math.min(...games.map(g => Date.parse(g.time)));
 const n0 = new Date(), utc = h => Date.UTC(n0.getUTCFullYear(), n0.getUTCMonth(), n0.getUTCDate(), h);
-const passAt = [utc(9), Math.min(utc(15), firstStart - 3 * 3600e3), Math.min(utc(20), firstStart - 3600e3)];
+// 9:00 italiane in UTC (8 d'inverno, 7 con l'ora legale)
+const ore9 = 21 - Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', hourCycle: 'h23' }).format(utc(12)));
+const passAt = [utc(ore9), Math.min(utc(15), firstStart - 3 * 3600e3), Math.min(utc(20), firstStart - 3600e3)];
 const passNow = passAt.reduce((k, t, i) => Date.now() >= t ? i : k, -1);
 const ocPass = oc && oc.day === day ? (oc.pass ?? (oc.eve ? 2 : 0)) : -1;
 const retry = oc && oc.day === day && passNow > ocPass; // pass -1 = quote prese fuori orario (dopo l'ultima partita): la prima passata normale le rifà
@@ -515,7 +517,7 @@ if (oc && oc.day === day && Object.keys(oc.lines || {}).length && ((process.env.
   if (retry) { book = { ...oc.lines, ...book }; oddsInfo.credits += oc.info?.credits || 0; } // le linee precedenti restano dove le nuove non ci sono
   const pass = passNow;
   if (Object.keys(book).length || pass > 0) await writeFile(ODDS_CACHE, JSON.stringify({ day, lines: book, info: oddsInfo, at: new Date().toISOString(), pass, eve: pass === 2 }));
-} else if (ODDS_KEY) console.log('Linee: troppo presto (prima delle 9 UTC), uso le stimate.');
+} else if (ODDS_KEY) console.log('Linee: troppo presto (prima delle 9 italiane), uso le stimate.');
 else console.log('ODDS_API_KEY non impostata: uso linee stimate.');
 
 // 4) linee vere applicate a tutti i giocatori dei mercati scaricati

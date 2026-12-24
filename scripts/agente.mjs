@@ -230,7 +230,7 @@ for (const u of updates) {
   else await send('Non ho capito. Scrivi /aiuto per i comandi. (Non uso un modello AI: rispondo solo ai comandi.)');
 }
 
-// ---------- 3) giocate dopo ogni passata delle quote (10, 16 e 21 italiane) ----------
+// ---------- 3) giocate dopo ogni passata delle quote (9, 16 e 21 italiane) ----------
 // si mandano quando l'esperimento ha registrato le giocate DOPO la passata delle quote di oggi
 const gg = exp.giornate?.[oggi];
 if (st.chatId && gg?.registrata && oc?.day === oggi) {
