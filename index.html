@@ -1981,7 +1981,7 @@ async function refresh(force){
       const rows = []; let cur = null, gone = false;
       do{
         const r = await api(`/api/obs?acq=${encodeURIComponent(a.acq_key)}&limit=1000${cur?`&cursor=${encodeURIComponent(cur)}`:''}`, TOK ? {headers:{authorization:'Bearer '+TOK}} : {});   // senza accesso si prova lo stesso: se il Worker risponde 401 si chiede la password
-        if(r.status===401){ TOK = ''; if(attempt<1){ gone = true; break; } lock(); break; }   // sessione scaduta: un nuovo giro rientra con la chiave
+        if(r.status===401){ const had = TOK; TOK = ''; if(had && attempt<1){ gone = true; break; } lock(); break; }   // sessione scaduta: un nuovo giro rientra con la chiave
         if(r.status===404 && attempt<1){ gone = true; break; }   // nel frattempo è arrivata un'acquisizione più recente: si riparte da quella
         if(!r.ok) throw {status:r.status};
         rows.push(...r.j.rows); cur = r.j.next_cursor;
@@ -2154,7 +2154,7 @@ function drawMeta(){ const x = metaHtml(); document.querySelectorAll('.ppMeta').
 const AN = {ents:null, r:[]};
 function anomalie(){
   ensure(); if(AN.ents===PP.ents) return AN.r;
-  const r = [], med = a => { const v = [...a].sort((x,y)=>x-y), n = v.length; return n%2 ? v[(n-1)/2] : (v[n/2-1]+v[n/2])/2; };
+  const r = [], med = a => [...a].sort((x,y)=>x-y)[Math.floor(a.length/2)];   // con un numero pari di quote conta la centrale più alta: meno falsi allarmi
   for(const e of PP.ents){
     if(!e.pl) continue;
     const scala = {};
@@ -2165,11 +2165,12 @@ function anomalie(){
         (scala[b+'|'+L.mk+'|'+L.period] || (scala[b+'|'+L.mk+'|'+L.period] = [])).push([L,d]);
         if(q.length<3) continue;
         const m = med(q.filter(x=>x[0]!==b).map(x=>x[1]));
-        if(d/m>=1.2 && 1/m-1/d>=.07) r.push({e, L, b, d, x:d/m, why:`gli altri ${q.length-1} pagano circa ${fmt(m,2)}`});
+        const est = q.filter(x=>x[0]!==b && !WL[x[0]]).length;
+        if(d/m>=1.2 && (1/m-1/d>=.07 || d/m>=1.6)) r.push({e, L, b, d, x:d/m, why:`gli altri ${q.length-1}${est?` (${est} esteri)`:''} pagano circa ${fmt(m,2)}`});
       }
     }
     for(const k in scala){ const a = scala[k].sort((x,y)=>x[0].line-y[0].line), b = k.split('|')[0];
-      for(let i=0;i<a.length-1;i++){ const [L,d] = a[i], [L2,d2] = a[i+1]; if(d>d2*1.03 && !r.some(y=>y.L===L && y.b===b)) r.push({e, L, b, d, x:d/d2, why:`lo stesso bookmaker paga solo ${fmt(d2,2)} l'Over ${lineTxt2(L2)}`}); } }
+      for(let i=0;i<a.length-1;i++){ const [L,d] = a[i], [L2,d2] = a[i+1]; if(d>d2*1.08 && !r.some(y=>y.L===L && y.b===b)) r.push({e, L, b, d, x:d/d2, why:`lo stesso bookmaker paga solo ${fmt(d2,2)} l'Over ${lineTxt2(L2)}: una delle due è incoerente`}); } }
   }
   AN.ents = PP.ents; return AN.r = r.sort((a,b)=>b.x-a.x);
 }
@@ -2181,12 +2182,13 @@ function drawCtl(){
   for(const e of PP.ents) if(e.pl && e.gi==null && e.start>now){ const g = alt.get(e.pl.event) || {l:e.label, s:e.start, n:0}; g.n++; alt.set(e.pl.event, g); }
   const o = el.querySelector('details'), op = o && o.open;
   el.innerHTML = (alt.size ? `<div class="sub" style="margin:6px 0">Altre partite già quotate</div><div class="games">${[...alt.values()].sort((a,b)=>a.s-b.s).map(g=>`<button class="game" data-bx="entsearch" data-n="${esc(g.l)}" aria-label="Quote di ${esc(g.l)}"><div class="teams">${esc(g.l)}</div><div class="time">${esc(when(g.s))} · ${nn(g.n,'giocatore','giocatori')}</div></button>`).join('')}</div>` : '')
-    + `<details class="ppMeta bxMeta" style="margin:8px 0"><summary>Quote da controllare: <b>${an.length}</b></summary><div class="sub">Quote molto diverse dalle altre: possono essere errori, notizie appena uscite o quote vecchie. Verifica sul sito del bookmaker: una quota sbagliata può essere annullata.</div>
+    + `<details class="bxMeta" style="margin:8px 0"><summary>Quote da controllare: <b>${an.length}</b></summary><div class="sub">Quote molto diverse dalle altre: possono essere errori, notizie appena uscite o quote vecchie. Verifica sul sito del bookmaker: una quota sbagliata può essere annullata.</div>
       ${an.slice(0,30).map(a=>`<button class="btn" style="display:block;width:100%;text-align:left;margin-top:6px;white-space:normal" data-bx="open" data-e="${esc(a.e.id)}" data-mk="${esc(a.L.mk)}"><b>${esc(a.e.name)}</b> · Over ${lineTxt2(a.L)} ${esc(mkLabel(a.L.mk).toLowerCase())} · ${esc(BOOKS[a.b])} <b>${fmt(a.d,2)}</b><br><small>${esc(a.e.label)}, ${esc(when(a.e.start))} · ${esc(a.why)}</small></button>`).join('')}${an.length>30?`<div class="sub">Mostro le 30 differenze più grandi.</div>`:''}</details>`;
   if(op) el.querySelector('details').open = true;
 }
 
 /* ---------- 4) pezzi di interfaccia condivisi ---------- */
+const oraDi = e => !e.start ? '' : e.gi==null ? ' · '+when(e.start) : ' · ore '+itTime(e.start);   // fuori dalla giornata: anche la data
 const isFavL = L => L.fk ? BF.some(f=>f.k===L.fk) : !!(L.e.p && favs.includes(L.e.p.name+'|'+L.mk));
 const hasFavE = e => e.lines.some(isFavL);
 const starBtn = L => (L.fk || L.e.p) ? `<button class="favBtn ${isFavL(L)?'on':''}" data-bx="fav" data-e="${esc(L.e.id)}" data-lk="${esc(L.mk+'|'+L.period+'|'+L.line)}" aria-label="Preferito: ${esc(L.e.name)} ${esc(mkLabel(L.mk))} ${lineTxt2(L)}" aria-pressed="${isFavL(L)}">${isFavL(L)?'★':'☆'}</button>` : '';
@@ -2265,7 +2267,7 @@ function row(e, m = PP.mk){
   const ev = evOf(L), h = L.e.p ? hitN(L,'l10') : {pct:null};
   return `<article class="pr aiCard" style="${teamVars(e.team)}" data-bx="open" data-e="${esc(e.id)}" data-mk="${esc(m)}" tabindex="0" role="button" aria-label="Apri il dettaglio di ${esc(e.name)}">
     <div class="aiTop">${AV(e.name, e.team, 46)}<div style="min-width:0;flex:1"><div class="aiName">${hasFavE(e)?'<span class="star">★</span> ':''}${esc(e.name)}</div>
-      <div class="aiMeta">${e.team?`<span class="lk" data-bx="team" data-t="${esc(e.team)}">${esc(e.team)}</span>`+(e.p?` ${e.p.home?'vs':'@'} ${esc(e.p.opp)}`:''):esc(e.label)}${e.start?(e.gi==null?' · '+when(e.start):' · ore '+itTime(e.start)):''}${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div></div>
+      <div class="aiMeta">${e.team?`<span class="lk" data-bx="team" data-t="${esc(e.team)}">${esc(e.team)}</span>`+(e.p?` ${e.p.home?'vs':'@'} ${esc(e.p.opp)}`:''):esc(e.label)}${oraDi(e)}${e.p&&e.p.doubt?' <span class="tag dub">IN DUBBIO</span>':''}${tag}</div></div>
       ${mRing(e.p && matchup(e.p, m, 'over'))}</div>
     <div class="aiMid"><div class="aiPick">Over <b>${lineTxt2(L)}</b> <span>${esc(mkLabel(m).toLowerCase())}</span>${ed==null?'':`<small class="altra">proiezione ${fmt(pj.proj)} (${ed>=0?'+':''}${fmt(ed)})${h.pct==null?'':` · ultime 10: ${h.pct}%`}</small>`}</div>${L.e.p && !(STATS[m]||{}).bin ? barsHTML(games(L.e.p).logs, m, L.line) : ''}</div>
     <div class="aiOdds">${L.nb ? `<span data-bx="cmp" data-e="${esc(e.id)}" data-mk="${esc(m)}" role="button" tabindex="0" class="lk" title="Confronta le quote dei bookmaker">Quota <b>${oddOf(L)?fmt(oddOf(L),2):'–'}</b></span>${L.est?` <span class="tag est">${L.est}</span>`:''}${nl>1?` · ${nl===2?'1 altra linea':`altre ${nl-1} linee`}`:''}`
@@ -2303,7 +2305,7 @@ function tableHTML(rows){
   return `<div class="tblWrap"><table class="ptable"><thead><tr>${H.map(([k,l])=>{ const on = PP.sort.k===k; return `<th scope="col" class="${k==='name'?'pl':''}" aria-sort="${on?(PP.sort.dir>0===(k==='name')?'ascending':'descending'):'none'}"><button data-bx="th" data-k="${k}">${esc(l)}<i>${on?(PP.sort.dir>0===(k==='name')?'↑':'↓'):''}</i></button></th>`; }).join('')}<th><span class="sr">Preferito</span></th></tr></thead><tbody>
   ${rows.map(e=>{ const L = refLine(e,m), pj = projOf(L), pr = probOf(L, sd), v = evOf(L, sd), a = e.p ? avgN(e, m) : null, mt = e.p ? matchup(e.p, m, 'over') : null, ed = pj && !pj.bin ? pj.proj-L.line : null, up = x => sd==='over' ? x>0 : x<0;
     const src = L.nb ? '' : L.leg && L.leg.kind==='manuale' ? 'mia linea' : 'stima';
-    return `<tr style="${teamVars(e.team)}" data-bx="open" data-e="${esc(e.id)}" data-mk="${m}"><td class="pl"><button data-bx="open" data-e="${esc(e.id)}" data-mk="${m}">${esc(e.name)}</button><small>${esc(e.team ? `${e.team} ${e.home?'vs':'@'} ${e.opp}` : e.label)}${e.p&&e.p.doubt?' · <b class="dubbio">in dubbio</b>':''}${e.p?'':' · identità non verificata'}</small></td>
+    return `<tr style="${teamVars(e.team)}" data-bx="open" data-e="${esc(e.id)}" data-mk="${m}"><td class="pl"><button data-bx="open" data-e="${esc(e.id)}" data-mk="${m}">${esc(e.name)}</button><small>${esc(e.team ? `${e.team} ${e.home?'vs':'@'} ${e.opp}` : e.label)}${e.gi==null?oraDi(e):''}${e.p&&e.p.doubt?' · <b class="dubbio">in dubbio</b>':''}${e.p?'':' · identità non verificata'}</small></td>
       <td><b>${lineTxt2(L)}</b>${src?`<small>${src}</small>`:''}</td><td class="vt">${votoHTML(pr)}</td>
       ${bks.map(b=>{ const o = L.offers[b]; return o ? `<td><b class="${best(o)===L.bestDec && Object.values(L.offers).some(x=>best(x)<L.bestDec)?'best':''}">${fmt(best(o),2)}</b>${VN.old(o[0].ts)}</td>` : '<td class="na">–</td>'; }).join('')}
       ${qt?`<td${v==null?' class="na">–':` style="color:var(--${v>0?'over':'under'})">${v>=0?'+':''}${fmt(v*100)}%`}</td>`:''}
@@ -2371,7 +2373,7 @@ PP.quotesHTML = function(e){
     lastLog ? `<b>ESPN</b>: box score fino al ${esc(lastLog)}` : '<b>ESPN</b>: nessuna statistica storica associata in modo verificabile'].filter(Boolean);
   return `<section class="ppq"><h2 style="margin-top:14px">Quote e linee di ${esc(e.name)}</h2>
     ${(x=>`<div class="ppMeta ${x.cls}">${x.html}</div>`)(metaHtml())}
-    <p class="sub" style="margin:8px 0">${identTag(e)} ${e.label}${e.start?' · ore '+itTime(e.start):''}${e.ident==='non_associata'||e.ident==='ambigua'?' · solo quote PropLine: le statistiche storiche non sono state collegate perché l\'identità non è verificabile.':''}</p>
+    <p class="sub" style="margin:8px 0">${identTag(e)} ${e.label}${oraDi(e)}${e.ident==='non_associata'||e.ident==='ambigua'?' · solo quote PropLine: le statistiche storiche non sono state collegate perché l\'identità non è verificabile.':''}</p>
     ${ORD1.map(m=>mkTable(e,m)).join('') || '<div class="empty">Nessuna linea per questi mercati.</div>'}
     ${VN.histHTML(e)}
     ${others.length?`<details class="ppt"><summary>Altre linee storiche e stime (${others.length})</summary><div class="bxWrap"><table class="bxT"><thead><tr><th>Mercato</th><th>Linea</th><th>Fonte</th></tr></thead><tbody>${others.sort((x,y)=>x.mk.localeCompare(y.mk)).map(L=>`<tr><td>${esc(mkLabel(L.mk))}${L.period==='q1'?' <span class="tag est">1Q</span>':''}</td><td><b>${lineTxt2(L)}</b></td><td>${otherTxt(L)}<div class="sub">${esc(L.leg?L.leg.src:'')}</div></td></tr>`).join('')}</tbody></table></div></details>`:''}
@@ -2381,7 +2383,7 @@ PP.entSheet = function(e){   // giocatore senza statistiche storiche collegate: 
   const tm = [e.A, e.H].filter(t=>typeof TEAMS!=='undefined' && TEAMS[t]);
   const nav = `<div class="ppMeta bxMsg" style="margin:8px 0"><b>${e.ident==='ambigua'?'Identità ambigua':'Identità non verificata'}</b>: ${e.ident==='ambigua'?'nella partita ci sono più giocatori storici con questo nome e non ne scelgo uno a caso':'tra i giocatori storici monitorati per questa partita non c\'è nessuno con questo nome (l\'app ne segue solo alcuni per squadra)'}, quindi non mostro statistiche che potrebbero non essere sue. Restano le quote PropLine.
     <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${e.gi!=null?`<button class="btn" data-bx="entgame" data-gi="${e.gi}">Vedi la partita ${esc(e.label)}</button>`:''}${tm.map(t=>`<button class="btn" data-bx="team" data-t="${esc(t)}">Pagina ${esc(t)}</button>`).join('')}<button class="btn" data-bx="entsearch" data-n="${esc(e.name)}">Cerca “${esc(e.name)}”</button></div></div>`;
-  return `<div class="shh"><button class="rb" data-close aria-label="Chiudi">←</button><div class="t"><b>${esc(e.name)}</b><small>${esc(e.label)}${e.start?' · ore '+itTime(e.start):''}</small></div><span></span></div>${nav}${PP.quotesHTML(e)}
+  return `<div class="shh"><button class="rb" data-close aria-label="Chiudi">←</button><div class="t"><b>${esc(e.name)}</b><small>${esc(e.label)}${oraDi(e)}</small></div><span></span></div>${nav}${PP.quotesHTML(e)}
     <p style="color:var(--muted);font-size:11.5px;margin-top:14px">Quote dei bookmaker via PropLine, a scopo informativo. 18+</p>`;
 };
 /* ---------- pagina squadra: stessa raccolta PP (giocatori, linee, quote) + difesa dell'avversario ---------- */
