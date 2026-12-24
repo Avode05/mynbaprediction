@@ -1,6 +1,6 @@
 // Serve una lettura adesso? GitHub ritarda o salta gli orari: il workflow parte spesso, ma si legge UNA volta per turno (ora italiana, legale compresa).
 // Quattro turni, ma con 15 partite una lettura scrive circa 26.000 righe e il tetto e' 70.000 al giorno (UTC):
-// se quella del mattino supera RIGHE_MAX si salta il turno delle 12, cosi' restano 8:30, 19 e 23.
+// se quella del mattino supera RIGHE_MAX si salta il turno delle 12. Con 15 partite anche tre letture superano il tetto: l'ultima puo' essere rifiutata (429) e resta valida la precedente.
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
