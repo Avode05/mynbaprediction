@@ -22,7 +22,7 @@ const ESPN_LOG = 'https://site.web.api.espn.com/apis/common/v3/sports/basketball
 const ODDS = 'https://api.the-odds-api.com/v4/sports/basketball_nba';
 const ODDS_KEY = (process.env.ODDS_API_KEY || '').trim();
 const ODDS_MARKETS = (process.env.ODDS_MARKETS || 'auto').trim();
-const PER_TEAM = 6;          // giocatori con props per squadra
+const PER_TEAM = 6, MAX_TEAM = 11, MIN_MEDI = 15;   // giocatori con props per squadra: i primi 6 per minuti, più chi gioca almeno 15 minuti (massimo 11)
 const MAX_LOGS = 82;         // partite tenute per giocatore (stagione attuale + precedente)
 const DEF_DAYS = 45;         // giorni di partite per valutare le difese
 const OUT = new URL('../data.json', import.meta.url);
@@ -136,10 +136,20 @@ async function allLogs(athleteId) {
 }
 
 // ---------- 3. Rosa completa di una squadra ----------
-async function teamData(team) {
+// data di rientro stimata da ESPN per id giocatore: sta solo nell'elenco infortuni generale, non nella rosa
+let rientri = {};
+async function getRientri() {
+  const { json } = await getJSON(`${ESPN}/injuries`);
+  for (const t of json.injuries || []) for (const i of t.injuries || []) {
+    const id = /\/id\/(\d+)/.exec(i.athlete?.links?.[0]?.href || '')?.[1];
+    if (id && i.details?.returnDate) rientri[id] = i.details.returnDate.slice(0, 10);
+  }
+}
+async function teamData(team, day) {
   const { json } = await getJSON(`${ESPN}/teams/${team.id}/roster`);
   const roster = await pool(json.athletes || [], 6, async a => {
-    const inj = (a.injuries || []).map(i => i.status || '');
+    // Out con rientro possibile entro il giorno della partita (spesso l'Out vale solo per la gara precedente): in dubbio, non assente
+    const inj = (a.injuries || []).map(i => /out/i.test(i.status || '') && rientri[a.id] <= day ? 'Doubtful' : i.status || '');
     return { name: a.displayName, pos: posGroup(a.position?.abbreviation),
       out: inj.some(s => /out/i.test(s)), doubt: inj.some(s => /day|doubt|quest/i.test(s)),
       logs: await allLogs(a.id) };
@@ -156,7 +166,7 @@ async function teamData(team) {
     if (played.length) mates[p.name] = played;
   }
   const mpg = p => { const l = p.logs.filter(g => g.tid === team.id).slice(0, 10); return l.length >= 3 ? l.reduce((s, g) => s + g.min, 0) / l.length : 0; };
-  const top = all.filter(p => !p.out && mpg(p) > 0).sort((a, b) => mpg(b) - mpg(a)).slice(0, PER_TEAM);
+  const top = all.filter(p => !p.out && mpg(p) > 0).sort((a, b) => mpg(b) - mpg(a)).filter((p, i) => i < PER_TEAM || (i < MAX_TEAM && mpg(p) >= MIN_MEDI));
   return { games, mates, top, out: all.filter(p => p.out && mates[p.name]).map(p => p.name), doubt: all.filter(p => p.doubt).map(p => p.name) };
 }
 
@@ -318,7 +328,7 @@ async function getOdds(plan, used = null, quota = 0.4) {
   const now = new Date();
   const daysLeft = new Date(now.getUTCFullYear(), now.getUTCMonth() + 1, 0).getDate() - now.getUTCDate() + 1;
   const daily = Number.isFinite(remaining) ? Math.floor(remaining / daysLeft) : 30;
-  // tre passate al giorno: mattina fino al 40% della quota giornaliera, pomeriggio fino al 70%, sera il resto
+  // dopo l'ultima partita (prima delle 9) fino al 20%, poi tre passate al giorno: mattina fino al 40% della quota giornaliera, pomeriggio fino al 70%, sera il resto
   // (used = crediti già usati oggi); i mercati sono divisi in parti uguali tra le partite
   let budget = process.env.ODDS_BUDGET ? +process.env.ODDS_BUDGET : Math.max(0, Math.floor(daily * quota) - (used || 0));
   const perGame = Math.max(1, Math.floor(budget / Math.max(1, plan.length)));
@@ -409,12 +419,13 @@ async function attachQ1(players) {
 const games = await getGames();
 console.log(`Partite trovate: ${games.length}`);
 const teams = {}, players = [];
+try { await getRientri(); } catch (e) { console.warn('Date di rientro non disponibili:', e.message); }
 
 for (const [gi, g] of games.entries()) {
   for (const side of ['away', 'home']) {
     const team = g[side], opp = side === 'home' ? g.away : g.home;
     let td = { games: [], mates: {}, top: [], out: [], doubt: [] };
-    try { td = await teamData(team); } catch (e) { console.warn('Rosa non disponibile:', team.abbr, e.message); }
+    try { td = await teamData(team, etDay(g.time)); } catch (e) { console.warn('Rosa non disponibile:', team.abbr, e.message); }
     teams[team.abbr] = { id: team.id, name: team.name, color: team.color, games: td.games, mates: td.mates, out: td.out };
     for (const p of td.top) {
       players.push({ name: p.name, team: team.abbr, pos: p.pos, opp: opp.abbr, home: side === 'home', gameId: gi, time: g.time,
@@ -512,11 +523,11 @@ const noCredits = process.env.ODDS_BUDGET === '0';
 if (oc && oc.day === day && Object.keys(oc.lines || {}).length && ((process.env.ODDS_FORCE !== '1' && !retry) || noCredits)) {
   book = oc.lines; oddsInfo = oc.info; console.log(`Linee dalla cache di oggi (${Object.keys(book).length}).`);
 } else if (ODDS_KEY && planOpen.length && (passNow >= 0 || process.env.ODDS_FORCE === '1')) {
-  ({ lines: book, info: oddsInfo } = await getOdds(planOpen, retry ? (oc.info?.credits || 0) : null, [0.4, 0.7, 1][Math.max(0, passNow)]));
+  ({ lines: book, info: oddsInfo } = await getOdds(planOpen, retry ? (oc.info?.credits || 0) : null, [0.2, 0.4, 0.7, 1][passNow + 1]));
   console.log(`Crediti usati ora: ${oddsInfo.credits}`);
   if (retry) { book = { ...oc.lines, ...book }; oddsInfo.credits += oc.info?.credits || 0; } // le linee precedenti restano dove le nuove non ci sono
   const pass = passNow;
-  if (Object.keys(book).length || pass > 0) await writeFile(ODDS_CACHE, JSON.stringify({ day, lines: book, info: oddsInfo, at: new Date().toISOString(), pass, eve: pass === 2 }));
+  if (Object.keys(book).length || pass > 0 || oddsInfo.credits > 0) await writeFile(ODDS_CACHE, JSON.stringify({ day, lines: book, info: oddsInfo, at: new Date().toISOString(), pass, eve: pass === 2 }));
 } else if (ODDS_KEY) console.log('Linee: troppo presto (prima delle 9 italiane), uso le stimate.');
 else console.log('ODDS_API_KEY non impostata: uso linee stimate.');
 

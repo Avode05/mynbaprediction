@@ -35,7 +35,7 @@ const ore9 = 21 - Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Ro
 if (!run && Date.now() >= utc(ore9)) {
   const sb = await (await fetch(`${ESPN}/scoreboard?dates=${usDate(0)}`)).json();
   const pre = (sb.events || []).filter(e => e.status?.type?.state === 'pre');
-  const first = Math.min(...(sb.events || []).map(e => Date.parse(e.date)));
+  const first = Math.min(...pre.map(e => Date.parse(e.date)));   // come update-data: solo partite non iniziate
   const passAt = [utc(ore9), Math.min(utc(15), first - 3 * 3600e3), Math.min(utc(20), first - 3600e3)];
   const passNow = passAt.reduce((k, t, i) => Date.now() >= t ? i : k, -1);
   const fatta = oc && oc.day === usDate(0) ? (oc.pass ?? (oc.eve ? 2 : 0)) : -1;
