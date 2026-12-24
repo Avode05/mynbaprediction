@@ -236,7 +236,7 @@ const gg = exp.giornate?.[oggi];
 if (st.chatId && gg?.registrata && oc?.day === oggi) {
   const pass = oc.pass ?? (oc.eve ? 2 : 0);
   if (typeof st.inviati[oggi] !== 'object' || st.inviati[oggi].at) st.inviati[oggi] = {}; // vecchio formato
-  if (!st.inviati[oggi][pass] && Date.parse(gg.registrata) >= Date.parse(oc.at)) { await mandaGiocate(oggi, false, pass); cambiato = true; }
+  if (pass >= 0 && !st.inviati[oggi][pass] && Date.parse(gg.registrata) >= Date.parse(oc.at)) { await mandaGiocate(oggi, false, pass); cambiato = true; }
 }
 
 // ---------- 4) esiti e saldo della giornata precedente ----------

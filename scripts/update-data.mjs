@@ -502,7 +502,7 @@ const n0 = new Date(), utc = h => Date.UTC(n0.getUTCFullYear(), n0.getUTCMonth()
 const passAt = [utc(9), Math.min(utc(15), firstStart - 3 * 3600e3), Math.min(utc(20), firstStart - 3600e3)];
 const passNow = passAt.reduce((k, t, i) => Date.now() >= t ? i : k, -1);
 const ocPass = oc && oc.day === day ? (oc.pass ?? (oc.eve ? 2 : 0)) : -1;
-const retry = ocPass >= 0 && passNow > ocPass;
+const retry = oc && oc.day === day && passNow > ocPass; // pass -1 = quote prese fuori orario (dopo l'ultima partita): la prima passata normale le rifà
 // niente crediti per le partite già iniziate (quote live)
 const planOpen = plan.filter(x => Date.parse(x.g.time) > Date.now());
 // budget 0 = non spendere crediti: tieni le linee di oggi già scaricate anche se l'avvio è manuale
@@ -513,7 +513,7 @@ if (oc && oc.day === day && Object.keys(oc.lines || {}).length && ((process.env.
   ({ lines: book, info: oddsInfo } = await getOdds(planOpen, retry ? (oc.info?.credits || 0) : null, [0.4, 0.7, 1][Math.max(0, passNow)]));
   console.log(`Crediti usati ora: ${oddsInfo.credits}`);
   if (retry) { book = { ...oc.lines, ...book }; oddsInfo.credits += oc.info?.credits || 0; } // le linee precedenti restano dove le nuove non ci sono
-  const pass = Math.max(0, passNow);
+  const pass = passNow;
   if (Object.keys(book).length || pass > 0) await writeFile(ODDS_CACHE, JSON.stringify({ day, lines: book, info: oddsInfo, at: new Date().toISOString(), pass, eve: pass === 2 }));
 } else if (ODDS_KEY) console.log('Linee: troppo presto (prima delle 9 UTC), uso le stimate.');
 else console.log('ODDS_API_KEY non impostata: uso linee stimate.');

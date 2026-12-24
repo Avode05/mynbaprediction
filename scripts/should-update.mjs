@@ -1,11 +1,11 @@
 // Decide se fare l'aggiornamento completo (lanciato ogni ora da GitHub).
-// Aggiorna quando: tutte le partite di una giornata sono finite e sono passate 3 ore
+// Aggiorna quando: tutte le partite di una giornata sono finite e sono passati 30 minuti
 // dalla fine stimata dell'ultima (inizio + 2,5 ore), oppure alle 10 e alle 19 italiane per le linee.
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
 const STATE = new URL('../update-state.json', import.meta.url);
-const GAME_LEN = 2.5 * 3600e3, DELAY = 3 * 3600e3;
+const GAME_LEN = 2.5 * 3600e3, DELAY = 30 * 60e3;
 const usDate = off => {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
     .formatToParts(new Date(Date.now() + off * 864e5)).map(x => [x.type, x.value]));
@@ -15,7 +15,7 @@ let state = { done: [] };
 try { state = JSON.parse(await readFile(STATE, 'utf8')); } catch {}
 let oc = null; try { oc = JSON.parse(await readFile(new URL('../odds-cache.json', import.meta.url), 'utf8')); } catch {}
 
-let run = false, why = 'nessuna condizione';
+let run = false, post = false, why = 'nessuna condizione';
 for (const d of [usDate(-1), usDate(0)]) {
   if (state.done.includes(d)) continue;
   const sb = await (await fetch(`${ESPN}/scoreboard?dates=${d}`)).json();
@@ -23,7 +23,7 @@ for (const d of [usDate(-1), usDate(0)]) {
   if (!evs.length || !evs.every(e => e.status?.type?.completed)) continue;
   const lastStart = Math.max(...evs.map(e => Date.parse(e.date)));
   if (Date.now() >= lastStart + GAME_LEN + DELAY) {
-    run = true; why = `giornata ${d} finita da più di 3 ore`;
+    run = true; post = true; why = `giornata ${d} finita da più di 30 minuti`;
     state.done = [...state.done, d].slice(-10);
   }
 }
@@ -42,4 +42,4 @@ if (!run && h >= 9) {
 }
 await writeFile(STATE, JSON.stringify(state));
 console.log(`Aggiornare: ${run ? 'SÌ' : 'no'} (${why})`);
-if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `run=${run}\n`);
+if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `run=${run}\npost=${post}\n`);

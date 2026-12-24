@@ -4,7 +4,7 @@ on:
   schedule:
     # Controllo ogni 20 minuti (pochi secondi): GitHub salta spesso i cron, così almeno uno parte.
     # L'aggiornamento vero parte solo:
-    # - 3 ore dopo la fine dell'ultima partita della giornata
+    # - 30 minuti dopo la fine dell'ultima partita della giornata (statistiche e quote, anche fuori orario)
     # - alle 10 e alle 19 italiane per le linee dei bookmaker
     - cron: "7,27,47 * * * *"
   workflow_dispatch: # "Run workflow": aggiorna subito, linee comprese
@@ -41,7 +41,7 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_MARKETS: ${{ vars.ODDS_MARKETS }}
-          ODDS_FORCE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.auto != '1' && '1' || '' }}
+          ODDS_FORCE: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.auto != '1' && '1') || (steps.check.outputs.post == 'true' && '1') || '' }}
           ODDS_BUDGET: ${{ github.event.inputs.budget }}
         run: node scripts/update-data.mjs
       # Esperimento "soldi finti": registra le giocate (regole fisse) e segna gli esiti.
