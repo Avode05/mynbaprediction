@@ -5,8 +5,12 @@ name: Quote PropLine -> D1
 # Servono i GitHub Secrets PROPLINE_API_KEY e INGEST_WRITE (nomi soltanto: i valori non stanno mai nel codice).
 on:
   schedule:
-    # controllo ogni 15 minuti: si legge solo ai turni delle 12, 19 e 23 italiane (propline-turno.mjs), una volta per turno
-    - cron: "7,22,37,52 10-22 * * *"
+    # controllo ogni 15 minuti: si legge solo ai turni delle 8:30, 12, 19 e 23 italiane (propline-turno.mjs), una volta per turno
+    - cron: "7,22,37,52 6-22 * * *"
+  # i cron di GitHub saltano spesso: si controlla anche dopo ogni "Aggiorna dati NBA", avviato puntuale da cron-job.org
+  workflow_run:
+    workflows: ["Aggiorna dati NBA"]
+    types: [completed]
   workflow_dispatch:         # "Run workflow": esecuzione manuale
     inputs:
       dry:

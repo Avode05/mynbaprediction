@@ -5,7 +5,7 @@ on:
     # Controllo ogni 20 minuti (pochi secondi): GitHub salta spesso i cron, così almeno uno parte.
     # L'aggiornamento vero parte solo:
     # - 30 minuti dopo la fine dell'ultima partita della giornata (statistiche e quote, anche fuori orario)
-    # - alle 10 e alle 19 italiane per le linee dei bookmaker
+    # - alle 9, 16 e 21 italiane per le linee dei bookmaker
     - cron: "7,27,47 * * * *"
   workflow_dispatch: # "Run workflow": aggiorna subito, linee comprese
     inputs:
