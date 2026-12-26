@@ -595,7 +595,7 @@
     <h2>Come ha fatto il modello</h2>
     <div class="box esBox"><div id="esitiSum" class="secHint">Controllo le ultime serate…</div><div id="esGiorni" class="esGiorni" role="group" aria-label="Scegli la serata"></div></div>
     <div id="aiEsiti" aria-live="polite"></div>
-    <details class="how"><summary>Come sono calcolati questi risultati</summary><p class="secHint">Le linee vengono salvate prima della prima partita della serata e da quel momento non cambiano più: dopo le partite si aggiunge solo il risultato vero. Le serate del 22, 23 e 25 dicembre sono state recuperate dalle versioni del sito pubblicate prima delle partite. Conta solo chi ha giocato. Sono le scelte che vede chi non ha fatto l'accesso, quindi non dicono se avresti guadagnato con una quota precisa.</p></details>
+    <details class="how"><summary>Come sono calcolati questi risultati</summary><p class="secHint">Qui ci sono le stesse linee mostrate in «Linee Over scelte dal modello», con la loro quota. Si salvano da sole quando apri la Home con le quote, solo su questo dispositivo. Fino all'inizio della prima partita vale l'ultima versione che hai visto, poi non cambia più: si aggiunge solo il risultato vero. Le serate in cui non apri la Home prima delle partite mancano. Conta solo chi ha giocato. Se cancelli i dati del browser, lo storico si perde.</p></details>
     <div class="cols2"><div><h2>In serie positiva</h2><div class="hlist one" id="trends"></div></div><div><h2>Matchup favorevoli</h2><div class="hlist one" id="goodMatch"></div></div></div>
     <p class="secHint" id="aiInfo" style="margin-top:16px"></p>
     <details class="how"><summary>Come vengono scelte</summary><p class="secHint">Proiezione (produzione per minuto × minuti attesi × difesa avversaria), hit rate su 10 e 20 partite, matchup per ruolo, stabilità dei minuti e serie aperte. Esclude i giocatori in dubbio e quelli con minuti instabili (media sotto 24, oscillazioni forti o crolli recenti).</p></details>
@@ -1219,28 +1219,49 @@ function aiScelta(c){
   }
   return {picks: out, pool: c.length};
 }
-/* Come ha fatto il modello: scelte salvate prima delle partite in storico-modello.json (scripts/storico-modello.mjs), mai ricalcolate */
-const AI_NOTTI = 7;
+/* Come ha fatto il modello: le stesse linee mostrate in «Linee Over scelte dal modello», salvate solo in questo browser (contengono quote private).
+   Fino alla prima partita vale l'ultima versione vista in Home, poi non cambia più: si aggiungono solo i risultati ESPN. */
+const AI_NOTTI = 7, SK = 'mnp-storico';
+const leggiStorico = () => { try{ const a = JSON.parse(localStorage.getItem(SK)||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } };
+const scriviStorico = a => { try{ localStorage.setItem(SK, JSON.stringify(a.sort((x,y)=>y.d.localeCompare(x.d)).slice(0,30))); }catch(e){} };
 let ESITI = {src:null, notti:[]};
+function salvaScelte(picks){
+  if(!picks.length || !picks[0].real || !META.games.length) return;   // soglie del modello senza quota: non si salvano
+  const prima = Math.min(...META.games.map(g=>Date.parse(g.time))), d = usDayOf(new Date(prima).toISOString()), a = leggiStorico(), v = a.find(n=>n.d===d);
+  if(Date.now() >= Math.min(prima, v ? v.prima : Infinity)) return;
+  scriviStorico([...a.filter(n=>n!==v), {d, prima, salvata:Date.now(), picks:picks.map(x=>({name:x.p.name, team:x.p.team, opp:x.p.opp, home:x.p.home, s:x.s, X:x.X, pr:Math.round(x.pr*1000)/1000, odd:x.odd, esito:'attesa'}))}]);
+}
+async function verificaScelte(){
+  for(const n of leggiStorico()){
+    if(!n.picks.some(x=>x.esito==='attesa') || Date.now() < n.prima+2*36e5 || Date.now() > n.prima+10*864e5) continue;
+    try{
+      const J = async u => { const r = await fetch(ESPN_API+u, {cache:'no-store'}); if(!r.ok) throw {status:r.status}; return r.json(); };
+      const evs = (await J('scoreboard?dates='+n.d.replace(/-/g,''))).events || [], box = {};
+      for(const x of n.picks.filter(x=>x.esito==='attesa')){
+        const ev = evs.find(e=>{ const t = e.competitions[0].competitors.map(c=>c.team.abbreviation); return t.includes(x.team) && t.includes(x.opp); });
+        if(!ev || !ev.status.type.completed) continue;
+        const res = box[ev.id] ||= MNPTrack.esiti(await J('summary?event='+ev.id)), k = MNPTrack.norm(x.name), g = res.players[k];
+        if(!res.done || res.omonimi.includes(k) || g && g[x.s]==null) continue;   // dato mancante o dubbio: si riprova alla prossima apertura
+        x.val = g ? g[x.s] : null; x.esito = MNPEngine.settle(x.val, x.X, 'over');   // nulla = non ha giocato
+      }
+      scriviStorico(leggiStorico().map(o=>o.d===n.d ? n : o));
+    }catch(e){ console.warn('[MyNbaPrediction] risultati del', n.d, e && e.message || e); }   // rete assente: si riprova alla prossima apertura
+  }
+}
 function renderEsiti(){
-  if(ESITI.src===DATA){ if(ESITI.ok) drawEsiti(); return; }
-  const E = ESITI = {src:DATA, notti:[]};
-  fetch('storico-modello.json', {cache:'no-store'}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{
-    if(E!==ESITI) return;
-    E.notti = Object.entries(j.serate).map(([d,n])=>({d, picks:n.picks.filter(x=>x.esito==='vinta' || x.esito==='persa')}))
-      .filter(n=>n.picks.length).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,AI_NOTTI);
-    E.ok = true; drawEsiti();
-  }).catch(()=>{ if(E===ESITI) $('esitiSum').textContent = 'Storico non disponibile: ricarica la pagina per riprovare.'; });
+  if(ESITI.src!==DATA){ ESITI = {src:DATA, notti:[]}; verificaScelte().then(drawEsiti); }
+  drawEsiti();
 }
 function drawEsiti(){
-  const N = ESITI.notti, tutti = N.flatMap(n=>n.picks), vinte = l => l.filter(x=>x.val>x.X).length, ok = vinte(tutti);
-  if(!N.length){ $('esitiSum').textContent = 'Nessuna serata recente da verificare.'; $('esGiorni').innerHTML = $('aiEsiti').innerHTML = ''; return; }
+  const S = leggiStorico(), N = ESITI.notti = S.map(n=>({d:n.d, picks:n.picks.filter(x=>x.esito==='vinta' || x.esito==='persa')})).filter(n=>n.picks.length).slice(0,AI_NOTTI);
+  const tutti = N.flatMap(n=>n.picks), vinte = l => l.filter(x=>x.val>x.X).length, ok = vinte(tutti);
+  if(!N.length){ $('esitiSum').textContent = (S.length ? 'Linee salvate su questo dispositivo. I risultati compaiono quando le partite sono finite.' : 'Nessuna serata salvata su questo dispositivo. Apri la Home con le quote prima delle partite: le linee mostrate qui sopra si salvano da sole.'); $('esGiorni').innerHTML = $('aiEsiti').innerHTML = ''; return; }
   const pc = Math.round(ok/tutti.length*100), pv = Math.round(mean(tutti.map(x=>x.pr))*100), n = N.find(x=>x.d===state.esG) || N[0];
-  $('esitiSum').innerHTML = `<div class="esTot"><b>${ok}</b> su ${tutti.length} linee superate<span>${pc}%</span></div><div class="esBar" aria-hidden="true"><i style="width:${pc}%"></i><u style="left:${pv}%"></u></div><div class="esLeg">Il modello ne prevedeva il ${pv}% · ultime ${N.length} serate</div>`;
+  $('esitiSum').innerHTML = `<div class="esTot"><b>${ok}</b> su ${tutti.length} linee superate<span>${pc}%</span></div><div class="esBar" aria-hidden="true"><i style="width:${pc}%"></i><u style="left:${pv}%"></u></div><div class="esLeg">Il modello ne prevedeva il ${pv}% · ${N.length===1 ? 'ultima serata' : `ultime ${N.length} serate`}</div>`;
   const g = (d, o) => dataIt(d+'T12:00:00', o);
   $('esGiorni').innerHTML = [...N].reverse().map(x=>`<button class="esG" data-esg="${x.d}" aria-pressed="${x===n}" aria-label="${g(x.d,{weekday:'long',day:'numeric',month:'long'})}: ${vinte(x.picks)} superate su ${x.picks.length}"><small>${g(x.d,{weekday:'short'})}<br>${g(x.d,{day:'numeric'})}</small><b>${vinte(x.picks)}/${x.picks.length}</b><span class="esP">${x.picks.map(y=>`<i class="${y.val>y.X?'ok':''}"></i>`).join('')}</span></button>`).join('');
   $('aiEsiti').innerHTML = `<p class="secHint">${g(n.d,{weekday:'long',day:'numeric',month:'long'})}</p><div class="hlist one">${n.picks.map(x=>{ const v = x.val>x.X;
-    return hrow(x, x.s, 'over', `${fmt(x.X)} ${STATS[x.s].low}`, `Quota minima ${fmt(1/x.pr,2)} · stimata al ${Math.round(x.pr*100)}%`, `<div class="badge" style="color:var(--${v?'over':'under'})">${x.val}<small>${v?'✓ superata':'✗ no'}</small></div>`); }).join('')}</div>`;
+    return hrow(x, x.s, 'over', `${fmt(x.X)} ${STATS[x.s].low}`, `Quota ${fmt(x.odd,2)} · stimata al ${Math.round(x.pr*100)}%`, `<div class="badge" style="color:var(--${v?'over':'under'})">${x.val}<small>${v?'✓ superata':'✗ no'}</small></div>`); }).join('')}</div>`;
 }
 $('esGiorni').addEventListener('click', e=>{ const b = e.target.closest('[data-esg]'); if(!b) return; state.esG = b.dataset.esg; drawEsiti(); $('esGiorni').querySelector('[aria-pressed=true]').focus({preventScroll:true}); });
 function aiReasons(x){
@@ -1285,8 +1306,8 @@ function aiCard(x, i){
 }
 function renderAI(){
   if(!DATA.length){ $('aiList').innerHTML = '<div class="empty">Servono le statistiche per mostrare partite e selezioni.</div>'; return; }
-  renderHome(); renderEsiti();
   const {picks, pool} = aiPicks();
+  salvaScelte(picks); renderHome(); renderEsiti();
   if(!picks.length){ $('aiList').innerHTML = '<div class="empty">'+DL.On+' non ci sono giocate OVER che superano i controlli (minuti stabili, probabilità e frequenza recente). Meglio non forzare.</div>'; $('aiMulti').innerHTML=''; return; }
   $('aiList').innerHTML = (picks[0].real ? '' : '<div class="bxMeta old" style="grid-column:1/-1">Nessuna quota di bookmaker ADM utilizzabile: queste sono <b>soglie scelte dal modello, non quote</b>. Prima di decidere confronta la linea e la quota reali.</div>') + picks.map(aiCard).join('');
   const sizes = [...new Set([3, 5, picks.length].filter(n=>n>=2 && n<=picks.length))];
