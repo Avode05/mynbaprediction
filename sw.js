@@ -1,5 +1,5 @@
 // Service worker: permette di installare l'app e aprirla anche offline
-const CACHE = 'mnp-vnext-38';
+const CACHE = 'mnp-vnext-39';
 const FILES = ['./', 'index.html', 'engine.js', 'model.js', 'bookmakers.js', 'tracking.js', 'vnext.js', 'tiro.js', 'data.json', 'manifest.json', 'icon.svg', 'icon-180.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,8 @@ const copia = async req => (await caches.match(req)) || caches.match(req, {ignor
 // Prima la rete (dati sempre aggiornati), poi la cache se sei offline o se il sito ha un guasto (5xx)
 async function rispondi(req) {
   let r;
-  try { r = await fetch(req); }
+  const rete = fetch(req); rete.catch(() => {});   // se la rete non risponde entro 4 secondi si usa la copia, quando c'è
+  try { r = await Promise.race([rete, new Promise(ok => setTimeout(ok, 4000)).then(() => copia(req))]) || await rete; }
   catch (e) { return (await copia(req)) || (req.mode === 'navigate' && await caches.match('index.html')) || Response.error(); }
   if (r.status >= 500) return (await copia(req)) || r;
   // gli indirizzi con "?" non si salvano: la cache crescerebbe e terrebbe copie vecchie

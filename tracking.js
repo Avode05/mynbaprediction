@@ -368,7 +368,7 @@ if (typeof document !== 'undefined') window.TR = (() => {
   const VOCI = {
     [B]: b => testi(b, 'id', 'name', 'team', 'day', 'mk') && ['full', 'q1'].includes(b.period) && num(b.line) && T.mezza(b.line) && num(b.odds) && b.odds > 1 && opz(b.stake, x => num(x) && x > 0) && str(b.esito) && Object.hasOwn(ESITI, b.esito) && opz(b.val, num) && opz(b.iso, dataOk),
     [N]: str,
-    'mnp-favs': x => str(x) && x.includes('|'),
+    'mnp-favs': x => str(x) && statOk(x.split('|')[1]),
     'mnp-wl': x => testi(x, 'n') && opz(x.t, str),
     // quota null = rilevazione con il solo Under
     'mnp-bfavs': x => testi(x, 'k', 'name', 'market') && num(x.line) && T.mezza(x.line) && opz(x.event, str)
