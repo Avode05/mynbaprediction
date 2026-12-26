@@ -595,7 +595,7 @@
     <h2>Come ha fatto il modello</h2>
     <div class="box esBox"><div id="esitiSum" class="secHint">Controllo le ultime serate…</div><div id="esGiorni" class="esGiorni" role="group" aria-label="Scegli la serata"></div></div>
     <div id="aiEsiti" aria-live="polite"></div>
-    <details class="how"><summary>Come sono calcolati questi risultati</summary><p class="secHint">Per ogni serata rifaccio la scelta con le regole di oggi, dando al modello solo le partite giocate prima, e la confronto con il risultato vero. È una ricostruzione, non un elenco di giocate salvate quel giorno: le quote di allora non sono conservate, quindi non dice se avresti guadagnato. Conta solo chi ha giocato, tra i giocatori presenti oggi nell'app, e usa la difesa avversaria aggiornata a oggi.</p></details>
+    <details class="how"><summary>Come sono calcolati questi risultati</summary><p class="secHint">Le linee vengono salvate prima della prima partita della serata e da quel momento non cambiano più: dopo le partite si aggiunge solo il risultato vero. Le serate del 22, 23 e 25 dicembre sono state recuperate dalle versioni del sito pubblicate prima delle partite. Conta solo chi ha giocato. Sono le scelte che vede chi non ha fatto l'accesso, quindi non dicono se avresti guadagnato con una quota precisa.</p></details>
     <div class="cols2"><div><h2>In serie positiva</h2><div class="hlist one" id="trends"></div></div><div><h2>Matchup favorevoli</h2><div class="hlist one" id="goodMatch"></div></div></div>
     <p class="secHint" id="aiInfo" style="margin-top:16px"></p>
     <details class="how"><summary>Come vengono scelte</summary><p class="secHint">Proiezione (produzione per minuto × minuti attesi × difesa avversaria), hit rate su 10 e 20 partite, matchup per ruolo, stabilità dei minuti e serie aperte. Esclude i giocatori in dubbio e quelli con minuti instabili (media sotto 24, oscillazioni forti o crolli recenti).</p></details>
@@ -1122,11 +1122,12 @@ const ringHTML = v => `<div class="ringp" role="img" aria-label="Voto del modell
 /* anello delle schede in Home e Props: il matchup, non la probabilità (che sta nella scheda e in Tabella) */
 const mRing = m => { if(!m) return ''; const t = `Matchup ${grade(m.score)}: avversario ${m.rankMost}ª su ${m.n} per quanto concede al ruolo`; return `<div class="ringp" role="img" aria-label="${t}" title="${t}" style="--p:${m.score};--c:${mCol(m.score)}"><b style="color:${mCol(m.score)}">${grade(m.score)}</b><span>matchup</span></div>`; };
 function hrow(p, s, side, line2, line3, badge){
-  return `<button class="hrow" style="${teamVars(p.team)}" data-p="${esc(p.name)}" data-st="${s}" data-sd="${side}">
+  const tag = DATA.some(x=>x.name===p.name) ? 'button' : 'div';   // chi non gioca nella giornata caricata non ha una scheda da aprire
+  return `<${tag} class="hrow" style="${teamVars(p.team)}"${tag==='button' ? ` data-p="${esc(p.name)}" data-st="${s}" data-sd="${side}"` : ''}>
     ${AV(p.name, p.team, 38)}
     <div class="txt"><div class="t1">${esc(p.name)} <span style="color:var(--muted);font-weight:500;font-size:12px">${p.team} ${p.home?'vs':'@'} ${p.opp}</span></div>
       <div class="t2"><span class="side ${side}">${STATS[s].bin?(side==='over'?'SÌ':'NO'):(side==='over'?'OVER':'UNDER')}</span>${line2}</div>
-      <div class="t3">${line3}</div></div>${badge}</button>`;
+      <div class="t3">${line3}</div></div>${badge}</${tag}>`;
 }
 function renderHome(){
   $('homeGames').innerHTML = GAMES.map(([a,h,t],i)=>`<button class="game" style="${gameVars(a,h)}" data-wg="${i}" aria-label="Props di ${a} contro ${h}"><div class="teams">${a} <span>@</span> ${h}</div><div class="time">${GX.chip ? GX.chip(a,h,t) : 'ore '+t}</div></button>`).join('');
@@ -1218,23 +1219,18 @@ function aiScelta(c){
   }
   return {picks: out, pool: c.length};
 }
-/* Come ha fatto il modello: per ogni serata passata rifà la scelta di aiPicks usando solo le partite precedenti, poi guarda il risultato vero.
-   shortcut: la difesa avversaria è quella di oggi (data.json non ne tiene lo storico) e le quote di allora non ci sono; per averle serve salvarle ogni giorno */
+/* Come ha fatto il modello: scelte salvate prima delle partite in storico-modello.json (scripts/storico-modello.mjs), mai ricalcolate */
 const AI_NOTTI = 7;
-const giornoDi = g => `${g.date.getFullYear()}-${String(g.date.getMonth()+1).padStart(2,'0')}-${String(g.date.getDate()).padStart(2,'0')}`;
-function aiNotte(d){
-  return aiScelta(DATA.flatMap(p=>{ const i = p.logs.findIndex(g=>giornoDi(g)===d), g = p.logs[i]; if(!g) return [];
-    const q = {...p, logs:p.logs.slice(i+1), opp:g.opp, home:g.home, gameId:g.id, iso:d+'T23:00:00Z', doubt:false};
-    return AI_STATS.filter(s=>p.lines[s]!==undefined && g[s]!=null).map(s=>aiCandidate(q, s, false)).filter(Boolean).map(x=>({...x, val:g[x.s]})); })).picks;
-}
 let ESITI = {src:null, notti:[]};
 function renderEsiti(){
-  if(ESITI.src!==DATA){
-    const oggi = usDayOf(META.games[0] ? META.games[0].time : new Date().toISOString());
-    ESITI = {src:DATA, notti:[], da:[...new Set(DATA.flatMap(p=>p.logs.slice(0,AI_NOTTI*2).map(giornoDi)))].filter(d=>d<oggi).sort().reverse().slice(0,AI_NOTTI)};
-  }
-  const E = ESITI, passo = () => { if(E!==ESITI || !E.da.length) return; const d = E.da.shift(), picks = aiNotte(d); if(picks.length) E.notti.push({d, picks}); E.da.length ? setTimeout(passo, 30) : drawEsiti(); };   // una serata alla volta, per non bloccare il telefono
-  if(!E.da.length) drawEsiti(); else if(!E.via){ E.via = true; setTimeout(passo, 300); }
+  if(ESITI.src===DATA){ if(ESITI.ok) drawEsiti(); return; }
+  const E = ESITI = {src:DATA, notti:[]};
+  fetch('storico-modello.json', {cache:'no-store'}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{
+    if(E!==ESITI) return;
+    E.notti = Object.entries(j.serate).map(([d,n])=>({d, picks:n.picks.filter(x=>x.esito==='vinta' || x.esito==='persa')}))
+      .filter(n=>n.picks.length).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,AI_NOTTI);
+    E.ok = true; drawEsiti();
+  }).catch(()=>{ if(E===ESITI) $('esitiSum').textContent = 'Storico non disponibile: ricarica la pagina per riprovare.'; });
 }
 function drawEsiti(){
   const N = ESITI.notti, tutti = N.flatMap(n=>n.picks), vinte = l => l.filter(x=>x.val>x.X).length, ok = vinte(tutti);
@@ -1244,7 +1240,7 @@ function drawEsiti(){
   const g = (d, o) => dataIt(d+'T12:00:00', o);
   $('esGiorni').innerHTML = [...N].reverse().map(x=>`<button class="esG" data-esg="${x.d}" aria-pressed="${x===n}" aria-label="${g(x.d,{weekday:'long',day:'numeric',month:'long'})}: ${vinte(x.picks)} superate su ${x.picks.length}"><small>${g(x.d,{weekday:'short'})}<br>${g(x.d,{day:'numeric'})}</small><b>${vinte(x.picks)}/${x.picks.length}</b><span class="esP">${x.picks.map(y=>`<i class="${y.val>y.X?'ok':''}"></i>`).join('')}</span></button>`).join('');
   $('aiEsiti').innerHTML = `<p class="secHint">${g(n.d,{weekday:'long',day:'numeric',month:'long'})}</p><div class="hlist one">${n.picks.map(x=>{ const v = x.val>x.X;
-    return hrow(x.p, x.s, 'over', `${fmt(x.X)} ${STATS[x.s].low}`, `Quota minima ${fmt(1/x.pr,2)} · stimata al ${Math.round(x.pr*100)}%`, `<div class="badge" style="color:var(--${v?'over':'under'})">${x.val}<small>${v?'✓ superata':'✗ no'}</small></div>`); }).join('')}</div>`;
+    return hrow(x, x.s, 'over', `${fmt(x.X)} ${STATS[x.s].low}`, `Quota minima ${fmt(1/x.pr,2)} · stimata al ${Math.round(x.pr*100)}%`, `<div class="badge" style="color:var(--${v?'over':'under'})">${x.val}<small>${v?'✓ superata':'✗ no'}</small></div>`); }).join('')}</div>`;
 }
 $('esGiorni').addEventListener('click', e=>{ const b = e.target.closest('[data-esg]'); if(!b) return; state.esG = b.dataset.esg; drawEsiti(); $('esGiorni').querySelector('[aria-pressed=true]').focus({preventScroll:true}); });
 function aiReasons(x){
