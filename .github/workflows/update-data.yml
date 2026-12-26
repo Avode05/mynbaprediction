@@ -46,7 +46,7 @@ jobs:
         run: node scripts/update-data.mjs
       # Esperimento "soldi finti": registra le giocate (regole fisse) e segna gli esiti.
       # Se qualcosa va storto non blocca il salvataggio dei dati.
-      - name: Browser per esperimento e storico
+      - name: Browser per l'esperimento
         if: steps.check.outputs.run == 'true'
         continue-on-error: true
         run: |
@@ -57,12 +57,6 @@ jobs:
         if: steps.check.outputs.run == 'true'
         continue-on-error: true
         run: node scripts/esperimento.mjs
-      # Storico fisso di "Come ha fatto il modello": scelte salvate prima delle partite, poi i risultati.
-      - name: Storico del modello
-        id: storico
-        if: steps.check.outputs.run == 'true'
-        continue-on-error: true
-        run: node scripts/storico-modello.mjs
       # Agente Telegram: legge i tuoi messaggi/pulsanti, manda giocate, esiti e saldo.
       # Gira a ogni avvio (ogni ~20 minuti). Senza il secret TELEGRAM_BOT_TOKEN non fa nulla.
       - name: Agente Telegram
@@ -82,7 +76,6 @@ jobs:
           [ -f update-state.json ] && git add update-state.json || true
           [ -f esperimento.json ] && git add esperimento.json || true
           [ -f consigli-ai.json ] && git add consigli-ai.json || true
-          [ -f storico-modello.json ] && git add storico-modello.json || true
           [ -f bankroll.json ] && git add bankroll.json || true
           [ -f agente-stato.json ] && git add agente-stato.json || true
           git diff --cached --quiet && exit 0
@@ -90,8 +83,8 @@ jobs:
           git pull --rebase -q || true
           git push
       # I dati sono già salvati: qui l'esecuzione diventa rossa, così un errore non resta nascosto.
-      - name: Segnala errori di esperimento o storico
-        if: steps.esperimento.outcome == 'failure' || steps.storico.outcome == 'failure'
+      - name: Segnala errori dell'esperimento
+        if: steps.esperimento.outcome == 'failure'
         run: |
-          echo "::error::Esperimento: ${{ steps.esperimento.outcome }}, storico: ${{ steps.storico.outcome }}. Vedi i log dei due passaggi."
+          echo "::error::Esperimento non riuscito: vedi il log del passaggio Esperimento soldi finti."
           exit 1
