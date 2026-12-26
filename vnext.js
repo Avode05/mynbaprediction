@@ -2,7 +2,7 @@
    Usa le funzioni globali di index.html e le funzioni pure di engine.js. */
 (() => {
 const E = MNPEngine, VN = window.VN = {};
-const ST = {VERIFICATO:'ok', STIMATO:'est', MANCANTE:'na', OBSOLETO:'old', INCOERENTE:'bad'};
+const ST = {VERIFICATO:'ok', STIMATO:'est', 'IN ARRIVO':'est',MANCANTE:'na', OBSOLETO:'old', INCOERENTE:'bad'};
 const badge = s => `<span class="st ${ST[s]}">${s}</span>`;
 const filtered = () => activeFilters().length + Object.keys(state.onoff).length > 0;
 const day = d => dataIt(d, {day:'numeric', month:'short', year:'2-digit'});
@@ -96,6 +96,7 @@ VN.histHTML = e => {
 
 /* ---------- Lab: qualità dei dati, affidabilità del modello, bookmaker ---------- */
 VN.quality = () => {
+  if(window.CARICO) return [{n:'Dati statistici', s:'IN ARRIVO', t:'Caricamento in corso…'}];   // data.json non è ancora arrivato: non è un errore
   const {Q, STALE_H, when} = PP.info(), out = [], add = (n, s, t) => out.push({n, s, t}), logs = DATA.flatMap(p=>p.logs), n = logs.length;
   if(!META) add('Dati statistici', 'MANCANTE', 'data.json non caricato: nessun numero viene mostrato al suo posto.');
   else { const h = (Date.now()-Date.parse(META.updated))/36e5; add('Statistiche ESPN', h<24?'VERIFICATO':'OBSOLETO', `Aggiornate il ${when(Date.parse(META.updated))}: ${DATA.length} giocatori, ${n} partite-giocatore.`); }
@@ -131,7 +132,7 @@ VN.renderLab = () => {
     <div class="bxWrap"><table class="bxT"><thead><tr><th>Mercato</th><th>Casi</th><th>Errore medio</th><th>prima</th><th>Brier</th><th>prima</th><th>media L10</th><th>Scarto calibrazione</th></tr></thead><tbody>${Object.entries(m).map(([s,x])=>`<tr><td><b>${esc(mname(s))}</b>${M.stats[s].ok?'':' <span class="st old">FORMULA PRECEDENTE</span>'}</td><td>${x.n}</td><td><b>${fmt(x.mae.nw,2)}</b></td><td>${fmt(x.mae.od,2)}</td><td><b>${fmt(x.brier.nw,4)}</b></td><td>${fmt(x.brier.mix,4)}</td><td>${fmt(x.brier.l10,4)}</td><td>${fmt(x.ece.nw*100)} punti</td></tr>`).join('')}</tbody></table></div>
     <p class="sub" style="margin-top:6px">Più basso è meglio in tutte le colonne. «prima» = formula dell'app pubblicata. Fonte: ${esc(M.meta.fonte)}, calcolo del ${esc(M.meta.creato)}.</p>` : '<p class="sub">Metriche non disponibili.</p>'}</details>
   <details class="piega"><summary>Bookmaker ammessi (${Object.keys(B.lista).length})</summary><div class="bxWrap"><table class="bxT"><thead><tr><th>Bookmaker</th><th>Concessione</th><th>Società</th><th>NBA partita intera</th><th>NBA 1° quarto</th><th>Quote</th></tr></thead><tbody>${Object.values(B.lista).map(b=>`<tr><td><b>${esc(b.nome)}</b><div class="sub">${esc(b.sito)}</div></td><td>${b.conc}</td><td>${esc(b.societa)}</td><td>${yes(b.nba.full)}</td><td>${yes(b.nba.q1)}</td><td>${b.auto?'automatiche':'importazione'}</td></tr>`).join('')}</tbody></table></div>
-    <p class="sub" style="margin-top:6px">Concessioni lette nell'elenco ADM il ${B.verificato.split('-').reverse().join('/')}. L'elenco non riporta scadenze né mercati offerti. Goldbet e Lottomatica appartengono alla stessa società: due quote uguali non sono due conferme indipendenti. Nei mercati che gli italiani non coprono si leggono anche ${Object.values(B.esteri).map(b=>esc(b.nome)).join(' e ')}: non hanno concessione ADM e servono da riferimento.</p></details>`;
+    <p class="sub" style="margin-top:6px">Concessioni lette nell'elenco ADM il ${B.verificato.split('-').reverse().join('/')}. L'elenco non riporta scadenze né mercati offerti. Goldbet e Lottomatica appartengono alla stessa società: due quote uguali non sono due conferme indipendenti. Nei mercati che gli italiani non coprono si leggono anche ${Object.values(B.esteri).map(b=>esc(b.nome)).join(', ').replace(/, ([^,]*)$/, ' e $1')}: non hanno concessione ADM e servono da riferimento.</p></details>`;
 };
 window.addEventListener('mnp-tr', () => { if(state.tab==='info') VN.renderLab(); });
 })();

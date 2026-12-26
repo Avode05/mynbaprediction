@@ -131,15 +131,15 @@ if (typeof document !== 'undefined') globalThis.TIRO = (() => {
       <div class="tmap">${mappa(p, 10, i < 3)}</div>
       <div class="tinfo"><div class="aiTop">${AV(p.name, p.team, 54)}<div style="min-width:0;flex:1"><h3>${esc(p.name)}${p.doubt ? ' <span class="tag dub">IN DUBBIO</span>' : ''}</h3><div class="aiMeta">${p.team} ${p.home ? 'vs' : '@'} ${p.opp} · ore ${p.time}</div></div>
         <button class="rb favBtn ${PP.isWL(p.name) ? 'on' : ''}" data-bx="wl" data-n="${esc(p.name)}" aria-pressed="${PP.isWL(p.name)}" aria-label="Segui ${esc(p.name)}">${EYE}</button></div>
-        ${voci.filter(v => v.p === p).map(({ s }) => riga(p, s)).join('') || '<p class="sub" style="margin-top:14px">Lo segui, ma non hai prop salvate. Aprilo e tocca ☆ sul mercato che ti interessa.</p>'}
+        ${voci.filter(v => v.p === p).map(v => riga(p, v)).join('') || '<p class="sub" style="margin-top:14px">Lo segui, ma non hai prop salvate. Aprilo e tocca ☆ sul mercato che ti interessa.</p>'}
         <button class="btn wide" data-p="${esc(p.name)}" data-st="${voci.find(v => v.p === p)?.s || Object.keys(p.lines)[0]}" data-sd="over">Analisi completa</button></div></article>`).join('');
   }
-  function riga(p, s) {
-    const side = state.side, a = analyze(p, s, side), o = p.odds?.[s]?.[side], bin = STATS[s].bin, pr = a.pj ? pSide(a.pj, side) : null;
-    return `<div class="fprop"><button class="fmain" data-p="${esc(p.name)}" data-st="${s}" data-sd="${side}"><span class="fl"><small>${bin ? (side === 'over' ? 'Sì' : 'No') : side === 'over' ? 'Over' : 'Under'}</small> <b>${bin ? '' : lineTxt(p, s)}</b> ${STATS[s].label}</span>
-      <span class="fs">${lineTag(p, s)} ${o ? `quota <b>${fmt(o, 2)}</b>` : 'nessuna quota'} · L10 <b style="color:${col(a.l10)}">${pct(a.l10)}</b></span></button>
+  function riga(p0, { s, X, fk }) {   // fk: quota salvata, con la sua linea e il confronto con le quote di adesso
+    const c = conLinea(p0, s, X), p = fk && isMan(c, s) ? Object.assign(Object.create(c), { man: { ...c.man, [s]: false }, est: { ...c.est, [s]: false }, pl: { ...c.pl, [s]: true } }) : c, note = fk ? PP.notePref(fk) : '', side = fk ? 'over' : state.side, a = analyze(p, s, side), o = p.odds?.[s]?.[side], bin = STATS[s].bin, pr = a.pj ? pSide(a.pj, side) : null;
+    return `<div class="fprop"><button class="fmain" data-p="${esc(p.name)}" data-st="${s}" data-sd="${side}" data-ln="${X}"><span class="fl"><small>${bin ? (side === 'over' ? 'Sì' : 'No') : side === 'over' ? 'Over' : 'Under'}</small> <b>${bin ? '' : lineTxt(p, s)}</b> ${STATS[s].label}</span>
+      <span class="fs">${lineTag(p, s)} ${o ? `quota <b>${fmt(o, 2)}</b>` : 'nessuna quota'} · L10 <b style="color:${col(a.l10)}">${pct(a.l10)}</b>${note ? `<br>${note}` : ''}</span></button>
       ${bin ? '' : barsHTML(p.logs, s, p.lines[s])}<b class="fp">${votoHTML(pr)}<small>voto</small></b>
-      <button class="favBtn on" data-tiro-via="${esc(p.name + '|' + s)}" aria-label="Togli dai preferiti: ${esc(p.name)}, ${STATS[s].label}">★</button></div>`;
+      <button class="favBtn on" ${fk ? `data-bx="unfav" data-k="${esc(fk)}"` : `data-tiro-via="${esc(p.name + '|' + s)}"`} aria-label="Togli dai preferiti: ${esc(p.name)}, ${STATS[s].label}">★</button></div>`;
   }
 
   /* Shot Chart della scheda: stessi disegni, con i tiri e il riferimento scelti lì */
