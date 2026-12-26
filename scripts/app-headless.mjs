@@ -1,5 +1,5 @@
 // Apre una versione dell'app in un browser invisibile con i dati passati ed esegue fn nella pagina.
-// Lo usano esperimento.mjs e storico-modello.mjs. Serve Playwright (installato dalla GitHub Action).
+// Lo usa esperimento.mjs. Serve Playwright (installato dalla GitHub Action).
 import { readFile } from 'node:fs/promises';
 
 const ROOT = new URL('../', import.meta.url);
