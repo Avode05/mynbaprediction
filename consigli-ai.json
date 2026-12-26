@@ -1,28 +1,50 @@
 {
- "giornata": "2026-12-22",
- "aggiornato": "2026-12-22T09:01:35.359Z",
+ "giornata": "2026-12-26",
+ "aggiornato": "2026-12-26T15:01:34.766Z",
  "picks": [
   {
-   "name": "Isaiah Hartenstein",
-   "team": "OKC",
-   "opp": "DET",
-   "s": "reb",
-   "X": 11.5,
-   "odd": 1.88,
-   "pr": 0.559,
-   "iso": "2026-12-23T01:00Z",
+   "name": "Jrue Holiday",
+   "team": "POR",
+   "opp": "WSH",
+   "s": "ast",
+   "X": 4.5,
+   "odd": 2.03,
+   "pr": 0.562,
+   "iso": "2026-12-26T18:00Z",
+   "pct": 10
+  },
+  {
+   "name": "Desmond Bane",
+   "team": "ORL",
+   "opp": "TOR",
+   "s": "pa",
+   "X": 22.5,
+   "odd": 1.82,
+   "pr": 0.572,
+   "iso": "2026-12-27T00:00Z",
    "pct": 4
   },
   {
-   "name": "Aday Mara",
-   "team": "OKC",
-   "opp": "DET",
-   "s": "reb",
-   "X": 8.5,
-   "odd": 1.91,
-   "pr": 0.544,
-   "iso": "2026-12-23T01:00Z",
+   "name": "Alex Sarr",
+   "team": "WSH",
+   "opp": "POR",
+   "s": "ast",
+   "X": 1.5,
+   "odd": 2.02,
+   "pr": 0.512,
+   "iso": "2026-12-26T18:00Z",
    "pct": 4
+  },
+  {
+   "name": "Zion Williamson",
+   "team": "NO",
+   "opp": "BKN",
+   "s": "pr",
+   "X": 27.5,
+   "odd": 1.83,
+   "pr": 0.547,
+   "iso": "2026-12-26T23:00Z",
+   "pct": 2
   }
  ]
 }

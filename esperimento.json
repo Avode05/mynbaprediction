@@ -1,6 +1,22 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-26",
+   "giocatore": "Desmond Bane",
+   "squadra": "ORL",
+   "avversario": "TOR",
+   "stat": "pa",
+   "linea": 22.5,
+   "quota": 1.82,
+   "prob": 57.2,
+   "mercato": 51.2,
+   "bookmaker": 4,
+   "puntata": 7,
+   "registrata": "2026-12-26T15:01:34.766Z",
+   "dati": "2026-12-26T15:01:21.694Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-21",
    "giocatore": "Cedric Coward",
    "squadra": "MEM",
@@ -548,6 +564,11 @@
    "primaPartita": "2026-12-23T00:00:00.000Z",
    "registrata": "2026-12-22T09:01:35.359Z",
    "giocate": 0
+  },
+  "2026-12-26": {
+   "primaPartita": "2026-12-26T18:00:00.000Z",
+   "registrata": "2026-12-26T15:01:34.766Z",
+   "giocate": 1
   }
  },
  "regole": {
@@ -578,11 +599,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-22T09:01:35.359Z",
+  "aggiornato": "2026-12-26T15:01:34.766Z",
   "decise": 25,
   "vinte": 13,
   "annullate": 1,
-  "inAttesa": 0,
+  "inAttesa": 1,
   "percVinte": 52,
   "intervallo": [
    32.42,
