@@ -7,10 +7,14 @@
 // così i risultati di questo restano validi.
 //
 // Uso: node scripts/esperimento.mjs   (lo lancia la GitHub Action dopo "Scarica i dati")
-// Serve Playwright (Chromium) solo per registrare le giocate: usa la logica vera di index.html.
+// Serve Playwright (Chromium) solo per registrare le giocate: usa la logica di app-esperimento.html.
 import { readFile, writeFile } from 'node:fs/promises';
+import { conApp } from './app-headless.mjs';
 
 const ROOT = new URL('../', import.meta.url);
+// App congelata al 22/12/2026 (commit 305865b), l'ultima usata dall'esperimento: con index.html ogni modifica
+// al sito cambierebbe le regole o romperebbe lo script. Non modificarla.
+const APP = new URL('scripts/app-esperimento.html', ROOT);
 // EXP_FILE / EXP_DATA / EXP_NOW servono solo per le prove in locale
 const FILE = process.env.EXP_FILE ? new URL(process.env.EXP_FILE, 'file://' + process.cwd() + '/') : new URL('esperimento.json', ROOT);
 
@@ -70,37 +74,18 @@ function segnaEsiti(exp, cache) {
   return n;
 }
 
-// 2) REGISTRAZIONE: rifà i consigli con il codice vero dell'app (index.html) in un browser invisibile
+// 2) REGISTRAZIONE: rifà i consigli con la versione congelata dell'app in un browser invisibile
 async function candidati(dataTxt) {
-  const { chromium } = await import('playwright');
-  const html = await readFile(new URL('index.html', ROOT), 'utf8');
-  const browser = await chromium.launch();
-  try {
-    const ctx = await browser.newContext({ serviceWorkers: 'block' });
-    const page = await ctx.newPage();
-    await page.route('**/*', async route => {
-      const u = route.request().url();
-      if (u === 'http://app.local/' || u.endsWith('/index.html')) return route.fulfill({ body: html, contentType: 'text/html' });
-      if (u.includes('data.json')) return route.fulfill({ body: dataTxt, contentType: 'application/json' });
-      if (u.startsWith('http://app.local/')) {
-        try { return route.fulfill({ body: await readFile(new URL(u.slice(17).split('?')[0], ROOT)) }); }
-        catch { return route.fulfill({ status: 404, body: '' }); }
-      }
-      return route.abort();
-    });
-    await page.goto('http://app.local/');
-    await page.waitForFunction('typeof META !== "undefined" && META !== null', null, { timeout: 30000 });
-    return await page.evaluate(() => {
-      const out = [];
-      for (const p of DATA) for (const s of AI_STATS) if (p.lines[s] !== undefined) {
-        const x = aiCandidate(p, s); if (!x) continue;
-        out.push({ name: p.name, team: p.team, opp: p.opp, home: p.home, s, X: x.X, odd: x.odd, pr: x.pr, imp: implied(p, s), books: p.odds[s].books });
-      }
-      // i Consigli AI mostrati nell'app (per l'importazione automatica in QuotaLab)
-      const picks = aiPicks().picks.map(x => ({ name: x.p.name, team: x.p.team, opp: x.p.opp, s: x.s, X: x.X, odd: x.odd, pr: Math.round(x.pr * 1000) / 1000, iso: x.p.iso, pct: aiStake(x.pr, x.odd).pct }));
-      return { out, picks };
-    });
-  } finally { await browser.close(); }
+  return conApp(await readFile(APP, 'utf8'), dataTxt, () => {
+    const out = [];
+    for (const p of DATA) for (const s of AI_STATS) if (p.lines[s] !== undefined) {
+      const x = aiCandidate(p, s); if (!x) continue;
+      out.push({ name: p.name, team: p.team, opp: p.opp, home: p.home, s, X: x.X, odd: x.odd, pr: x.pr, imp: implied(p, s), books: p.odds[s].books });
+    }
+    // i Consigli AI mostrati nell'app (per l'importazione automatica in QuotaLab)
+    const picks = aiPicks().picks.map(x => ({ name: x.p.name, team: x.p.team, opp: x.p.opp, s: x.s, X: x.X, odd: x.odd, pr: Math.round(x.pr * 1000) / 1000, iso: x.p.iso, pct: aiStake(x.pr, x.odd).pct }));
+    return { out, picks };
+  });
 }
 
 const exp = await leggiJson(FILE, null) || { giocate: [], giornate: {} };
