@@ -1,50 +1,17 @@
 {
- "giornata": "2026-12-26",
- "aggiornato": "2026-12-26T17:01:59.654Z",
+ "giornata": "2026-12-27",
+ "aggiornato": "2026-12-27T06:31:24.804Z",
  "picks": [
   {
-   "name": "Jrue Holiday",
-   "team": "POR",
-   "opp": "WSH",
-   "s": "ast",
-   "X": 4.5,
-   "odd": 2.07,
-   "pr": 0.559,
-   "iso": "2026-12-26T18:00Z",
-   "pct": 10
-  },
-  {
-   "name": "Desmond Bane",
-   "team": "ORL",
-   "opp": "TOR",
-   "s": "pa",
-   "X": 22.5,
-   "odd": 1.83,
-   "pr": 0.571,
-   "iso": "2026-12-27T00:00Z",
-   "pct": 4
-  },
-  {
-   "name": "Alex Sarr",
-   "team": "WSH",
-   "opp": "POR",
-   "s": "ast",
-   "X": 1.5,
+   "name": "Marcus Smart",
+   "team": "HOU",
+   "opp": "OKC",
+   "s": "reb",
+   "X": 2.5,
    "odd": 2.1,
-   "pr": 0.503,
-   "iso": "2026-12-26T18:00Z",
+   "pr": 0.501,
+   "iso": "2026-12-27T20:30Z",
    "pct": 4
-  },
-  {
-   "name": "Zion Williamson",
-   "team": "NO",
-   "opp": "BKN",
-   "s": "pr",
-   "X": 27.5,
-   "odd": 1.83,
-   "pr": 0.547,
-   "iso": "2026-12-26T23:00Z",
-   "pct": 2
   }
  ]
 }
