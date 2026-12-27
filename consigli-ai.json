@@ -1,17 +1,28 @@
 {
  "giornata": "2026-12-27",
- "aggiornato": "2026-12-27T06:31:24.804Z",
+ "aggiornato": "2026-12-27T08:01:41.342Z",
  "picks": [
   {
-   "name": "Marcus Smart",
-   "team": "HOU",
-   "opp": "OKC",
-   "s": "reb",
-   "X": 2.5,
-   "odd": 2.1,
-   "pr": 0.501,
-   "iso": "2026-12-27T20:30Z",
-   "pct": 4
+   "name": "Mikal Bridges",
+   "team": "NY",
+   "opp": "BKN",
+   "s": "pr",
+   "X": 17.5,
+   "odd": 1.93,
+   "pr": 0.529,
+   "iso": "2026-12-27T23:00Z",
+   "pct": 2
+  },
+  {
+   "name": "Karl-Anthony Towns",
+   "team": "NY",
+   "opp": "BKN",
+   "s": "pr",
+   "X": 33.5,
+   "odd": 1.85,
+   "pr": 0.547,
+   "iso": "2026-12-27T23:00Z",
+   "pct": 2
   }
  ]
 }
