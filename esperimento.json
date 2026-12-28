@@ -1,22 +1,6 @@
 {
  "giocate": [
   {
-   "giornata": "2026-12-28",
-   "giocatore": "Zion Williamson",
-   "squadra": "NO",
-   "avversario": "TOR",
-   "stat": "pr",
-   "linea": 26.5,
-   "quota": 1.84,
-   "prob": 57.1,
-   "mercato": 50.8,
-   "bookmaker": 4,
-   "puntata": 6,
-   "registrata": "2026-12-28T08:01:33.225Z",
-   "dati": "2026-12-28T08:01:22.181Z",
-   "esito": "attesa"
-  },
-  {
    "giornata": "2026-12-27",
    "giocatore": "Karl-Anthony Towns",
    "squadra": "NY",
@@ -631,8 +615,8 @@
   },
   "2026-12-28": {
    "primaPartita": "2026-12-29T00:30:00.000Z",
-   "registrata": "2026-12-28T08:01:33.225Z",
-   "giocate": 1
+   "registrata": "2026-12-28T15:01:39.885Z",
+   "giocate": 0
   }
  },
  "regole": {
@@ -663,11 +647,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-28T08:01:33.225Z",
+  "aggiornato": "2026-12-28T15:01:39.885Z",
   "decise": 28,
   "vinte": 16,
   "annullate": 1,
-  "inAttesa": 1,
+  "inAttesa": 0,
   "percVinte": 57.14,
   "intervallo": [
    38.81,

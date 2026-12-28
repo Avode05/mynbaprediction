@@ -1,17 +1,61 @@
 {
  "giornata": "2026-12-28",
- "aggiornato": "2026-12-28T08:01:33.225Z",
+ "aggiornato": "2026-12-28T15:01:39.885Z",
  "picks": [
+  {
+   "name": "Nikola Jokic",
+   "team": "DEN",
+   "opp": "MIN",
+   "s": "ast",
+   "X": 8.5,
+   "odd": 1.72,
+   "pr": 0.588,
+   "iso": "2026-12-29T03:30Z",
+   "pct": 2
+  },
+  {
+   "name": "Jaden McDaniels",
+   "team": "MIN",
+   "opp": "DEN",
+   "s": "ast",
+   "X": 3.5,
+   "odd": 1.83,
+   "pr": 0.553,
+   "iso": "2026-12-29T03:30Z",
+   "pct": 2
+  },
+  {
+   "name": "Jayson Tatum",
+   "team": "BOS",
+   "opp": "CLE",
+   "s": "pr",
+   "X": 35.5,
+   "odd": 1.89,
+   "pr": 0.538,
+   "iso": "2026-12-29T01:00Z",
+   "pct": 2
+  },
+  {
+   "name": "James Harden",
+   "team": "CLE",
+   "opp": "BOS",
+   "s": "pa",
+   "X": 24.5,
+   "odd": 1.91,
+   "pr": 0.547,
+   "iso": "2026-12-29T01:00Z",
+   "pct": 4
+  },
   {
    "name": "Zion Williamson",
    "team": "NO",
    "opp": "TOR",
    "s": "pr",
-   "X": 26.5,
-   "odd": 1.84,
-   "pr": 0.571,
+   "X": 27.5,
+   "odd": 1.9,
+   "pr": 0.537,
    "iso": "2026-12-29T00:30Z",
-   "pct": 4
+   "pct": 2
   }
  ]
 }
