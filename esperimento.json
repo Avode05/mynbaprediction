@@ -1,6 +1,22 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-28",
+   "giocatore": "James Harden",
+   "squadra": "CLE",
+   "avversario": "BOS",
+   "stat": "pa",
+   "linea": 23.5,
+   "quota": 1.85,
+   "prob": 58.5,
+   "mercato": 50.4,
+   "bookmaker": 3,
+   "puntata": 6,
+   "registrata": "2026-12-28T20:01:34.837Z",
+   "dati": "2026-12-28T20:01:16.416Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-27",
    "giocatore": "Karl-Anthony Towns",
    "squadra": "NY",
@@ -615,8 +631,8 @@
   },
   "2026-12-28": {
    "primaPartita": "2026-12-29T00:30:00.000Z",
-   "registrata": "2026-12-28T15:01:39.885Z",
-   "giocate": 0
+   "registrata": "2026-12-28T20:01:34.837Z",
+   "giocate": 1
   }
  },
  "regole": {
@@ -647,11 +663,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-28T15:01:39.885Z",
+  "aggiornato": "2026-12-28T20:01:34.837Z",
   "decise": 28,
   "vinte": 16,
   "annullate": 1,
-  "inAttesa": 0,
+  "inAttesa": 1,
   "percVinte": 57.14,
   "intervallo": [
    38.81,
