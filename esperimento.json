@@ -1,22 +1,6 @@
 {
  "giocate": [
   {
-   "giornata": "2026-12-29",
-   "giocatore": "Deni Avdija",
-   "squadra": "POR",
-   "avversario": "BKN",
-   "stat": "ast",
-   "linea": 5.5,
-   "quota": 1.89,
-   "prob": 57.2,
-   "mercato": 49.5,
-   "bookmaker": 5,
-   "puntata": 6,
-   "registrata": "2026-12-29T15:01:43.557Z",
-   "dati": "2026-12-29T15:01:29.252Z",
-   "esito": "attesa"
-  },
-  {
    "giornata": "2026-12-28",
    "giocatore": "James Harden",
    "squadra": "CLE",
@@ -654,8 +638,8 @@
   },
   "2026-12-29": {
    "primaPartita": "2026-12-30T00:00:00.000Z",
-   "registrata": "2026-12-29T15:01:43.557Z",
-   "giocate": 1
+   "registrata": "2026-12-29T20:01:38.649Z",
+   "giocate": 0
   }
  },
  "regole": {
@@ -686,11 +670,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-29T15:01:43.557Z",
+  "aggiornato": "2026-12-29T20:01:38.649Z",
   "decise": 29,
   "vinte": 17,
   "annullate": 1,
-  "inAttesa": 1,
+  "inAttesa": 0,
   "percVinte": 58.62,
   "intervallo": [
    40.7,
