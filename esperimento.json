@@ -12,8 +12,8 @@
    "mercato": 50.3,
    "bookmaker": 3,
    "puntata": 6,
-   "registrata": "2026-12-29T06:31:22.684Z",
-   "dati": "2026-12-29T06:31:10.363Z",
+   "registrata": "2026-12-29T08:01:56.604Z",
+   "dati": "2026-12-29T08:01:33.820Z",
    "esito": "attesa"
   },
   {
@@ -654,7 +654,7 @@
   },
   "2026-12-29": {
    "primaPartita": "2026-12-30T00:00:00.000Z",
-   "registrata": "2026-12-29T06:31:22.684Z",
+   "registrata": "2026-12-29T08:01:56.604Z",
    "giocate": 1
   }
  },
@@ -686,7 +686,7 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-29T06:31:22.684Z",
+  "aggiornato": "2026-12-29T08:01:56.604Z",
   "decise": 29,
   "vinte": 17,
   "annullate": 1,
