@@ -1,6 +1,22 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-29",
+   "giocatore": "Deni Avdija",
+   "squadra": "POR",
+   "avversario": "BKN",
+   "stat": "ast",
+   "linea": 5.5,
+   "quota": 1.85,
+   "prob": 57.6,
+   "mercato": 50.3,
+   "bookmaker": 3,
+   "puntata": 6,
+   "registrata": "2026-12-29T06:31:22.684Z",
+   "dati": "2026-12-29T06:31:10.363Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-28",
    "giocatore": "James Harden",
    "squadra": "CLE",
@@ -14,7 +30,9 @@
    "puntata": 6,
    "registrata": "2026-12-28T20:01:34.837Z",
    "dati": "2026-12-28T20:01:16.416Z",
-   "esito": "attesa"
+   "esito": "vinta",
+   "valore": 28,
+   "risultato": 5.1
   },
   {
    "giornata": "2026-12-27",
@@ -633,6 +651,11 @@
    "primaPartita": "2026-12-29T00:30:00.000Z",
    "registrata": "2026-12-28T20:01:34.837Z",
    "giocate": 1
+  },
+  "2026-12-29": {
+   "primaPartita": "2026-12-30T00:00:00.000Z",
+   "registrata": "2026-12-29T06:31:22.684Z",
+   "giocate": 1
   }
  },
  "regole": {
@@ -663,20 +686,20 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-28T20:01:34.837Z",
-  "decise": 28,
-  "vinte": 16,
+  "aggiornato": "2026-12-29T06:31:22.684Z",
+  "decise": 29,
+  "vinte": 17,
   "annullate": 1,
   "inAttesa": 1,
-  "percVinte": 57.14,
+  "percVinte": 58.62,
   "intervallo": [
-   38.81,
-   75.47
+   40.7,
+   76.55
   ],
-  "pareggio": 54.28,
-  "puntati": 178,
-  "saldo": 9.91,
-  "roi": 5.57,
+  "pareggio": 54.27,
+  "puntati": 184,
+  "saldo": 15.01,
+  "roi": 8.16,
   "peggiorCalo": -28.38,
   "andamento": [
    [
@@ -726,6 +749,10 @@
    [
     "2026-12-27",
     9.91
+   ],
+   [
+    "2026-12-28",
+    15.01
    ]
   ]
  },
