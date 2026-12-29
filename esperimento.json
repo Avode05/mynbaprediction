@@ -7,13 +7,13 @@
    "avversario": "BKN",
    "stat": "ast",
    "linea": 5.5,
-   "quota": 1.85,
-   "prob": 57.6,
-   "mercato": 50.3,
-   "bookmaker": 3,
+   "quota": 1.89,
+   "prob": 57.2,
+   "mercato": 49.5,
+   "bookmaker": 5,
    "puntata": 6,
-   "registrata": "2026-12-29T08:01:56.604Z",
-   "dati": "2026-12-29T08:01:33.820Z",
+   "registrata": "2026-12-29T15:01:43.557Z",
+   "dati": "2026-12-29T15:01:29.252Z",
    "esito": "attesa"
   },
   {
@@ -654,7 +654,7 @@
   },
   "2026-12-29": {
    "primaPartita": "2026-12-30T00:00:00.000Z",
-   "registrata": "2026-12-29T08:01:56.604Z",
+   "registrata": "2026-12-29T15:01:43.557Z",
    "giocate": 1
   }
  },
@@ -686,7 +686,7 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-29T08:01:56.604Z",
+  "aggiornato": "2026-12-29T15:01:43.557Z",
   "decise": 29,
   "vinte": 17,
   "annullate": 1,
