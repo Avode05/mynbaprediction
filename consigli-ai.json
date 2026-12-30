@@ -1,5 +1,17 @@
 {
  "giornata": "2026-12-30",
- "aggiornato": "2026-12-30T08:01:36.624Z",
- "picks": []
+ "aggiornato": "2026-12-30T15:01:36.048Z",
+ "picks": [
+  {
+   "name": "Josh Giddey",
+   "team": "CHI",
+   "opp": "BOS",
+   "s": "ra",
+   "X": 14.5,
+   "odd": 1.97,
+   "pr": 0.522,
+   "iso": "2026-12-31T01:00Z",
+   "pct": 2
+  }
+ ]
 }
