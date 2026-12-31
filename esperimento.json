@@ -1,6 +1,22 @@
 {
  "giocate": [
   {
+   "giornata": "2026-12-31",
+   "giocatore": "Austin Reaves",
+   "squadra": "LAL",
+   "avversario": "NO",
+   "stat": "pr",
+   "linea": 27.5,
+   "quota": 1.83,
+   "prob": 57.4,
+   "mercato": 51.1,
+   "bookmaker": 3,
+   "puntata": 6,
+   "registrata": "2026-12-31T15:01:35.011Z",
+   "dati": "2026-12-31T15:01:18.340Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-28",
    "giocatore": "James Harden",
    "squadra": "CLE",
@@ -648,8 +664,8 @@
   },
   "2026-12-31": {
    "primaPartita": "2026-12-31T18:00:00.000Z",
-   "registrata": "2026-12-31T08:01:41.189Z",
-   "giocate": 0
+   "registrata": "2026-12-31T15:01:35.011Z",
+   "giocate": 1
   }
  },
  "regole": {
@@ -680,11 +696,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-31T08:01:41.189Z",
+  "aggiornato": "2026-12-31T15:01:35.011Z",
   "decise": 29,
   "vinte": 17,
   "annullate": 1,
-  "inAttesa": 0,
+  "inAttesa": 1,
   "percVinte": 58.62,
   "intervallo": [
    40.7,
