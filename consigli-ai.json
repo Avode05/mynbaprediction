@@ -1,60 +1,27 @@
 {
- "giornata": "2026-12-30",
- "aggiornato": "2026-12-30T20:01:32.243Z",
+ "giornata": "2026-12-31",
+ "aggiornato": "2026-12-31T06:02:04.693Z",
  "picks": [
   {
-   "name": "Matas Buzelis",
-   "team": "CHI",
-   "opp": "BOS",
-   "s": "ra",
-   "X": 6.5,
-   "odd": 1.74,
-   "pr": 0.612,
-   "iso": "2026-12-31T01:00Z",
-   "pct": 6
-  },
-  {
-   "name": "Josh Giddey",
-   "team": "CHI",
-   "opp": "BOS",
-   "s": "ra",
-   "X": 13.5,
-   "odd": 1.76,
-   "pr": 0.59,
-   "iso": "2026-12-31T01:00Z",
+   "name": "Naz Reid",
+   "team": "CHA",
+   "opp": "SA",
+   "s": "ast",
+   "X": 2.5,
+   "odd": 1.88,
+   "pr": 0.558,
+   "iso": "2026-12-31T18:00Z",
    "pct": 4
   },
   {
-   "name": "Karl-Anthony Towns",
-   "team": "NY",
-   "opp": "UTAH",
-   "s": "reb",
-   "X": 12.5,
-   "odd": 1.79,
-   "pr": 0.569,
-   "iso": "2026-12-31T02:00Z",
-   "pct": 2
-  },
-  {
-   "name": "Ausar Thompson",
-   "team": "DET",
-   "opp": "NO",
-   "s": "ra",
-   "X": 13.5,
-   "odd": 1.87,
-   "pr": 0.537,
-   "iso": "2026-12-31T00:00Z",
-   "pct": 2
-  },
-  {
-   "name": "Alperen Sengun",
-   "team": "HOU",
-   "opp": "GS",
-   "s": "ra",
-   "X": 16.5,
-   "odd": 1.92,
-   "pr": 0.521,
-   "iso": "2026-12-31T03:00Z",
+   "name": "Devin Vassell",
+   "team": "SA",
+   "opp": "CHA",
+   "s": "ast",
+   "X": 2.5,
+   "odd": 1.77,
+   "pr": 0.567,
+   "iso": "2026-12-31T18:00Z",
    "pct": 2
   }
  ]
