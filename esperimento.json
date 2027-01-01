@@ -1,6 +1,22 @@
 {
  "giocate": [
   {
+   "giornata": "2027-01-01",
+   "giocatore": "Trae Young",
+   "squadra": "WSH",
+   "avversario": "SA",
+   "stat": "ast",
+   "linea": 7.5,
+   "quota": 1.82,
+   "prob": 60.1,
+   "mercato": 51.5,
+   "bookmaker": 6,
+   "puntata": 7,
+   "registrata": "2027-01-01T15:01:27.735Z",
+   "dati": "2027-01-01T15:01:14.947Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2026-12-31",
    "giocatore": "Austin Reaves",
    "squadra": "LAL",
@@ -671,8 +687,8 @@
   },
   "2027-01-01": {
    "primaPartita": "2027-01-01T22:00:00.000Z",
-   "registrata": "2027-01-01T08:01:27.977Z",
-   "giocate": 0
+   "registrata": "2027-01-01T15:01:27.735Z",
+   "giocate": 1
   }
  },
  "regole": {
@@ -703,11 +719,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2027-01-01T08:01:27.977Z",
+  "aggiornato": "2027-01-01T15:01:27.735Z",
   "decise": 30,
   "vinte": 18,
   "annullate": 1,
-  "inAttesa": 0,
+  "inAttesa": 1,
   "percVinte": 60,
   "intervallo": [
    42.47,
