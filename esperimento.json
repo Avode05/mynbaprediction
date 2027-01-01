@@ -14,7 +14,9 @@
    "puntata": 6,
    "registrata": "2026-12-31T17:01:42.522Z",
    "dati": "2026-12-31T17:01:26.190Z",
-   "esito": "attesa"
+   "esito": "vinta",
+   "valore": 36,
+   "risultato": 4.98
   },
   {
    "giornata": "2026-12-28",
@@ -666,6 +668,9 @@
    "primaPartita": "2026-12-31T18:00:00.000Z",
    "registrata": "2026-12-31T17:01:42.522Z",
    "giocate": 1
+  },
+  "2027-01-01": {
+   "primaPartita": "2027-01-01T22:00:00.000Z"
   }
  },
  "regole": {
@@ -696,20 +701,20 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2026-12-31T17:01:42.522Z",
-  "decise": 29,
-  "vinte": 17,
+  "aggiornato": "2027-01-01T05:01:31.318Z",
+  "decise": 30,
+  "vinte": 18,
   "annullate": 1,
-  "inAttesa": 1,
-  "percVinte": 58.62,
+  "inAttesa": 0,
+  "percVinte": 60,
   "intervallo": [
-   40.7,
-   76.55
+   42.47,
+   77.53
   ],
-  "pareggio": 54.27,
-  "puntati": 184,
-  "saldo": 15.01,
-  "roi": 8.16,
+  "pareggio": 54.28,
+  "puntati": 190,
+  "saldo": 19.99,
+  "roi": 10.52,
   "peggiorCalo": -28.38,
   "andamento": [
    [
@@ -763,6 +768,10 @@
    [
     "2026-12-28",
     15.01
+   ],
+   [
+    "2026-12-31",
+    19.99
    ]
   ]
  },
