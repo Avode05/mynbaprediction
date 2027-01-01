@@ -1,6 +1,6 @@
 {
  "giornata": "2027-01-01",
- "aggiornato": "2027-01-01T15:01:27.735Z",
+ "aggiornato": "2027-01-01T20:01:29.845Z",
  "picks": [
   {
    "name": "Trae Young",
@@ -8,10 +8,10 @@
    "opp": "SA",
    "s": "ast",
    "X": 7.5,
-   "odd": 1.82,
+   "odd": 1.81,
    "pr": 0.601,
    "iso": "2027-01-01T22:00Z",
-   "pct": 8
+   "pct": 6
   },
   {
    "name": "Kevin Huerter",
@@ -19,10 +19,21 @@
    "opp": "ORL",
    "s": "pra",
    "X": 15.5,
-   "odd": 1.91,
-   "pr": 0.545,
+   "odd": 1.87,
+   "pr": 0.55,
    "iso": "2027-01-02T00:30Z",
-   "pct": 4
+   "pct": 2
+  },
+  {
+   "name": "Jalen Suggs",
+   "team": "ORL",
+   "opp": "DET",
+   "s": "pra",
+   "X": 23.5,
+   "odd": 1.95,
+   "pr": 0.515,
+   "iso": "2027-01-02T00:30Z",
+   "pct": 2
   }
  ]
 }

@@ -7,13 +7,13 @@
    "avversario": "SA",
    "stat": "ast",
    "linea": 7.5,
-   "quota": 1.82,
+   "quota": 1.81,
    "prob": 60.1,
-   "mercato": 51.5,
+   "mercato": 51.6,
    "bookmaker": 6,
    "puntata": 7,
-   "registrata": "2027-01-01T15:01:27.735Z",
-   "dati": "2027-01-01T15:01:14.947Z",
+   "registrata": "2027-01-01T20:01:29.845Z",
+   "dati": "2027-01-01T20:01:15.119Z",
    "esito": "attesa"
   },
   {
@@ -687,7 +687,7 @@
   },
   "2027-01-01": {
    "primaPartita": "2027-01-01T22:00:00.000Z",
-   "registrata": "2027-01-01T15:01:27.735Z",
+   "registrata": "2027-01-01T20:01:29.845Z",
    "giocate": 1
   }
  },
@@ -719,7 +719,7 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2027-01-01T15:01:27.735Z",
+  "aggiornato": "2027-01-01T20:01:29.845Z",
   "decise": 30,
   "vinte": 18,
   "annullate": 1,
