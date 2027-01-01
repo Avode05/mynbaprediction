@@ -670,7 +670,9 @@
    "giocate": 1
   },
   "2027-01-01": {
-   "primaPartita": "2027-01-01T22:00:00.000Z"
+   "primaPartita": "2027-01-01T22:00:00.000Z",
+   "registrata": "2027-01-01T08:01:27.977Z",
+   "giocate": 0
   }
  },
  "regole": {
@@ -701,7 +703,7 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2027-01-01T05:01:31.318Z",
+  "aggiornato": "2027-01-01T08:01:27.977Z",
   "decise": 30,
   "vinte": 18,
   "annullate": 1,

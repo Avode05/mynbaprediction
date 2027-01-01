@@ -1,60 +1,16 @@
 {
- "giornata": "2026-12-31",
- "aggiornato": "2026-12-31T17:01:42.522Z",
+ "giornata": "2027-01-01",
+ "aggiornato": "2027-01-01T08:01:27.977Z",
  "picks": [
   {
-   "name": "Jalen Suggs",
-   "team": "ORL",
-   "opp": "IND",
-   "s": "reb",
-   "X": 4.5,
-   "odd": 1.7,
-   "pr": 0.622,
-   "iso": "2026-12-31T20:00Z",
-   "pct": 4
-  },
-  {
-   "name": "Anthony Black",
-   "team": "ORL",
-   "opp": "IND",
-   "s": "reb",
-   "X": 4.5,
+   "name": "Kevin Huerter",
+   "team": "DET",
+   "opp": "ORL",
+   "s": "pra",
+   "X": 15.5,
    "odd": 1.93,
-   "pr": 0.55,
-   "iso": "2026-12-31T20:00Z",
-   "pct": 6
-  },
-  {
-   "name": "Austin Reaves",
-   "team": "LAL",
-   "opp": "NO",
-   "s": "pr",
-   "X": 27.5,
-   "odd": 1.83,
-   "pr": 0.574,
-   "iso": "2027-01-01T01:00Z",
-   "pct": 4
-  },
-  {
-   "name": "Jaden McDaniels",
-   "team": "MIN",
-   "opp": "DEN",
-   "s": "ast",
-   "X": 3.5,
-   "odd": 2,
-   "pr": 0.522,
-   "iso": "2026-12-31T21:00Z",
-   "pct": 4
-  },
-  {
-   "name": "Naz Reid",
-   "team": "CHA",
-   "opp": "SA",
-   "s": "ast",
-   "X": 2.5,
-   "odd": 1.87,
-   "pr": 0.56,
-   "iso": "2026-12-31T18:00Z",
+   "pr": 0.544,
+   "iso": "2027-01-02T00:30Z",
    "pct": 4
   }
  ]
