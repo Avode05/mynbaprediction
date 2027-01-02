@@ -1,6 +1,22 @@
 {
  "giocate": [
   {
+   "giornata": "2027-01-02",
+   "giocatore": "James Harden",
+   "squadra": "CLE",
+   "avversario": "CHA",
+   "stat": "ra",
+   "linea": 10.5,
+   "quota": 1.83,
+   "prob": 58.6,
+   "mercato": 51.1,
+   "bookmaker": 5,
+   "puntata": 6,
+   "registrata": "2027-01-02T15:02:02.682Z",
+   "dati": "2027-01-02T15:01:40.695Z",
+   "esito": "attesa"
+  },
+  {
    "giornata": "2027-01-01",
    "giocatore": "Trae Young",
    "squadra": "WSH",
@@ -694,8 +710,8 @@
   },
   "2027-01-02": {
    "primaPartita": "2027-01-02T18:00:00.000Z",
-   "registrata": "2027-01-02T08:01:36.433Z",
-   "giocate": 0
+   "registrata": "2027-01-02T15:02:02.682Z",
+   "giocate": 1
   }
  },
  "regole": {
@@ -726,11 +742,11 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2027-01-02T08:01:36.433Z",
+  "aggiornato": "2027-01-02T15:02:02.682Z",
   "decise": 31,
   "vinte": 19,
   "annullate": 1,
-  "inAttesa": 0,
+  "inAttesa": 1,
   "percVinte": 61.29,
   "intervallo": [
    44.14,
