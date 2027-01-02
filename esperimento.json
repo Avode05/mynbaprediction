@@ -7,13 +7,13 @@
    "avversario": "CHA",
    "stat": "ra",
    "linea": 10.5,
-   "quota": 1.83,
-   "prob": 58.6,
-   "mercato": 51.1,
+   "quota": 1.8,
+   "prob": 59.1,
+   "mercato": 52,
    "bookmaker": 5,
-   "puntata": 6,
-   "registrata": "2027-01-02T15:02:02.682Z",
-   "dati": "2027-01-02T15:01:40.695Z",
+   "puntata": 7,
+   "registrata": "2027-01-02T17:01:40.524Z",
+   "dati": "2027-01-02T17:01:23.983Z",
    "esito": "attesa"
   },
   {
@@ -710,7 +710,7 @@
   },
   "2027-01-02": {
    "primaPartita": "2027-01-02T18:00:00.000Z",
-   "registrata": "2027-01-02T15:02:02.682Z",
+   "registrata": "2027-01-02T17:01:40.524Z",
    "giocate": 1
   }
  },
@@ -742,7 +742,7 @@
   ]
  },
  "riepilogo": {
-  "aggiornato": "2027-01-02T15:02:02.682Z",
+  "aggiornato": "2027-01-02T17:01:40.524Z",
   "decise": 31,
   "vinte": 19,
   "annullate": 1,
